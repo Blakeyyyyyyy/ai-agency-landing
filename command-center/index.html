@@ -1955,7 +1955,7 @@ function renderAgrList(){
 // selected range; revenue uses its won date. Monthly target bar is always this calendar month.
 const HT_URL='https://blake-discord-relay.vercel.app/api/ht-stats';
 const HT_TARGET=500000;
-const HT_RATES={Saad:0.10}; // closer commission per high-ticket close (Sarhan, 11 Nov); payroll lines come from /api/ht-commission
+const HT_RATES={Saad:0.10,Noah:0.10}; // closer commission per high-ticket close (Sarhan, 11 Nov); payroll lines come from /api/ht-commission
 let HT={rows:[],stages:[],at:null,loading:false,err:''};
 async function loadHT(force){
   if(HT.loading)return; if(!force&&HT.at&&Date.now()-HT.at<55000)return;
