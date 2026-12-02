@@ -633,7 +633,7 @@ footer{border-top:1px solid var(--line);padding:34px 0;text-align:center;font-fa
     // Register in WebinarJam + Kit + Discord, then send them on with their personal join link (?wj=).
     // Never strand the visitor: after 15s, or on any error, they go to the confirm page anyway.
     var dest = window.MC_PAID ? '/masterclass/confirmed-go/' : '/masterclass/confirmed/', gone=false;
-    function go(wj){ if(gone) return; gone=true; location.href = dest + (wj ? '?wj='+encodeURIComponent(wj) : ''); }
+    function go(wj){ if(gone) return; gone=true; try{localStorage.setItem('lead.pending',Date.now().toString(36)+Math.random().toString(36).slice(2,8));}catch(e){} location.href = dest + (wj ? '?wj='+encodeURIComponent(wj) : ''); }
     setTimeout(function(){ go(''); }, 15000);
     try{
       var mo = document.getElementById('mcc').selectedOptions[0];
