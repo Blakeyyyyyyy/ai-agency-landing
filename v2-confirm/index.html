@@ -21,7 +21,11 @@ fetch('https://blake-discord-relay.vercel.app/api/pixel-config').then(function(r
   if(!d.pixelId) return;
   fbq('init', d.pixelId);
   fbq('track', 'PageView');
-  fbq('track', 'Lead', {ab_test:'organic', ab_variant:'B'});
+  var lp=null, ls=true; try{ lp=localStorage.getItem('lead.pending'); localStorage.removeItem('lead.pending'); }catch(e){ ls=false; }
+  // Lead fires once per form submit (token set by the form just before redirect), with an eventID so Meta dedupes.
+  // Reloads / return visits have no token and fire nothing. Browsers that block storage keep the old behaviour.
+  if(lp) fbq('track', 'Lead', {ab_test:'organic', ab_variant:'B'}, {eventID: 'lead-' + lp});
+  else if(!ls) fbq('track', 'Lead', {ab_test:'organic', ab_variant:'B'});
 }).catch(function(){});
 </script>
 <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=188764379886784&ev=PageView&noscript=1"/></noscript>
