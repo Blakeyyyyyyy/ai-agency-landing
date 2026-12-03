@@ -138,7 +138,7 @@ const API = 'https://script.google.com/macros/s/AKfycby6C4tcqW0JagNAef1X_yxI7AvY
 
 // ── Passwords & Roles ──
 const PASSWORDS={"forge9670":"setter","vault4808":"closer","course6198":"leadership"};
-const ROLE_TABS={setter:['dashboard','discrepancy','setter_tracker','setter'],closer:['closer','high_ticket'],leadership:['dashboard','high_ticket','discrepancy','setter_tracker','setter','sales_tracker','closer','enrollments','payouts','ab_test','lead_source','settings']};
+const ROLE_TABS={setter:['dashboard','discrepancy','setter_tracker','setter'],closer:['closer','high_ticket'],leadership:['dashboard','high_ticket','discrepancy','setter_tracker','setter','sales_tracker','closer','enrollments','payouts','ab_test','lead_source','sales_audit','settings']};
 let userRole=sessionStorage.getItem('aiagency_role')||null;
 function doLogin(){
   const pw=document.getElementById('loginPw').value.trim();
@@ -1840,7 +1840,7 @@ let HTR={call:[],eod:[],loaded:false,loading:false};
 async function loadHtr(force){
   if(HTR.loading||(HTR.loaded&&!force))return; HTR.loading=true;
   try{const r=await fetch(HTR_URL+'?key='+HTR_KEY+'&t='+Date.now());const d=await r.json();if(d.ok){HTR.call=d.call||[];HTR.eod=d.eod||[];}}catch(e){}
-  HTR.loading=false;HTR.loaded=true;if(S.view==='high_ticket'||S.view==='closer')render();
+  HTR.loading=false;HTR.loaded=true;if(S.view==='high_ticket'||S.view==='closer'||S.view==='sales_audit')render();
 }
 function htrEsc(v){return String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function htrSetters(){const cut=new Date(Date.now()-21*864e5).toISOString().slice(0,10);const n=[...new Set((S.signups||[]).filter(r=>(r.date||'')>=cut).map(r=>(r.repName||'').trim()).filter(x=>x&&!/^(blake|setter leads)/i.test(x)))].sort();return ['No setter / self-booked',...n,'Other'];}
@@ -1962,7 +1962,7 @@ async function loadHT(force){
   HT.loading=true;
   try{const r=await fetch(HT_URL,{signal:AbortSignal.timeout(20000)});const d=await r.json();if(d.ok){HT.rows=(d.rows||[]).map(r=>({...r,cd:r.created?sd(new Date(r.created)):'',wd:r.won?sd(new Date(r.won)):''}));HT.stages=d.stages||[];HT.err='';}else HT.err=d.error||'load failed';HT.at=Date.now();}
   catch(e){HT.err=String(e);HT.at=Date.now();}
-  HT.loading=false; if(S.view==='high_ticket')render();
+  HT.loading=false; if(S.view==='high_ticket'||S.view==='sales_audit')render();
 }
 setInterval(()=>{if(S.view==='high_ticket')loadHT(true)},60000);
 function renderHT(){
@@ -2032,7 +2032,7 @@ async function loadDisc(force){
   DISC.loading=true;
   try{const d=await(await fetch(DISC_URL,{signal:AbortSignal.timeout(20000)})).json();if(d.ok){DISC.rows=d.rows||[];DISC.meta=d;DISC.err='';}else DISC.err=d.error||'load failed';}
   catch(e){DISC.err=String(e);}
-  DISC.at=Date.now();DISC.loading=false;if(S.view==='discrepancy')render();
+  DISC.at=Date.now();DISC.loading=false;if(S.view==='discrepancy'||S.view==='sales_audit')render();
 }
 setInterval(()=>{if(S.view==='discrepancy')loadDisc(true)},120000);
 function renderDisc(){
@@ -2051,13 +2051,116 @@ function renderDisc(){
     <tbody>${list.length?list.map(a=>`<tr style="border-top:1px solid rgba(255,255,255,.06)"><td style="padding:8px;font-weight:700">${esc(a.rep)}</td><td style="padding:8px">${a.claimed}</td><td style="padding:8px">${a.net}</td><td style="padding:8px">${a.reversed||'-'}</td><td style="padding:8px;font-weight:800;color:${col(a.disc)}">${a.disc>0?'+':''}${a.disc}</td><td style="padding:8px">${a.plan||'-'}</td><td style="padding:8px;font-size:11px;color:var(--dmr)">${[a.partial?'incl. partial 10 Nov':'',a.settling?'today settling':''].filter(Boolean).join(', ')}</td></tr>`).join('')+(un?`<tr style="border-top:1px solid rgba(255,255,255,.06);color:var(--dmr)"><td style="padding:8px;font-weight:700;font-style:italic">Unattributed</td><td style="padding:8px">-</td><td style="padding:8px;color:#eab308;font-weight:700">${un.net}</td><td style="padding:8px">${un.reversed||'-'}</td><td style="padding:8px">-</td><td style="padding:8px">-</td><td style="padding:8px;font-size:11px">verified purchases with no Shared ID (no setter link)</td></tr>`:'')+`<tr style="border-top:1px solid rgba(255,255,255,.15)"><td style="padding:8px;font-weight:800">Total (setters)</td><td style="padding:8px;font-weight:800">${tot.c}</td><td style="padding:8px;font-weight:800">${tot.v}</td><td></td><td style="padding:8px;font-weight:800;color:${col(tot.c-tot.v)}">${tot.c-tot.v>0?'+':''}${tot.c-tot.v}</td><td></td><td></td></tr>`:'<tr><td colspan="7" style="padding:16px;text-align:center;color:var(--dmr)">No verified or claimed sales in this range yet</td></tr>'}</tbody></table>
   </div>`;
 }
+// ── Sales Audit (leadership, Dec 2026) ── read-only. Per-rep funnel + targets for the selected date range,
+// built only from data this page already loads: signups sheet + Close activity (setterTrackerData), Base44
+// portal verification (DISC), Paid vs Organic (source-stats cache), Saad's EODs (HTR) and HT opps (HT).
+// Nothing here writes anywhere. Target inputs live only in this browser's localStorage.
+const SA_KEY='aiagency_sales_audit_v1';
+function saCfg(){let c={};try{c=JSON.parse(localStorage.getItem(SA_KEY)||'{}')||{};}catch(e){}return Object.assign({htShare:{250000:20,500000:40,1000000:60},htValue:7500,workDays:22,fixClose:26.7,fixConvo:32.3},c);}
+function saSave(k,v){const c=saCfg();if(k==='htShare')c.htShare=v;else c[k]=Number(v)||0;try{localStorage.setItem(SA_KEY,JSON.stringify(c));}catch(e){}render();}
+function saPace(b){
+  // Pace only when the range is the current month to today: so far / days elapsed x days in month.
+  const t=sd();if(b.e!==t||b.s!==t.slice(0,8)+'01')return null;
+  const[y,m,d]=t.split('-').map(Number);return{elapsed:d,days:new Date(y,m,0).getDate()};
+}
+function renderSalesAudit(){
+  const b=db(),key=b.s+'_'+b.e,esc=htrEsc,cfg=saCfg();
+  if(!S.closeActual&&!S.caLoading){S.caLoading=true;loadCloseActual();}
+  loadDisc(false);loadHT(false);loadHtr(false);
+  if(!S.srcStatsCache){S.srcStatsCache=loadSrcCache();S.srcRefreshedKeys=new Set();}
+  if(!S.srcStatsCache[key]&&S.srcLoadingKey!==key){S.srcLoadingKey=key;loadSourceStats(key,b.s,b.e);}
+  const src={};((S.srcStatsCache[key]||{}).rows||[]).forEach(x=>src[x.source]=x);
+  const srcLoading=S.srcLoadingKey===key&&!S.srcStatsCache[key];
+  const pace=saPace(b),pm=pace?pace.days/pace.elapsed:null;
+  const reps=setterTrackerData();
+  const ver={};DISC.rows.filter(r=>inR(r.day)).forEach(r=>{const v=ver[r.rep]=ver[r.rep]||{claimed:0,net:0};v.claimed+=r.claimed;v.net+=r.net;});
+  const sum=f=>reps.reduce((s,r)=>s+(Number(r[f])||0),0);
+  const T={days:sum('days'),td:sum('td'),ud:sum('ud'),pu:sum('pu'),co:sum('co'),hrs:sum('hrs'),closes:sum('closes'),yearly:sum('yearly'),rev:sum('rev'),comm:sum('comm')};
+  const r_=(a,b2)=>b2>0?a/b2:null, P=x=>x==null?'–':(x*100).toFixed(1)+'%', N0=x=>x==null?'–':Math.round(x).toLocaleString('en-US'), N1=x=>x==null?'–':(Math.round(x*10)/10).toLocaleString('en-US');
+  const rate={pu:r_(T.pu,T.td),cp:r_(T.co,T.pu),cl:r_(T.closes,T.co),spd:r_(T.closes,T.days),avg:r_(T.rev,T.closes),upl:r_(T.ud,T.closes)};
+  const leads=(src.paid?.leads||0)+(src.organic?.leads||0)+(src.unknown?.leads||0);
+  const leadCloses=(src.paid?.closes||0)+(src.organic?.closes||0)+(src.unknown?.closes||0);
+  const vTot=Object.entries(ver).filter(([k])=>k!=='Unattributed').reduce((a,[,v])=>({c:a.c+v.claimed,n:a.n+v.net}),{c:0,n:0});
+  const cur=new Set(S.setters||[]),former=new Set(S.formerSetters||[]);
+  const best=k=>reps.filter(r=>r.co>=20).reduce((m,r)=>Math.max(m,r[k]||0),0);
+  const bestCl=best('closeR');
+  // Weakest step: the rate furthest below the team rate (needs 20+ conversations to judge).
+  const weak=r=>{if(r.co<20)return'Too few conversations to judge';const c=[['Pickup rate',r.d2pu,rate.pu],['Conversation per pickup',r.pu2co,rate.cp],['Close per conversation',r.closeR,rate.cl]].filter(x=>x[2]).map(x=>[x[0],x[1],x[2],x[1]/x[2]]).sort((a,c2)=>a[3]-c2[3])[0];return c&&c[3]<1?`${c[0]} ${P(c[1])} vs team ${P(c[2])}`:'At or above team on every step';};
+  const row=(l,v,p)=>`<tr style="border-top:1px solid rgba(255,255,255,.06)"><td style="padding:7px 8px">${l}</td><td style="padding:7px 8px;font-weight:700">${v}</td>${pace?`<td style="padding:7px 8px;color:var(--dmr)">${p==null?'':p}</td>`:''}</tr>`;
+  const funnel=[
+    ['Leads in (Close, created in range)',srcLoading?'loading…':N0(leads),pace&&!srcLoading?N0(leads*pm):''],
+    ['Paid / organic / unknown',srcLoading?'loading…':`${N0(src.paid?.leads||0)} / ${N0(src.organic?.leads||0)} / ${N0(src.unknown?.leads||0)}`,''],
+    ['Leads that bought (cohort)',srcLoading?'loading…':`${N0(leadCloses)} · ${P(r_(leadCloses,leads))}`,''],
+    ['Setter days worked',N0(T.days),pace?N0(T.days*pm):''],['Dials',N0(T.td),pace?N0(T.td*pm):''],['Unique leads dialled',N0(T.ud),''],
+    ['Pickups · pickup rate',`${N0(T.pu)} · ${P(rate.pu)}`,''],['Conversations · per pickup',`${N0(T.co)} · ${P(rate.cp)}`,''],
+    ['Sales logged · close per conversation',`${N0(T.closes)} · ${P(rate.cl)}`,pace?N0(T.closes*pm):''],
+    ['Verified in Base44 portal',`${vTot.n} of ${vTot.c} logged${ver.Unattributed?` (+${ver.Unattributed.net} unattributed)`:''}`,''],
+    ['Revenue logged',fmt(Math.round(T.rev)),pace?fmt(Math.round(T.rev*pm)):''],['Average sale',rate.avg?fmt(Math.round(rate.avg)):'–',''],
+    ['Yearly share',P(r_(T.yearly,T.closes)),''],['Sales per setter day',N1(rate.spd),''],['Unique leads per sale',N1(rate.upl),''],
+    ['Talk hours per setter day',N1(r_(T.hrs,T.days)),''],['Setter commission',fmt(Math.round(T.comm)),pace?fmt(Math.round(T.comm*pm)):'']
+  ];
+  const th=l=>`<th style="padding:6px 8px;text-align:left;white-space:nowrap">${l}</th>`, tdc='style="padding:7px 8px;white-space:nowrap"';
+  const setterRows=reps.filter(r=>r.days||r.closes).sort((a,c2)=>c2.rev-a.rev).map(r=>{const v=ver[r.name];const st=cur.has(r.name)?'current':former.has(r.name)?'former':'not listed';
+    return`<tr style="border-top:1px solid rgba(255,255,255,.06)"><td ${tdc}><b>${esc(r.name)}</b></td><td ${tdc}>${st}</td><td ${tdc}>${r.days}</td><td ${tdc}>${N0(r.td)}</td><td ${tdc}>${P(r.td?r.d2pu:null)}</td><td ${tdc}>${N0(r.co)}</td><td ${tdc}>${P(r.pu?r.pu2co:null)}</td><td style="padding:7px 8px;white-space:nowrap;color:${r.co>=20&&r.closeR===bestCl?'var(--gl)':'inherit'}">${P(r.co?r.closeR:null)}</td><td ${tdc}>${r.closes}${pace?` <span style="color:var(--dmr)">(${N0(r.closes*pm)})</span>`:''}</td><td ${tdc}>${P(r.closes?r.yearly/r.closes:null)}</td><td ${tdc}>${fmt(Math.round(r.rev))}${pace?` <span style="color:var(--dmr)">(${fmt(Math.round(r.rev*pm))})</span>`:''}</td><td ${tdc}>${N1(r.days?r.closes/r.days:null)}</td><td ${tdc}>${v?`${v.net} of ${v.claimed}`:'–'}</td><td style="padding:7px 8px;font-size:11px;color:var(--dim)">${esc(weak(r))}</td></tr>`;}).join('');
+  // High ticket: Saad's EODs (calls) + Close opps (registrants, wins) in range.
+  const eods=HTR.eod.filter(r=>inR(String(r.date).slice(0,10)));const cl={};
+  eods.forEach(r=>{const c=cl[r.closerName]=cl[r.closerName]||{d:0,bk:0,sh:0,ns:0,of:0,cs:0,cash:0,cv:0};c.d++;c.bk+=+r.booked||0;c.sh+=+r.showed||0;c.ns+=+r.noShows||0;c.of+=+r.offers||0;c.cs+=+r.closes||0;c.cash+=+r.cash||0;c.cv+=+r.contract||0;});
+  const htRegs=HT.rows.filter(r=>inR(r.cd)).length,htWon=HT.rows.filter(r=>r.stage==='Won - High Ticket'&&r.wd&&inR(r.wd));
+  const htSum=Object.values(cl).reduce((a,c)=>({bk:a.bk+c.bk,sh:a.sh+c.sh,of:a.of+c.of,cs:a.cs+c.cs,cv:a.cv+c.cv,d:a.d+c.d}),{bk:0,sh:0,of:0,cs:0,cv:0,d:0});
+  const closerRows=Object.entries(cl).map(([n,c])=>`<tr style="border-top:1px solid rgba(255,255,255,.06)"><td ${tdc}><b>${esc(n)}</b></td><td ${tdc}>${c.d}</td><td ${tdc}>${c.bk}</td><td ${tdc}>${c.sh}</td><td ${tdc}>${c.ns}</td><td ${tdc}>${P(r_(c.sh,c.bk))}</td><td ${tdc}>${c.of}</td><td ${tdc}>${c.cs}</td><td ${tdc}>${P(r_(c.cs,c.sh))}</td><td ${tdc}>${fmt(c.cash)}</td><td ${tdc}>${fmt(c.cv)}</td><td ${tdc}>${c.cs?fmt(Math.round(c.cv/c.cs)):'–'}</td></tr>`).join('');
+  // Targets at this range's real rates; "fixed" swaps in the two editable rates.
+  const htClosePerShow=r_(htSum.cs,htSum.sh),htShowPerBook=r_(htSum.sh,htSum.bk),htBookPerReg=r_(htSum.bk,htRegs),showsPerCloser=htSum.d?htSum.sh/htSum.d*cfg.workDays:null;
+  const fixCl=cfg.fixClose/100,fixCp=cfg.fixConvo/100;
+  const tgt=[250000,500000,1000000].map(T0=>{const sh=(cfg.htShare[T0]??0)/100,bR=T0*(1-sh),hR=T0*sh;const s=rate.avg?bR/rate.avg:null;const c=hR/(cfg.htValue||1);
+    const spdF=rate.spd&&rate.cl?rate.spd*(fixCl/rate.cl)*(fixCp/(rate.cp||fixCp)):null;
+    return{T0,sh,bR,hR,s,leadsIn:s&&leadCloses?s*leads/leadCloses:null,co:s&&rate.cl?s/rate.cl:null,dials:s&&rate.cl&&rate.cp&&rate.pu?s/rate.cl/rate.cp/rate.pu:null,setters:s&&rate.spd?s/rate.spd/cfg.workDays:null,
+      coF:s?s/fixCl:null,dialsF:s&&rate.pu?s/fixCl/fixCp/rate.pu:null,settersF:s&&spdF?s/spdF/cfg.workDays:null,
+      c,shows:htClosePerShow?c/htClosePerShow:null,booked:htClosePerShow&&htShowPerBook?c/htClosePerShow/htShowPerBook:null,regs:htClosePerShow&&htShowPerBook&&htBookPerReg?c/htClosePerShow/htShowPerBook/htBookPerReg:null,closers:htClosePerShow&&showsPerCloser?c/htClosePerShow/showsPerCloser:null};});
+  const tr=(l,f,hl)=>`<tr style="border-top:1px solid rgba(255,255,255,.06)"><td style="padding:7px 8px">${l}</td>${tgt.map(t=>`<td style="padding:7px 8px;font-weight:${hl?800:600};color:${hl?'var(--gl)':'inherit'}">${f(t)}</td>`).join('')}</tr>`;
+  const sub=l=>`<tr><td colspan="4" style="padding:10px 8px 4px;font-size:11px;font-weight:800;color:var(--dmr);text-transform:uppercase;letter-spacing:.06em">${l}</td></tr>`;
+  const inp=(id,v,on,w)=>`<input id="${id}" type="text" inputmode="decimal" value="${v}" onchange="${on}" style="width:${w||64}px;background:#0d1117;color:#fff;border:1px solid rgba(255,255,255,.15);border-radius:6px;padding:4px 6px">`;
+  const card='class="sec" style="margin-bottom:16px"',cardX='class="sec" style="margin-bottom:16px;overflow-x:auto"',h=t=>`<div style="font-size:14px;font-weight:800;margin-bottom:10px">${t}</div>`;
+  return`
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:16px">
+    <div style="font-size:14px;font-weight:700;color:rgba(255,255,255,.6)">Sales Audit · Showing: <span style="color:var(--gl)">${b.l}</span></div>
+    <div style="font-size:11px;color:var(--dmr)">${b.s} → ${b.e}${pace?` · pace = so far ÷ ${pace.elapsed} days × ${pace.days}`:''}${S.caLoading?' · loading Close activity…':''}</div>
+  </div>
+  <div ${card}>${h('Team funnel: Base44')}
+    <table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="font-size:10px;color:var(--dmr)">${th('Step')}${th('Value')}${pace?th('Month pace'):''}</tr></thead><tbody>${funnel.map(f=>row(...f)).join('')}</tbody></table>
+    <div style="font-size:11px;color:var(--dmr);margin-top:8px">Activity from Close (EOD fallback on days with no Close row), sales from the signups sheet, leads from Paid vs Organic, verification from the Base44 portal (from 10 Nov 2026).</div></div>
+  <div ${cardX}>${h('Setters')}
+    <table style="width:100%;border-collapse:collapse;font-size:12px;min-width:980px"><thead><tr style="font-size:10px;color:var(--dmr)">${['Setter','Status','Days','Dials','Pickup','Convos','Convo / pickup','Close / convo','Sales','Yearly','Revenue','Sales / day','Verified','Weakest step vs team'].map(th).join('')}</tr></thead>
+    <tbody>${setterRows||`<tr><td colspan="14" style="padding:16px;text-align:center;color:var(--dmr)">No setter activity in this range</td></tr>`}
+    <tr style="border-top:1px solid rgba(255,255,255,.2);font-weight:800"><td ${tdc}>Team</td><td></td><td ${tdc}>${T.days}</td><td ${tdc}>${N0(T.td)}</td><td ${tdc}>${P(rate.pu)}</td><td ${tdc}>${N0(T.co)}</td><td ${tdc}>${P(rate.cp)}</td><td ${tdc}>${P(rate.cl)}</td><td ${tdc}>${T.closes}</td><td ${tdc}>${P(r_(T.yearly,T.closes))}</td><td ${tdc}>${fmt(Math.round(T.rev))}</td><td ${tdc}>${N1(rate.spd)}</td><td ${tdc}>${vTot.n} of ${vTot.c}</td><td></td></tr></tbody></table>
+    <div style="font-size:11px;color:var(--dmr);margin-top:8px">Brackets = month pace. Best close rate (20+ conversations) in green. Booked calls and show rate don't exist for Base44 (sold on the dial).</div></div>
+  <div ${cardX}>${h('High ticket closers')}
+    <div style="font-size:12px;color:var(--dim);margin-bottom:8px">Registrants created in range: <b style="color:#fff">${htRegs}</b> · HT wins in Close: <b style="color:#fff">${htWon.length}</b> (${fmt(htWon.reduce((t,r)=>t+(r.value||0),0))})</div>
+    <table style="width:100%;border-collapse:collapse;font-size:12px;min-width:820px"><thead><tr style="font-size:10px;color:var(--dmr)">${['Closer','EOD days','On calendar','Showed','No-shows','Show rate','Offers','Closes','Close / show','Cash','Contract','Avg deal'].map(th).join('')}</tr></thead>
+    <tbody>${closerRows||`<tr><td colspan="12" style="padding:16px;text-align:center;color:var(--dmr)">${HTR.loaded?'No Closer EODs in this range':'Loading…'}</td></tr>`}</tbody></table>
+    <div style="font-size:11px;color:var(--dmr);margin-top:8px">From Closer EODs. The High Ticket tab's own show rate counts lost and DQ leads as showed, so it reads higher.</div></div>
+  <div ${cardX}>${h('Path to $250k, $500k and $1M a month (at this range’s rates)')}
+    <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--dim);margin-bottom:10px">
+      <span>HT share % ${inp('sa-h1',cfg.htShare[250000],"saSave('htShare',Object.assign(saCfg().htShare,{250000:+this.value||0}))",44)} ${inp('sa-h2',cfg.htShare[500000],"saSave('htShare',Object.assign(saCfg().htShare,{500000:+this.value||0}))",44)} ${inp('sa-h3',cfg.htShare[1000000],"saSave('htShare',Object.assign(saCfg().htShare,{1000000:+this.value||0}))",44)}</span>
+      <span>HT deal $ ${inp('sa-hv',cfg.htValue,"saSave('htValue',this.value)")}</span>
+      <span>Fixed close / convo % ${inp('sa-fc',cfg.fixClose,"saSave('fixClose',this.value)",50)}</span>
+      <span>Fixed convo / pickup % ${inp('sa-fp',cfg.fixConvo,"saSave('fixConvo',this.value)",50)}</span>
+      <span>Setter days / month ${inp('sa-wd',cfg.workDays,"saSave('workDays',this.value)",44)}</span>
+    </div>
+    <table style="width:100%;border-collapse:collapse;font-size:13px;min-width:560px"><thead><tr style="font-size:10px;color:var(--dmr)">${th('')}${tgt.map(t=>th(fmt(t.T0))).join('')}</tr></thead><tbody>
+      ${tr('Base44 / HT',t=>`${fmt(Math.round(t.bR))} / ${fmt(Math.round(t.hR))}`)}
+      ${sub('Base44 at current rates')}${tr('Sales',t=>N0(t.s))}${tr('Leads in',t=>N0(t.leadsIn))}${tr('Conversations',t=>N0(t.co))}${tr('Dials',t=>N0(t.dials))}${tr('Full-time setters',t=>N1(t.setters),1)}
+      ${sub('Base44 with close and conversation rates fixed')}${tr('Conversations',t=>N0(t.coF))}${tr('Dials',t=>N0(t.dialsF))}${tr('Full-time setters',t=>N1(t.settersF),1)}
+      ${sub('High ticket at current rates')}${tr('Closes',t=>N1(t.c))}${tr('Shows',t=>N0(t.shows))}${tr('Booked calls',t=>N0(t.booked))}${tr('Registrants',t=>N0(t.regs))}${tr('Closers',t=>N1(t.closers),1)}
+    </tbody></table>
+    <div style="font-size:11px;color:var(--dmr);margin-top:8px">Every rate comes from the selected range. A dash means that rate has no data in this range (for example no HT closes). With 1-2 HT closes the HT rows are not reliable. Inputs are saved in this browser only.</div></div>`;
+}
 // ── Main render (YouTube tab removed) ──
 // Direct links (Sarhan 15 Nov): /command-center/#eoc, #eod, #agreement open that Closer form after login.
 let _deepDone=false;
 function applyDeepLink(){if(_deepDone||!userRole)return;_deepDone=true;const h=(location.hash||'').toLowerCase();const map={'#eoc':'call','#eod':'eod','#agreement':'agr'};if(map[h]&&(ROLE_TABS[userRole]||[]).includes('closer')){S.view='closer';S.closerSub=map[h];}}
 function render(){
   applyDeepLink();
-  const allTabs=[['dashboard','📊','Dashboard'],['high_ticket','◆','High Ticket'],['discrepancy','≠','Discrepancy Leaderboard'],['sales_tracker','📈','Sales Tracker'],['setter_tracker','📋','Setter Tracker'],['setter','📞','Setter'],['closer','💰','Closer'],['enrollments','🎓','Enrollments'],['payouts','💸','Payouts'],['ab_test','🧪','A/B Test'],['lead_source','🎯','Paid vs Organic'],['settings','⚙️','Settings']];
+  const allTabs=[['dashboard','📊','Dashboard'],['high_ticket','◆','High Ticket'],['discrepancy','≠','Discrepancy Leaderboard'],['sales_tracker','📈','Sales Tracker'],['setter_tracker','📋','Setter Tracker'],['setter','📞','Setter'],['closer','💰','Closer'],['enrollments','🎓','Enrollments'],['payouts','💸','Payouts'],['ab_test','🧪','A/B Test'],['lead_source','🎯','Paid vs Organic'],['sales_audit','🔎','Sales Audit'],['settings','⚙️','Settings']];
   const allowed=ROLE_TABS[userRole]||[];
   const tabs=userRole==='closer'?allowed.map(v=>allTabs.find(t=>t[0]===v)).filter(Boolean):allTabs.filter(([v])=>allowed.includes(v));
   if(!allowed.includes(S.view)&&tabs.length)S.view=tabs[0][0];
@@ -2065,7 +2168,7 @@ function render(){
   const dq=[['q1','Q1'],['q2','Q2'],['q3','Q3'],['q4','Q4']];
   const dx=[['ytd','YTD'],['all_time','All Time']];
   let c='';
-  switch(S.view){case'dashboard':c=renderDash();break;case'discrepancy':c=renderDisc();break;case'high_ticket':c=renderHT()+renderAgrList()+renderHtReports();break;case'sales_tracker':c=renderSalesTracker();break;case'setter_tracker':c=renderSetterTracker()+renderEodList();break;case'setter':c=renderSetter();break;case'closer':c=renderCloser();break;case'enrollments':c=renderEnroll();break;case'settings':c=renderSettings();break;case'payouts':c=renderPayouts();break;case'ab_test':c=renderAbTest();break;case'lead_source':c=renderLeadSource();break;default:c=renderDash()}
+  switch(S.view){case'dashboard':c=renderDash();break;case'discrepancy':c=renderDisc();break;case'high_ticket':c=renderHT()+renderAgrList()+renderHtReports();break;case'sales_tracker':c=renderSalesTracker();break;case'setter_tracker':c=renderSetterTracker()+renderEodList();break;case'setter':c=renderSetter();break;case'closer':c=renderCloser();break;case'enrollments':c=renderEnroll();break;case'settings':c=renderSettings();break;case'payouts':c=renderPayouts();break;case'ab_test':c=renderAbTest();break;case'lead_source':c=renderLeadSource();break;case'sales_audit':c=renderSalesAudit();break;default:c=renderDash()}
   $('app').innerHTML=`<div class="hdr"><div><div class="brand-sub">COMMAND CENTER</div><div class="brand"><span>AI Agency</span> Command Center</div></div><div class="dr">${dr.map(([k,l])=>`<button class="${S.dateRange===k?'a':''}" onclick="S.dateRange='${k}';render()">${l}</button>`).join('')}<div class="sep"></div>${dq.map(([k,l])=>`<button class="${S.dateRange===k?'a':''}" onclick="S.dateRange='${k}';render()">${l}</button>`).join('')}<div class="sep"></div>${dx.map(([k,l])=>`<button class="${S.dateRange===k?'a':''}" onclick="S.dateRange='${k}';render()">${l}</button>`).join('')}<div class="sep"></div><input type="date" id="dr-start" class="${S.dateRange==='custom'?'a':''}" value="${S.customStart}" onchange="S.customStart=this.value;S.dateRange='custom';render()"><span style="color:var(--dmr);font-size:11px">→</span><input type="date" id="dr-end" class="${S.dateRange==='custom'?'a':''}" value="${S.customEnd}" onchange="S.customEnd=this.value;S.dateRange='custom';render()"></div></div><div class="nav">${tabs.map(([v,i,l])=>`<button class="${S.view===v?'a':''}" onclick="S.view='${v}';render()"><span style="font-size:16px">${i}</span>${l}</button>`).join('')}</div><div class="cnt">${shiftBar()}${c}</div>`;
   setTimeout(watchDealClosed,0);
 }
