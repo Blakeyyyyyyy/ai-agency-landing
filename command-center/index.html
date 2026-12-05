@@ -363,12 +363,12 @@ async function deleteEnrollment(i,ev){
 }
 async function deleteSetterReport(i,ev){
   ev.stopPropagation();
-  if(!confirm('Delete this closer EOD report? This cannot be undone.'))return;
+  if(!confirm('Delete this Base44 closer EOD report? This cannot be undone.'))return;
   const rowIndex=S.setter_reports[i]._rowIndex;
   toast('Deleting...');
   await apiDelete('setter_reports',rowIndex);
   await reload();
-  toast('Closer EOD report deleted.');
+  toast('Base44 closer EOD report deleted.');
 }
 async function deleteCloserReport(i,ev){
   ev.stopPropagation();
@@ -377,7 +377,7 @@ async function deleteCloserReport(i,ev){
   toast('Deleting...');
   await apiDelete('closer_reports',rowIndex);
   await reload();
-  toast('High-ticket closer report deleted.');
+  toast('Closer report deleted.');
 }
 async function deleteCallReport(i,ev){
   ev.stopPropagation();
@@ -562,14 +562,14 @@ function renderSetter(){
   const nameList=S.setters;
   return`<div style="max-width:600px;margin:0 auto"><div class="sec">
   ${ed?'<div style="padding:8px 14px;background:rgba(234,179,8,.1);border:1px solid rgba(234,179,8,.2);border-radius:8px;margin-bottom:16px;font-size:12px;color:#eab308;font-weight:600;display:flex;justify-content:space-between;align-items:center"><span>✏️ EDITING REPORT FROM '+ed.date+'</span><span style="cursor:pointer;color:rgba(255,255,255,.4)" onclick="S.editingSetter=null;S.editingSetterRow=null;render()">✕ Cancel</span></div>':''}
-  <div style="font-size:18px;font-weight:800;margin-bottom:4px">📞 Closer Daily Report</div><div style="font-size:12px;color:var(--dim);margin-bottom:24px">End-of-day entry</div><div style="display:flex;flex-direction:column;gap:16px">
+  <div style="font-size:18px;font-weight:800;margin-bottom:4px">📞 Base44 Closer Daily Report</div><div style="font-size:12px;color:var(--dim);margin-bottom:24px">End-of-day entry</div><div style="display:flex;flex-direction:column;gap:16px">
     ${(()=>{
       // Used to pre-select nameList[0], so anyone who skipped the dropdown filed as whoever was first
       // on the roster (a real Zach/Armaan mixup). Now: this device's last submitter if still on the roster, else blank + required.
       let last='';try{last=localStorage.getItem('aiagency_last_setter')||'';}catch(e){}
       const cur=ed?.setterName||(nameList.includes(last)?last:'');
       const opts=(cur&&!nameList.includes(cur))?[cur,...nameList]:nameList;
-      return`<div class="fl"><label>Closer Name</label><select id="sf-nm"><option value=""${cur?'':' selected'}>- Select your name -</option>${opts.map(o=>`<option value="${o}"${o===cur?' selected':''}>${o}</option>`).join('')}</select></div>`;
+      return`<div class="fl"><label>Base44 Closer Name</label><select id="sf-nm"><option value=""${cur?'':' selected'}>- Select your name -</option>${opts.map(o=>`<option value="${o}"${o===cur?' selected':''}>${o}</option>`).join('')}</select></div>`;
     })()}
     <div class="g g2">${ff('Work Date','sf-d','date',ed?.date||td())}<div class="fl"><label>Didn't Work Today</label><div style="display:flex;align-items:center;height:100%;min-height:38px"><input id="sf-nowork" type="checkbox" style="width:18px;height:18px;accent-color:var(--green)" ${ed?.didntWorkToday==='Yes'?'checked':''} onchange="toggleNoWork()"></div></div></div>
     <div class="g g2">${ff('# Total Dials','sf-di','number',ed?.totalDials||0)}${ff('# Unique Leads Dialed','sf-ul','number',ed?.uniqueLeadsDialed||0)}</div>
@@ -578,7 +578,7 @@ function renderSetter(){
     <div class="g g2"><div class="fl"><label>Total LT Sales (Auto)</label><input id="sf-tot" type="text" value="${(Number(ed?.base44MonthlySales)||0)+(Number(ed?.base44YearlySales)||0)}" disabled style="opacity:.55"></div><div class="fl"><label>LT Revenue (Auto)</label><input id="sf-rev" type="text" value="$${(Number(ed?.base44MonthlySales)||0)*((S.revenueByPlan||{})['Builder Monthly']||250)+(Number(ed?.base44YearlySales)||0)*((S.revenueByPlan||{})['Builder Yearly']||475)}" disabled style="opacity:.55"></div></div>
     ${ff('1 Win For The Day','sf-w','text',ed?.winForTheDay||'')}
     ${ff('1 Improvement','sf-i','text',ed?.improvementForNextDay||'')}
-    <button class="btn" style="background:${ed?'#eab308':'var(--green)'}" onclick="submitSetter()">${ed?'💾 Update Report':'Submit Closer Report'}</button>
+    <button class="btn" style="background:${ed?'#eab308':'var(--green)'}" onclick="submitSetter()">${ed?'💾 Update Report':'Submit Base44 Closer Report'}</button>
   </div></div>
   <div class="sec"><div style="font-size:13px;font-weight:700;color:var(--dim);margin-bottom:12px">RECENT REPORTS <span style="font-weight:400;font-size:11px;color:var(--dmr)">(tap to edit)</span></div>
   ${rec.length===0?'<div style="color:var(--dmr)">No reports yet</div>':''}
@@ -624,7 +624,7 @@ function confirmSubmit(title,date,rows){
 
 async function submitSetter(){
   // Validate all fields are filled
-  const reqFields=[{id:'sf-d',label:'Work Date'},{id:'sf-nm',label:'Closer Name'},{id:'sf-di',label:'Total Dials'},{id:'sf-ul',label:'Unique Leads Dialed'},{id:'sf-pu',label:'Pick Ups'},{id:'sf-b4m',label:'Base 44 Monthly Sales'},{id:'sf-b4y',label:'Base 44 Yearly Sales'},{id:'sf-w',label:'Win For The Day'},{id:'sf-i',label:'Improvement'}];
+  const reqFields=[{id:'sf-d',label:'Work Date'},{id:'sf-nm',label:'Base44 Closer Name'},{id:'sf-di',label:'Total Dials'},{id:'sf-ul',label:'Unique Leads Dialed'},{id:'sf-pu',label:'Pick Ups'},{id:'sf-b4m',label:'Base 44 Monthly Sales'},{id:'sf-b4y',label:'Base 44 Yearly Sales'},{id:'sf-w',label:'Win For The Day'},{id:'sf-i',label:'Improvement'}];
   for(const f of reqFields){
     const el=document.getElementById(f.id);
     const val=el?el.value.trim():'';
@@ -644,7 +644,7 @@ async function submitSetter(){
     const dup=S.setter_reports.some(r=>r.setterName===V('sf-nm')&&normDate(r.date)===V('sf-d'));
     if(dup&&!confirm(V('sf-nm')+' already has an EOD report for '+V('sf-d')+'. Submitting again will double-count it. Submit anyway?\n\n(Cancel, then tap the existing report under Recent Reports to edit it instead.)'))return;
   }
-  if(!(await confirmSubmit(S.editingSetterRow?'Update this EOD?':'Submit this EOD?',V('sf-d'),[['Closer',V('sf-nm')],['Didn\'t work today',$('sf-nowork')?.checked?'Yes':'No'],['Total dials',N('sf-di')],['Unique leads dialed',N('sf-ul')],['Pick ups',N('sf-pu')],['Base44 monthly sales',N('sf-b4m')],['Base44 yearly sales',N('sf-b4y')],['Win',V('sf-w')],['Improvement',V('sf-i')]])))return;
+  if(!(await confirmSubmit(S.editingSetterRow?'Update this EOD?':'Submit this EOD?',V('sf-d'),[['Base44 closer',V('sf-nm')],['Didn\'t work today',$('sf-nowork')?.checked?'Yes':'No'],['Total dials',N('sf-di')],['Unique leads dialed',N('sf-ul')],['Pick ups',N('sf-pu')],['Base44 monthly sales',N('sf-b4m')],['Base44 yearly sales',N('sf-b4y')],['Win',V('sf-w')],['Improvement',V('sf-i')]])))return;
   toast('Saving...');
   const b4m=N('sf-b4m'),b4y=N('sf-b4y');
   const data={date:V('sf-d'),setterName:V('sf-nm'),didntWorkToday:$('sf-nowork')?.checked?'Yes':'No',totalDials:N('sf-di'),uniqueLeadsDialed:N('sf-ul'),pickUps:N('sf-pu'),base44MonthlySales:b4m,base44YearlySales:b4y,totalLTSalesAuto:b4m+b4y,ltRevenueAuto:b4m*((S.revenueByPlan||{})['Builder Monthly']||250)+b4y*((S.revenueByPlan||{})['Builder Yearly']||475),winForTheDay:V('sf-w'),improvementForNextDay:V('sf-i')};
@@ -660,7 +660,7 @@ async function submitSetter(){
       // Row is saved - announce immediately, before any slow refresh.
       discordSetterEOD(data);
       try{localStorage.setItem('aiagency_last_setter',data.setterName);}catch(e){}
-      toast('Closer report saved!');
+      toast('Base44 closer report saved!');
     }
   }catch(e){
     console.error('EOD save failed',e);
@@ -672,7 +672,7 @@ async function submitSetter(){
 }
 
 // ── Closer ──
-function renderCloser(){const sub=S.closerSub||'call';return`<div style="max-width:680px;margin:0 auto"><div class="sub-tabs"><button class="${sub==='call'?'a':''}" onclick="S.closerSub='call';render()">End of Call Report</button><button class="${sub==='eod'?'a':''}" onclick="S.closerSub='eod';render()">High-Ticket Closer EOD</button><button class="${sub==='agr'?'a':''}" onclick="S.closerSub='agr';render()">Send Agreement</button></div>${sub==='eod'?renderHtEod():sub==='agr'?renderHtAgr():renderHtCall()}</div>`}
+function renderCloser(){const sub=S.closerSub||'call';return`<div style="max-width:680px;margin:0 auto"><div class="sub-tabs"><button class="${sub==='call'?'a':''}" onclick="S.closerSub='call';render()">End of Call Report</button><button class="${sub==='eod'?'a':''}" onclick="S.closerSub='eod';render()">Closer EOD</button><button class="${sub==='agr'?'a':''}" onclick="S.closerSub='agr';render()">Send Agreement</button></div>${sub==='eod'?renderHtEod():sub==='agr'?renderHtAgr():renderHtCall()}</div>`}
 
 function renderEOD(){
   const rec=S.closer_reports.slice(-8).reverse();
@@ -680,8 +680,8 @@ function renderEOD(){
   const nameList=S.closers;
   return`<div class="sec">
   ${ed?'<div style="padding:8px 14px;background:rgba(234,179,8,.1);border:1px solid rgba(234,179,8,.2);border-radius:8px;margin-bottom:16px;font-size:12px;color:#eab308;font-weight:600;display:flex;justify-content:space-between;align-items:center"><span>✏️ EDITING REPORT FROM '+ed.date+'</span><span style="cursor:pointer;color:rgba(255,255,255,.4)" onclick="S.editingCloser=null;S.editingCloserRow=null;render()">✕ Cancel</span></div>':''}
-  <div style="font-size:18px;font-weight:800;margin-bottom:4px">💰 High-Ticket Closer Daily Report</div><div style="font-size:12px;color:var(--dim);margin-bottom:24px">End-of-day summary</div><div style="display:flex;flex-direction:column;gap:16px">
-    <div class="g g2">${ff('High-Ticket Closer Name','cr-nm','text',ed?.closerName||nameList[0],nameList)}${ff('Date','cr-d','date',ed?.date||td())}</div>
+  <div style="font-size:18px;font-weight:800;margin-bottom:4px">💰 Closer Daily Report</div><div style="font-size:12px;color:var(--dim);margin-bottom:24px">End-of-day summary</div><div style="display:flex;flex-direction:column;gap:16px">
+    <div class="g g2">${ff('Closer Name','cr-nm','text',ed?.closerName||nameList[0],nameList)}${ff('Date','cr-d','date',ed?.date||td())}</div>
     <div class="g g5">${ff('Calls Booked','cr-sc','number',ed?.scheduledCalls||0)}${ff('Confirmed','cr-cf','number',ed?.confirmedCalls||0)}${ff('Calls Taken','cr-ss','number',ed?.ssTaken||0)}${ff('Offers','cr-of','number',ed?.offers||0)}${ff('Rescheduled','cr-fu','number',ed?.rescheduled||0)}</div>
     <div class="g g5">${ff('Cancelled (Lead)','cr-cl-lead','number',ed?.cancelledLead||0)}${ff('Cancelled (Booker)','cr-cl-setter','number',ed?.cancelledSetter||0)}${ff('Ghosted','cr-gh','number',ed?.ghosted||0)}${ff('Deposits (#)','cr-de','number',ed?.deposit||0)}${ff('Closes','cr-cl','number',ed?.closes||0)}</div>
     <div class="g g3">${ff('Contract Value ($)','cr-cv','number',ed?.contractValue||0)}${ff('Cash Collected ($)','cr-cc','number',ed?.cashCollected||0)}${ff('Recurring Cash ($)','cr-rc','number',ed?.recurringCash||0)}</div>
@@ -701,7 +701,7 @@ function editCloser(idx){
 }
 async function submitCloser(){
   // Validate all fields are filled
-  const reqFields=[{id:'cr-nm',label:'High-Ticket Closer Name'},{id:'cr-d',label:'Date'},{id:'cr-sc',label:'Calls Booked'},{id:'cr-cf',label:'Confirmed'},{id:'cr-ss',label:'Calls Taken'},{id:'cr-of',label:'Offers'},{id:'cr-fu',label:'Rescheduled'},{id:'cr-cl-lead',label:'Cancelled (Lead)'},{id:'cr-cl-setter',label:'Cancelled (Booker)'},{id:'cr-gh',label:'Ghosted'},{id:'cr-de',label:'Deposits'},{id:'cr-cl',label:'Closes'},{id:'cr-cv',label:'Contract Value'},{id:'cr-cc',label:'Cash Collected'},{id:'cr-rc',label:'Recurring Cash'},{id:'cr-no',label:'Notes'}];
+  const reqFields=[{id:'cr-nm',label:'Closer Name'},{id:'cr-d',label:'Date'},{id:'cr-sc',label:'Calls Booked'},{id:'cr-cf',label:'Confirmed'},{id:'cr-ss',label:'Calls Taken'},{id:'cr-of',label:'Offers'},{id:'cr-fu',label:'Rescheduled'},{id:'cr-cl-lead',label:'Cancelled (Lead)'},{id:'cr-cl-setter',label:'Cancelled (Booker)'},{id:'cr-gh',label:'Ghosted'},{id:'cr-de',label:'Deposits'},{id:'cr-cl',label:'Closes'},{id:'cr-cv',label:'Contract Value'},{id:'cr-cc',label:'Cash Collected'},{id:'cr-rc',label:'Recurring Cash'},{id:'cr-no',label:'Notes'}];
   for(const f of reqFields){
     const el=document.getElementById(f.id);
     const val=el?el.value.trim():'';
@@ -726,7 +726,7 @@ async function submitCloser(){
     await apiWrite('closer_reports',data);
     discordCloserEOD(data);
     S.view='dashboard';
-    await reload();toast('High-ticket closer report saved!');
+    await reload();toast('Closer report saved!');
   }
 }
 
@@ -963,7 +963,7 @@ function renderLiveSignups(){
   const rangeLabel=(S.setterFrom||S.setterTo)?`${S.setterFrom||'start'} to ${S.setterTo||'today'}`:'All time';
   return`
   <div class="sec" style="margin-bottom:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-    <span style="font-size:12px;font-weight:700;color:var(--dim)">Closer range:</span>
+    <span style="font-size:12px;font-weight:700;color:var(--dim)">Base44 Closer range:</span>
     <input type="date" value="${S.setterFrom||''}" onchange="S.setterFrom=this.value;render()" style="background:#0d1117;color:#fff;border:1px solid rgba(255,255,255,.15);border-radius:6px;padding:6px">
     <span style="color:var(--dmr)">→</span>
     <input type="date" value="${S.setterTo||''}" onchange="S.setterTo=this.value;render()" style="background:#0d1117;color:#fff;border:1px solid rgba(255,255,255,.15);border-radius:6px;padding:6px">
@@ -982,7 +982,7 @@ function renderLiveSignups(){
     </div>`}).join('')}
   </div>
   <div class="sec">
-    <div style="font-size:14px;font-weight:800;margin-bottom:12px">🏆 Closers (${rangeLabel})</div>
+    <div style="font-size:14px;font-weight:800;margin-bottom:12px">🏆 Base44 Closers (${rangeLabel})</div>
     <table style="width:100%;border-collapse:collapse">
       <thead><tr style="text-align:left;font-size:10px;color:var(--dmr)"><th style="padding:6px">Rep</th><th style="padding:6px">Monthly</th><th style="padding:6px">Yearly</th><th style="padding:6px">Revenue</th><th style="padding:6px">Commission</th></tr></thead>
       <tbody>${leaderboard.length===0?'<tr><td colspan="5" style="padding:16px;text-align:center;color:var(--dmr)">No signups in this range</td></tr>':leaderboard.map(([rep,x])=>{const sp=split[rep]||{m:0,y:0};return`<tr style="border-top:1px solid rgba(255,255,255,.06)"><td style="padding:8px;font-weight:700">${rep}</td><td style="padding:8px">${sp.m}</td><td style="padding:8px">${sp.y}</td><td style="padding:8px;color:var(--gb)">${fmt(x.revenue)}</td><td style="padding:8px;color:#10b981">${fmt(x.commission)}</td></tr>`}).join('')}</tbody>
@@ -1202,7 +1202,7 @@ function renderLeaderboard(){
   <div class="sec">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
       <div>
-        <div style="font-size:20px;font-weight:900;margin-bottom:2px">🏆 High-Ticket Closer Leaderboard</div>
+        <div style="font-size:20px;font-weight:900;margin-bottom:2px">🏆 Closer Leaderboard</div>
         <div style="font-size:11px;color:var(--dmr)">Ranked by ${b.l} · ${b.s} → ${b.e}</div>
       </div>
     </div>
@@ -1254,14 +1254,14 @@ function renderLeaderboard(){
 function renderSettings(){
   return`<div style="max-width:600px;margin:0 auto">
   <div class="sec"><div style="font-size:18px;font-weight:800;margin-bottom:24px">⚙️ Team Settings</div>
-  <div style="margin-bottom:24px"><div style="font-size:13px;font-weight:700;color:var(--dim);margin-bottom:12px">HIGH-TICKET CLOSERS</div>
+  <div style="margin-bottom:24px"><div style="font-size:13px;font-weight:700;color:var(--dim);margin-bottom:12px">CLOSERS</div>
   ${S.closers.map((c,i)=>`<div style="display:flex;gap:8px;margin-bottom:8px;align-items:center"><input value="${c}" onchange="S.closers[${i}]=this.value;saveTeam()" style="flex:1;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:8px;color:#fff;padding:8px 12px;font-size:13px;font-family:'Montserrat',sans-serif">${S.closers.length>1?`<span style="cursor:pointer;color:var(--red);font-size:18px" onclick="S.closers.splice(${i},1);saveTeam();render()">×</span>`:''}
   </div>`).join('')}
-  <button class="btn" style="background:rgba(255,255,255,.06);font-size:12px;padding:8px 16px;margin-top:4px" onclick="S.closers.push('Closer '+(S.closers.length+1));saveTeam();render()">+ Add High-Ticket Closer</button></div>
-  <div style="margin-bottom:24px"><div style="font-size:13px;font-weight:700;color:var(--dim);margin-bottom:12px">CLOSERS</div>
+  <button class="btn" style="background:rgba(255,255,255,.06);font-size:12px;padding:8px 16px;margin-top:4px" onclick="S.closers.push('Closer '+(S.closers.length+1));saveTeam();render()">+ Add Closer</button></div>
+  <div style="margin-bottom:24px"><div style="font-size:13px;font-weight:700;color:var(--dim);margin-bottom:12px">BASE44 CLOSERS</div>
   ${S.setters.map((s,i)=>`<div style="display:flex;gap:8px;margin-bottom:8px;align-items:center"><input value="${s}" onchange="S.setters[${i}]=this.value;saveTeam()" style="flex:1;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:8px;color:#fff;padding:8px 12px;font-size:13px;font-family:'Montserrat',sans-serif">${S.setters.length>1?`<span style="cursor:pointer;color:var(--red);font-size:18px" onclick="S.setters.splice(${i},1);saveTeam();render()">×</span>`:''}
   </div>`).join('')}
-  <button class="btn" style="background:rgba(255,255,255,.06);font-size:12px;padding:8px 16px;margin-top:4px" onclick="S.setters.push('New Closer '+(S.setters.length+1));saveTeam();render()">+ Add Closer</button></div>
+  <button class="btn" style="background:rgba(255,255,255,.06);font-size:12px;padding:8px 16px;margin-top:4px" onclick="S.setters.push('New Base44 Closer '+(S.setters.length+1));saveTeam();render()">+ Add Base44 Closer</button></div>
   <div style="margin-bottom:24px"><div style="font-size:13px;font-weight:700;color:var(--dim);margin-bottom:12px">PACKAGES</div>
   ${S.packages.map((p,i)=>`<div style="display:flex;gap:8px;margin-bottom:8px;align-items:center"><input value="${p}" onchange="S.packages[${i}]=this.value;savePackages()" style="flex:1;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:8px;color:#fff;padding:8px 12px;font-size:13px;font-family:'Montserrat',sans-serif">${S.packages.length>1?`<span style="cursor:pointer;color:var(--red);font-size:18px" onclick="S.packages.splice(${i},1);savePackages();render()">×</span>`:''}</div>`).join('')}
   <button class="btn" style="background:rgba(255,255,255,.06);font-size:12px;padding:8px 16px;margin-top:4px" onclick="S.packages.push('New Package');savePackages();render()">+ Add Package</button></div>
@@ -1282,8 +1282,8 @@ function renderSettings(){
   <div class="sec" style="margin-top:16px"><div style="font-size:18px;font-weight:800;margin-bottom:8px">🔔 Discord Webhooks</div>
   <div style="font-size:12px;color:var(--dim);margin-bottom:20px">Paste your Discord webhook URLs below. Messages will be sent automatically when reports are submitted.</div>
   <div style="display:flex;flex-direction:column;gap:14px">
-  <div><div style="font-size:11px;font-weight:700;color:var(--dim);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px">Closer EOD Reports</div><input id="dw-se" placeholder="https://discord.com/api/webhooks/..." value="${DISCORD.setterEOD}" style="width:100%;box-sizing:border-box;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:8px;color:#fff;padding:10px 12px;font-size:12px;font-family:'Montserrat',sans-serif"></div>
-  <div><div style="font-size:11px;font-weight:700;color:var(--dim);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px">High-Ticket Closer EOD Reports</div><input id="dw-ce" placeholder="https://discord.com/api/webhooks/..." value="${DISCORD.closerEOD}" style="width:100%;box-sizing:border-box;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:8px;color:#fff;padding:10px 12px;font-size:12px;font-family:'Montserrat',sans-serif"></div>
+  <div><div style="font-size:11px;font-weight:700;color:var(--dim);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px">Base44 Closer EOD Reports</div><input id="dw-se" placeholder="https://discord.com/api/webhooks/..." value="${DISCORD.setterEOD}" style="width:100%;box-sizing:border-box;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:8px;color:#fff;padding:10px 12px;font-size:12px;font-family:'Montserrat',sans-serif"></div>
+  <div><div style="font-size:11px;font-weight:700;color:var(--dim);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px">Closer EOD Reports</div><input id="dw-ce" placeholder="https://discord.com/api/webhooks/..." value="${DISCORD.closerEOD}" style="width:100%;box-sizing:border-box;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:8px;color:#fff;padding:10px 12px;font-size:12px;font-family:'Montserrat',sans-serif"></div>
   <div><div style="font-size:11px;font-weight:700;color:var(--dim);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px">Call Reports</div><input id="dw-cr" placeholder="https://discord.com/api/webhooks/..." value="${DISCORD.callReports}" style="width:100%;box-sizing:border-box;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:8px;color:#fff;padding:10px 12px;font-size:12px;font-family:'Montserrat',sans-serif"></div>
   <div><div style="font-size:11px;font-weight:700;color:var(--dim);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px">Deal Closed</div><input id="dw-dc" placeholder="https://discord.com/api/webhooks/..." value="${DISCORD.dealClosed}" style="width:100%;box-sizing:border-box;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:8px;color:#fff;padding:10px 12px;font-size:12px;font-family:'Montserrat',sans-serif"></div>
   </div>
@@ -1303,7 +1303,7 @@ function renderSettings(){
   <div style="font-size:11px;color:var(--dmr);margin-top:8px">Benchmarks are saved locally. The Bottleneck Detector on the Dashboard will use these values.</div>
   </div>
   <div class="sec" style="margin-top:16px;border-color:rgba(244,63,94,.2)"><div style="font-size:18px;font-weight:800;margin-bottom:8px;color:#f43f5e">&#x1f5d1;&#xfe0f; Master Reset</div>
-  <div style="font-size:12px;color:var(--dim);margin-bottom:20px">Permanently delete <strong>all data</strong> from every tracker &mdash; High-Ticket Closer Reports, Closer EOD Reports, Call Reports, and Enrollments. Column headers are preserved. This action <strong style="color:#f43f5e">cannot be undone</strong>.</div>
+  <div style="font-size:12px;color:var(--dim);margin-bottom:20px">Permanently delete <strong>all data</strong> from every tracker &mdash; Closer Reports, Base44 Closer EOD Reports, Call Reports, and Enrollments. Column headers are preserved. This action <strong style="color:#f43f5e">cannot be undone</strong>.</div>
   <div id="reset-step" style="display:flex;flex-direction:column;gap:12px">
     <div id="reset-s1">
       <div style="font-size:11px;font-weight:700;color:var(--dim);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px">Enter Leadership Password</div>
@@ -1367,8 +1367,8 @@ function renderEodList(){
   const th='padding:8px 10px;text-align:center;font-size:10px;font-weight:700;color:var(--dmr);text-transform:uppercase;white-space:nowrap';
   const td='padding:10px;text-align:center;font-size:12px;font-weight:600;white-space:nowrap';
   const tx='padding:10px;font-size:12px;color:var(--dim);min-width:160px';
-  return`<div class="sec" style="margin-top:16px"><div style="font-size:16px;font-weight:800;margin-bottom:4px">\ud83d\udccb Submitted EOD Reports</div><div style="font-size:11px;color:var(--dmr);margin-bottom:14px">Latest ${rows.length} in the selected date range - use the Closer tab to edit or delete</div>
-  ${rows.length===0?'<div style="color:var(--dmr)">No EOD reports in this range</div>':`<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse"><thead><tr style="border-bottom:1px solid rgba(255,255,255,.1)"><th style="${th};text-align:left">Date</th><th style="${th};text-align:left">Closer</th><th style="${th}">Off</th><th style="${th}">Dials</th><th style="${th}">Unique</th><th style="${th}">PU</th><th style="${th}">Monthly</th><th style="${th}">Yearly</th><th style="${th}">Total</th><th style="${th}">Revenue</th><th style="${th};text-align:left">Win</th><th style="${th};text-align:left">Improvement</th></tr></thead><tbody>${rows.map(r=>`<tr style="border-bottom:1px solid rgba(255,255,255,.05)"><td style="${td};text-align:left">${fmtDate(r.date)}</td><td style="${td};text-align:left;color:var(--gl)">${esc(r.setterName)}</td><td style="${td}">${r.didntWorkToday==='Yes'?'⚪':''}</td><td style="${td}">${esc(r.totalDials)}</td><td style="${td}">${esc(r.uniqueLeadsDialed)}</td><td style="${td}">${esc(r.pickUps)}</td><td style="${td}">${esc(r.base44MonthlySales)}</td><td style="${td}">${esc(r.base44YearlySales)}</td><td style="${td}">${esc(r.totalLTSalesAuto)}</td><td style="${td}">$${esc(r.ltRevenueAuto)}</td><td style="${tx}">${esc(r.winForTheDay)}</td><td style="${tx}">${esc(r.improvementForNextDay)}</td></tr>`).join('')}</tbody></table></div>`}</div>`;
+  return`<div class="sec" style="margin-top:16px"><div style="font-size:16px;font-weight:800;margin-bottom:4px">\ud83d\udccb Submitted EOD Reports</div><div style="font-size:11px;color:var(--dmr);margin-bottom:14px">Latest ${rows.length} in the selected date range - use the Base44 Closer tab to edit or delete</div>
+  ${rows.length===0?'<div style="color:var(--dmr)">No EOD reports in this range</div>':`<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse"><thead><tr style="border-bottom:1px solid rgba(255,255,255,.1)"><th style="${th};text-align:left">Date</th><th style="${th};text-align:left">Base44 Closer</th><th style="${th}">Off</th><th style="${th}">Dials</th><th style="${th}">Unique</th><th style="${th}">PU</th><th style="${th}">Monthly</th><th style="${th}">Yearly</th><th style="${th}">Total</th><th style="${th}">Revenue</th><th style="${th};text-align:left">Win</th><th style="${th};text-align:left">Improvement</th></tr></thead><tbody>${rows.map(r=>`<tr style="border-bottom:1px solid rgba(255,255,255,.05)"><td style="${td};text-align:left">${fmtDate(r.date)}</td><td style="${td};text-align:left;color:var(--gl)">${esc(r.setterName)}</td><td style="${td}">${r.didntWorkToday==='Yes'?'⚪':''}</td><td style="${td}">${esc(r.totalDials)}</td><td style="${td}">${esc(r.uniqueLeadsDialed)}</td><td style="${td}">${esc(r.pickUps)}</td><td style="${td}">${esc(r.base44MonthlySales)}</td><td style="${td}">${esc(r.base44YearlySales)}</td><td style="${td}">${esc(r.totalLTSalesAuto)}</td><td style="${td}">$${esc(r.ltRevenueAuto)}</td><td style="${tx}">${esc(r.winForTheDay)}</td><td style="${tx}">${esc(r.improvementForNextDay)}</td></tr>`).join('')}</tbody></table></div>`}</div>`;
 }
 // Setters who left the team are removed from the active roster (EOD dropdown, missed-EOD
 // checks) but kept in config.formerSetters, so their past reports still count in tracker
@@ -1458,7 +1458,7 @@ function renderSetterTracker(){
   // Setter name toggle buttons
   const setterToggles=`<div class="sec" style="margin-bottom:16px">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
-      <div style="font-size:18px;font-weight:800">\ud83d\udcca Closer Tracker</div>
+      <div style="font-size:18px;font-weight:800">\ud83d\udcca Base44 Closer Tracker</div>
       <div style="font-size:10px;color:var(--dmr);font-weight:600">Showing: ${sel.filter(n=>trackedSetters().includes(n)).join(', ')||'None'}</div>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -1466,7 +1466,7 @@ function renderSetterTracker(){
     </div>
   </div>`;
 
-  const noSel=sel.length===0?'<div class="sec" style="text-align:center;padding:60px 20px"><div style="font-size:40px;margin-bottom:12px">\ud83d\udcca</div><div style="font-size:14px;color:var(--dmr)">Select at least one closer to view stats</div></div>':'';
+  const noSel=sel.length===0?'<div class="sec" style="text-align:center;padding:60px 20px"><div style="font-size:40px;margin-bottom:12px">\ud83d\udcca</div><div style="font-size:14px;color:var(--dmr)">Select at least one Base44 closer to view stats</div></div>':'';
 
   return`
   <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
@@ -1524,7 +1524,7 @@ function renderSetterTracker(){
   <div class="sec">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
       <div>
-        <div style="font-size:20px;font-weight:900;margin-bottom:2px">🏆 Closer Leaderboard</div>
+        <div style="font-size:20px;font-weight:900;margin-bottom:2px">🏆 Base44 Closer Leaderboard</div>
         <div style="font-size:11px;color:var(--dmr)">Ranked by ${b.l} · ${b.s} → ${b.e}</div>
       </div>
     </div>
@@ -1808,7 +1808,7 @@ function renderPayouts(){
   <div class="sec" style="overflow-x:auto">
     <table style="width:100%;border-collapse:collapse;font-size:12px">
       <thead><tr style="text-align:left;color:var(--dmr)">
-        <th style="padding:6px">Week</th><th style="padding:6px">Closer</th><th style="padding:6px">Monthly</th><th style="padding:6px">Yearly</th><th style="padding:6px">Revenue</th><th style="padding:6px">Commission</th><th style="padding:6px">Bonuses</th><th style="padding:6px">Adjustments</th><th style="padding:6px">Total owed</th><th style="padding:6px">Status</th><th style="padding:6px">Actions</th>
+        <th style="padding:6px">Week</th><th style="padding:6px">Base44 Closer</th><th style="padding:6px">Monthly</th><th style="padding:6px">Yearly</th><th style="padding:6px">Revenue</th><th style="padding:6px">Commission</th><th style="padding:6px">Bonuses</th><th style="padding:6px">Adjustments</th><th style="padding:6px">Total owed</th><th style="padding:6px">Status</th><th style="padding:6px">Actions</th>
       </tr></thead>
       <tbody>${rows.length===0?'<tr><td colspan="11" style="padding:16px;text-align:center;color:var(--dmr)">No weeks in this range</td></tr>':rows.map(w=>`<tr style="border-top:1px solid rgba(255,255,255,.06)">
         <td style="padding:8px;white-space:nowrap">${w.period} → ${localDateStr(new Date(Date.UTC(+w.period.slice(0,4),+w.period.slice(5,7)-1,+w.period.slice(8,10)+6)))}</td>
@@ -1843,7 +1843,7 @@ async function loadHtr(force){
   HTR.loading=false;HTR.loaded=true;if(S.view==='high_ticket'||S.view==='closer')render();
 }
 function htrEsc(v){return String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
-function htrSetters(){const cut=new Date(Date.now()-21*864e5).toISOString().slice(0,10);const n=[...new Set((S.signups||[]).filter(r=>(r.date||'')>=cut).map(r=>(r.repName||'').trim()).filter(x=>x&&!/^(blake|setter leads)/i.test(x)))].sort();return ['Self-booked (no closer)',...n,'Other'];}
+function htrSetters(){const cut=new Date(Date.now()-21*864e5).toISOString().slice(0,10);const n=[...new Set((S.signups||[]).filter(r=>(r.date||'')>=cut).map(r=>(r.repName||'').trim()).filter(x=>x&&!/^(blake|setter leads)/i.test(x)))].sort();return ['Self-booked (no Base44 closer)',...n,'Other'];}
 function htrTa(l,id,ph){return`<div class="fl"><label>${l}</label><textarea id="${id}" rows="3" placeholder="${ph||''}" style="width:100%;box-sizing:border-box;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:8px;color:#fff;padding:10px 12px;font-size:13px;font-family:inherit;resize:vertical"></textarea></div>`}
 function renderHtCall(){
   const closers=['Saad',...(S.closers||[]).filter(c=>c&&c!=='Saad'&&c!=='Closer 1')];
@@ -1851,7 +1851,7 @@ function renderHtCall(){
   <div style="display:flex;flex-direction:column;gap:14px">
     <div class="g g2">${ff('1. Lead name','ht-ln','text','')}${ff('2. Lead email','ht-em','text','')}</div>
     <div class="g g2">${ff('3. Deal closed?','ht-dc','text','No',['No','Yes'])}${ff('4. Closer name','ht-cl','text','Saad',closers)}</div>
-    <div class="g g2">${ff('5. Booked by','ht-st','text','Self-booked (no closer)',htrSetters())}${ff('6. Source','ht-src','text','Masterclass',['Masterclass','Paid ads','Organic','Closer booked','Referral','Other'])}</div>
+    <div class="g g2">${ff('5. Booked by','ht-st','text','Self-booked (no Base44 closer)',htrSetters())}${ff('6. Source','ht-src','text','Masterclass',['Masterclass','Paid ads','Organic','Base44 closer booked','Referral','Other'])}</div>
     <div class="g g2">${ff('7. Date call taken','ht-d','date',td())}${ff('8. Call type','ht-ct','text','Initial Sales Call',['Initial Sales Call','Follow-up'])}</div>
     <div class="g g2">${ff('9. Offer made?','ht-om','text','Yes',['Yes','No'])}${ff('10. Sales qualification score (1-5)','ht-sq','text','3',['1','2','3','4','5'])}</div>
     <div class="g g2">${ff('11. Main objection','ht-ob','text','None',['None','Money','Logistical','Spouse','Timing','Trust','Other'])}${ff('13. Cash collected on the call (USD)','ht-cash','number','0')}</div>
@@ -1874,7 +1874,7 @@ async function submitHtCall(){
 }
 function renderHtEod(){
   const closers=['Saad',...(S.closers||[]).filter(c=>c&&c!=='Saad'&&c!=='Closer 1')];
-  return`<div class="sec"><div style="font-size:18px;font-weight:800;margin-bottom:4px">High-Ticket Closer EOD</div><div style="font-size:12px;color:var(--dim);margin-bottom:22px">One per closer at the end of each day.</div>
+  return`<div class="sec"><div style="font-size:18px;font-weight:800;margin-bottom:4px">Closer EOD</div><div style="font-size:12px;color:var(--dim);margin-bottom:22px">One per closer at the end of each day.</div>
   <div style="display:flex;flex-direction:column;gap:14px">
     <div class="g g2">${ff('Date','he-d','date',td())}${ff('Closer','he-cl','text','Saad',closers)}</div>
     <div class="g g4">${ff('Calls on calendar','he-bk','number','0')}${ff('Calls showed','he-sh','number','0')}${ff('No-shows','he-ns','number','0')}${ff('Rescheduled','he-rs','number','0')}</div>
@@ -1882,7 +1882,7 @@ function renderHtEod(){
     <div class="g g2">${ff('Cash collected (USD)','he-cash','number','0')}${ff('Contract value (USD)','he-cv','number','0')}</div>
     ${htrTa('Wins / what went well','he-w','')}
     ${htrTa('Blockers / what to fix','he-b','')}
-    <button class="btn" style="background:var(--gb)" onclick="submitHtEod()">Submit High-Ticket Closer EOD</button>
+    <button class="btn" style="background:var(--gb)" onclick="submitHtEod()">Submit Closer EOD</button>
   </div></div>`;
 }
 async function submitHtEod(){
@@ -1891,10 +1891,10 @@ async function submitHtEod(){
   if(!d.date||!d.closerName){toast('Date and closer are required');return;}
   if(+d.showed>+d.booked){toast('Calls showed cannot be more than calls on calendar');return;}
   if(+d.closes>+d.offers){toast('Closes cannot be more than offers made');return;}
-  if(!(await confirmSubmit('Submit this High-Ticket Closer EOD?',d.date,[['Closer',d.closerName],['Calls on calendar',d.booked],['Showed',d.showed],['No-shows',d.noShows],['Rescheduled',d.rescheduled],['Offers',d.offers],['Closes',d.closes],['Deposits',d.deposits],['Cash collected (USD)',d.cash],['Contract value (USD)',d.contract]])))return;
+  if(!(await confirmSubmit('Submit this Closer EOD?',d.date,[['Closer',d.closerName],['Calls on calendar',d.booked],['Showed',d.showed],['No-shows',d.noShows],['Rescheduled',d.rescheduled],['Offers',d.offers],['Closes',d.closes],['Deposits',d.deposits],['Cash collected (USD)',d.cash],['Contract value (USD)',d.contract]])))return;
   toast('Saving...');
   try{const r=await fetch(HTR_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:HTR_KEY,type:'eod',data:d})});const j=await r.json();if(!j.ok)throw new Error(j.error||'failed');
-    toast('High-ticket closer EOD saved');S.view='high_ticket';await loadHtr(true);render();}catch(e){toast('Could not save - try again');}
+    toast('Closer EOD saved');S.view='high_ticket';await loadHtr(true);render();}catch(e){toast('Could not save - try again');}
 }
 function renderHtReports(){
   loadHtr(false);
@@ -1904,13 +1904,13 @@ function renderHtReports(){
   const obj={};HTR.call.forEach(r=>{if(r.objection&&r.objection!=='None')obj[r.objection]=(obj[r.objection]||0)+1});
   const topObj=Object.entries(obj).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,v])=>k+' ('+v+')').join(', ')||'-';
   const th='style="text-align:left;padding:8px 10px;font-size:11px;color:var(--dim);font-weight:700;white-space:nowrap"', td_='style="padding:8px 10px;font-size:12px;border-top:1px solid rgba(255,255,255,.06);vertical-align:top"';
-  return`<div class="sec"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><div style="font-size:14px;font-weight:800">High-ticket closer reports</div><button class="btn" style="width:auto;padding:6px 12px;font-size:12px" onclick="loadHtr(true)">Refresh</button></div>
+  return`<div class="sec"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><div style="font-size:14px;font-weight:800">Closer reports</div><button class="btn" style="width:auto;padding:6px 12px;font-size:12px" onclick="loadHtr(true)">Refresh</button></div>
     <div class="g g4" style="margin-bottom:14px">${kpi('Calls reported',HTR.call.length,'#38bdf8',1)}${kpi('Offers made',offers,'#eab308',1)}${kpi('Closed',closed,'#10b981',1)}${kpi('Cash on calls (USD)',Math.round(cash),'#22c55e',1)}</div>
     <div style="font-size:12px;color:var(--dim);margin-bottom:10px">Top objections: ${htrEsc(topObj)}</div>
     <div style="font-size:13px;font-weight:700;margin:6px 0 8px">End of call reports</div>
-    ${calls.length?`<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse"><tr><th ${th}>Date</th><th ${th}>Lead</th><th ${th}>High-Ticket Closer</th><th ${th}>Booked by</th><th ${th}>Closed</th><th ${th}>Offer</th><th ${th}>Score</th><th ${th}>Objection</th><th ${th}>Cash</th><th ${th}>Next step</th><th ${th}>Fathom</th></tr>
+    ${calls.length?`<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse"><tr><th ${th}>Date</th><th ${th}>Lead</th><th ${th}>Closer</th><th ${th}>Booked by</th><th ${th}>Closed</th><th ${th}>Offer</th><th ${th}>Score</th><th ${th}>Objection</th><th ${th}>Cash</th><th ${th}>Next step</th><th ${th}>Fathom</th></tr>
       ${calls.map(r=>`<tr title="${htrEsc(r.notes)}"><td ${td_}>${htrEsc(r.date)}</td><td ${td_}>${htrEsc(r.leadName)}<div style="color:var(--dmr);font-size:11px">${htrEsc(r.leadEmail)}</div></td><td ${td_}>${htrEsc(r.closerName)}</td><td ${td_}>${htrEsc(r.setterName)}</td><td ${td_} style="color:${r.dealClosed==='Yes'?'#10b981':'inherit'}">${htrEsc(r.dealClosed)}</td><td ${td_}>${htrEsc(r.offerMade)}</td><td ${td_}>${htrEsc(r.score)}</td><td ${td_}>${htrEsc(r.objection)}</td><td ${td_}>${htrEsc(r.cash)}</td><td ${td_}>${htrEsc(r.nextStep)}${r.followUp?'<div style="color:var(--dmr);font-size:11px">'+htrEsc(r.followUp)+'</div>':''}</td><td ${td_}>${/^https?:/.test(r.fathom||'')?`<a href="${htrEsc(r.fathom)}" target="_blank" rel="noopener" style="color:var(--gl)">Watch</a>`:'-'}</td></tr>`).join('')}</table></div>`:`<div style="color:var(--dmr);font-size:12px">${HTR.loaded?'No end of call reports yet':'Loading...'}</div>`}
-    <div style="font-size:13px;font-weight:700;margin:18px 0 8px">High-ticket closer EODs</div>
+    <div style="font-size:13px;font-weight:700;margin:18px 0 8px">Closer EODs</div>
     ${eods.length?`<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse"><tr><th ${th}>Date</th><th ${th}>Closer</th><th ${th}>On cal</th><th ${th}>Showed</th><th ${th}>No-shows</th><th ${th}>Offers</th><th ${th}>Closes</th><th ${th}>Cash</th><th ${th}>Contract</th><th ${th}>Blockers</th></tr>
       ${eods.map(r=>`<tr><td ${td_}>${htrEsc(r.date)}</td><td ${td_}>${htrEsc(r.closerName)}</td><td ${td_}>${htrEsc(r.booked)}</td><td ${td_}>${htrEsc(r.showed)}</td><td ${td_}>${htrEsc(r.noShows)}</td><td ${td_}>${htrEsc(r.offers)}</td><td ${td_}>${htrEsc(r.closes)}</td><td ${td_}>${htrEsc(r.cash)}</td><td ${td_}>${htrEsc(r.contract)}</td><td ${td_}>${htrEsc(r.blockers)}</td></tr>`).join('')}</table></div>`:`<div style="color:var(--dmr);font-size:12px">${HTR.loaded?'No closer EODs yet':'Loading...'}</div>`}
   </div>`;
@@ -2011,7 +2011,7 @@ function renderHT(){
     <div style="display:flex;gap:18px;flex-wrap:wrap;margin-top:14px;font-size:12px;color:var(--dmr)"><span>Paid: <b style="color:#fff">${paid}</b></span><span>Organic: <b style="color:#fff">${org}</b></span><span>Contacted before in Base44: <b style="color:#f97316">${prior}</b></span></div>
   </div>
   <div class="sec">
-    <div style="font-size:14px;font-weight:800;margin-bottom:12px">High-ticket closer leaderboard (HT wins in range)</div>
+    <div style="font-size:14px;font-weight:800;margin-bottom:12px">Closer leaderboard (HT wins in range)</div>
     <table style="width:100%;border-collapse:collapse"><thead><tr style="text-align:left;font-size:10px;color:var(--dmr)"><th style="padding:6px">Closer</th><th style="padding:6px">Closes</th><th style="padding:6px">Revenue</th><th style="padding:6px">Commission</th></tr></thead>
     <tbody>${Object.keys(owners).length?Object.entries(owners).sort((a,c)=>c[1].v-a[1].v).map(([o,x])=>`<tr style="border-top:1px solid rgba(255,255,255,.06)"><td style="padding:8px;font-weight:700">${esc(o)}</td><td style="padding:8px">${x.n}</td><td style="padding:8px;color:var(--gb)">${fmt(x.v)}</td><td style="padding:8px;color:#10b981">${HT_RATES[o]!=null?fmt(x.v*HT_RATES[o])+' <span style="color:var(--dmr);font-size:11px">('+Math.round(HT_RATES[o]*100)+'%)</span>':'-'}</td></tr>`).join(''):'<tr><td colspan="4" style="padding:16px;text-align:center;color:var(--dmr)">No high-ticket closes in this range yet</td></tr>'}</tbody></table>
   </div>
@@ -2045,10 +2045,10 @@ function renderDisc(){
   const tot=list.reduce((t,a)=>({c:t.c+a.claimed,v:t.v+a.net}),{c:0,v:0});
   const col=d=>d>0?'#ef4444':d<0?'#eab308':'#10b981';
   return`<div style="font-size:14px;font-weight:700;color:rgba(255,255,255,.6);margin-bottom:16px">Discrepancy Leaderboard · Showing: <span style="color:var(--gl)">${db().l}</span></div><div class="sec">
-    <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:6px"><div style="font-size:14px;font-weight:800">Closer discrepancies: verified (Base44 portal) vs claimed</div><div style="font-size:11px;color:var(--dmr)">${DISC.err?'<span style="color:#ef4444">'+esc(DISC.err)+'</span>':DISC.at?'live · '+new Date(DISC.at).toLocaleTimeString():'loading...'} <button onclick="loadDisc(true)" style="margin-left:6px;background:none;border:1px solid var(--bdr);color:var(--dmr);border-radius:6px;padding:2px 8px;cursor:pointer">Refresh</button></div></div>
+    <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:6px"><div style="font-size:14px;font-weight:800">Base44 Closer discrepancies: verified (Base44 portal) vs claimed</div><div style="font-size:11px;color:var(--dmr)">${DISC.err?'<span style="color:#ef4444">'+esc(DISC.err)+'</span>':DISC.at?'live · '+new Date(DISC.at).toLocaleTimeString():'loading...'} <button onclick="loadDisc(true)" style="margin-left:6px;background:none;border:1px solid var(--bdr);color:var(--dmr);border-radius:6px;padding:2px 8px;cursor:pointer">Refresh</button></div></div>
     <div style="font-size:11px;color:var(--dmr);margin-bottom:12px">Discrepancy = claimed minus verified. <span style="color:#ef4444">Red</span> = claimed but not credited to their link. <span style="color:#eab308">Yellow</span> = verified but not logged. Portal events land 1.5 to 3h late, so today is still settling. Data starts 10 Nov (partial day, webhook went live mid-shift).</div>
-    <table style="width:100%;border-collapse:collapse"><thead><tr style="text-align:left;font-size:10px;color:var(--dmr)"><th style="padding:6px">Closer</th><th style="padding:6px">Claimed</th><th style="padding:6px">Verified</th><th style="padding:6px">Reversed</th><th style="padding:6px">Discrepancy</th><th style="padding:6px">Plan mismatch days</th><th style="padding:6px">Note</th></tr></thead>
-    <tbody>${list.length?list.map(a=>`<tr style="border-top:1px solid rgba(255,255,255,.06)"><td style="padding:8px;font-weight:700">${esc(a.rep)}</td><td style="padding:8px">${a.claimed}</td><td style="padding:8px">${a.net}</td><td style="padding:8px">${a.reversed||'-'}</td><td style="padding:8px;font-weight:800;color:${col(a.disc)}">${a.disc>0?'+':''}${a.disc}</td><td style="padding:8px">${a.plan||'-'}</td><td style="padding:8px;font-size:11px;color:var(--dmr)">${[a.partial?'incl. partial 10 Nov':'',a.settling?'today settling':''].filter(Boolean).join(', ')}</td></tr>`).join('')+(un?`<tr style="border-top:1px solid rgba(255,255,255,.06);color:var(--dmr)"><td style="padding:8px;font-weight:700;font-style:italic">Unattributed</td><td style="padding:8px">-</td><td style="padding:8px;color:#eab308;font-weight:700">${un.net}</td><td style="padding:8px">${un.reversed||'-'}</td><td style="padding:8px">-</td><td style="padding:8px">-</td><td style="padding:8px;font-size:11px">verified purchases with no Shared ID (no closer link)</td></tr>`:'')+`<tr style="border-top:1px solid rgba(255,255,255,.15)"><td style="padding:8px;font-weight:800">Total (closers)</td><td style="padding:8px;font-weight:800">${tot.c}</td><td style="padding:8px;font-weight:800">${tot.v}</td><td></td><td style="padding:8px;font-weight:800;color:${col(tot.c-tot.v)}">${tot.c-tot.v>0?'+':''}${tot.c-tot.v}</td><td></td><td></td></tr>`:'<tr><td colspan="7" style="padding:16px;text-align:center;color:var(--dmr)">No verified or claimed sales in this range yet</td></tr>'}</tbody></table>
+    <table style="width:100%;border-collapse:collapse"><thead><tr style="text-align:left;font-size:10px;color:var(--dmr)"><th style="padding:6px">Base44 Closer</th><th style="padding:6px">Claimed</th><th style="padding:6px">Verified</th><th style="padding:6px">Reversed</th><th style="padding:6px">Discrepancy</th><th style="padding:6px">Plan mismatch days</th><th style="padding:6px">Note</th></tr></thead>
+    <tbody>${list.length?list.map(a=>`<tr style="border-top:1px solid rgba(255,255,255,.06)"><td style="padding:8px;font-weight:700">${esc(a.rep)}</td><td style="padding:8px">${a.claimed}</td><td style="padding:8px">${a.net}</td><td style="padding:8px">${a.reversed||'-'}</td><td style="padding:8px;font-weight:800;color:${col(a.disc)}">${a.disc>0?'+':''}${a.disc}</td><td style="padding:8px">${a.plan||'-'}</td><td style="padding:8px;font-size:11px;color:var(--dmr)">${[a.partial?'incl. partial 10 Nov':'',a.settling?'today settling':''].filter(Boolean).join(', ')}</td></tr>`).join('')+(un?`<tr style="border-top:1px solid rgba(255,255,255,.06);color:var(--dmr)"><td style="padding:8px;font-weight:700;font-style:italic">Unattributed</td><td style="padding:8px">-</td><td style="padding:8px;color:#eab308;font-weight:700">${un.net}</td><td style="padding:8px">${un.reversed||'-'}</td><td style="padding:8px">-</td><td style="padding:8px">-</td><td style="padding:8px;font-size:11px">verified purchases with no Shared ID (no Base44 closer link)</td></tr>`:'')+`<tr style="border-top:1px solid rgba(255,255,255,.15)"><td style="padding:8px;font-weight:800">Total (Base44 closers)</td><td style="padding:8px;font-weight:800">${tot.c}</td><td style="padding:8px;font-weight:800">${tot.v}</td><td></td><td style="padding:8px;font-weight:800;color:${col(tot.c-tot.v)}">${tot.c-tot.v>0?'+':''}${tot.c-tot.v}</td><td></td><td></td></tr>`:'<tr><td colspan="7" style="padding:16px;text-align:center;color:var(--dmr)">No verified or claimed sales in this range yet</td></tr>'}</tbody></table>
   </div>`;
 }
 // ── Main render (YouTube tab removed) ──
@@ -2057,7 +2057,7 @@ let _deepDone=false;
 function applyDeepLink(){if(_deepDone||!userRole)return;_deepDone=true;const h=(location.hash||'').toLowerCase();const map={'#eoc':'call','#eod':'eod','#agreement':'agr'};if(map[h]&&(ROLE_TABS[userRole]||[]).includes('closer')){S.view='closer';S.closerSub=map[h];}}
 function render(){
   applyDeepLink();
-  const allTabs=[['dashboard','📊','Dashboard'],['high_ticket','◆','High Ticket'],['discrepancy','≠','Discrepancy Leaderboard'],['sales_tracker','📈','Sales Tracker'],['setter_tracker','📋','Closer Tracker'],['setter','📞','Closer'],['closer','💰','High-Ticket Closer'],['enrollments','🎓','Enrollments'],['payouts','💸','Payouts'],['ab_test','🧪','A/B Test'],['lead_source','🎯','Paid vs Organic'],['settings','⚙️','Settings']];
+  const allTabs=[['dashboard','📊','Dashboard'],['high_ticket','◆','High Ticket'],['discrepancy','≠','Discrepancy Leaderboard'],['sales_tracker','📈','Sales Tracker'],['setter_tracker','📋','Base44 Closer Tracker'],['setter','📞','Base44 Closer'],['closer','💰','Closer'],['enrollments','🎓','Enrollments'],['payouts','💸','Payouts'],['ab_test','🧪','A/B Test'],['lead_source','🎯','Paid vs Organic'],['settings','⚙️','Settings']];
   const allowed=ROLE_TABS[userRole]||[];
   const tabs=userRole==='closer'?allowed.map(v=>allTabs.find(t=>t[0]===v)).filter(Boolean):allTabs.filter(([v])=>allowed.includes(v));
   if(!allowed.includes(S.view)&&tabs.length)S.view=tabs[0][0];
