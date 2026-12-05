@@ -2047,11 +2047,17 @@ function renderHT(){
 // setter-claimed sales (signups), per setter, via /api/affiliate-discrepancy. All logins (Sarhan, 11 Nov).
 const DISC_URL='https://blake-discord-relay.vercel.app/api/affiliate-discrepancy';
 let DISC={rows:[],at:null,loading:false,err:'',meta:{}};
-async function loadDisc(force){
-  if(DISC.loading)return; if(!force&&DISC.at&&Date.now()-DISC.at<55000)return;
+// Sarhan 6 Dec: never show a passing server error. Retry quietly (up to 6 times, growing gaps) and keep "Loading"
+// on screen; only a real, repeated failure is shown, and the last good data stays visible on a refresh.
+async function loadDisc(force,attempt){
+  attempt=attempt||0;
+  if(DISC.loading&&!attempt)return; if(!force&&!attempt&&DISC.at&&Date.now()-DISC.at<55000)return;
   DISC.loading=true;
-  try{const d=await(await fetch(DISC_URL,{signal:AbortSignal.timeout(20000)})).json();if(d.ok){DISC.rows=d.rows||[];DISC.meta=d;DISC.err='';}else DISC.err=d.error||'load failed';}
-  catch(e){DISC.err=String(e);}
+  let ok=false;
+  try{const d=await(await fetch(DISC_URL,{signal:AbortSignal.timeout(40000)})).json();if(d.ok){DISC.rows=d.rows||[];DISC.meta=d;DISC.err='';ok=true;}else DISC.lastErr=d.error||'load failed';}
+  catch(e){DISC.lastErr=String(e);}
+  if(!ok&&attempt<6){setTimeout(()=>loadDisc(true,attempt+1),Math.min(15000,2000*(attempt+1)));return;}
+  if(!ok)DISC.err='Could not load right now, try Refresh in a minute';
   DISC.at=Date.now();DISC.loading=false;if(S.view==='discrepancy')render();
 }
 setInterval(()=>{if(S.view==='discrepancy')loadDisc(true)},120000);
@@ -2065,10 +2071,10 @@ function renderDisc(){
   const tot=list.reduce((t,a)=>({c:t.c+a.claimed,v:t.v+a.net,p:t.p+a.pend,n:t.n+a.nv,u:t.u+a.unl}),{c:0,v:0,p:0,n:0,u:0});
   const td=(v,col,b)=>`<td style="padding:8px;${col?'color:'+col+';':''}${b?'font-weight:800':''}">${v||'-'}</td>`;
   return`<div style="font-size:14px;font-weight:700;color:rgba(255,255,255,.6);margin-bottom:16px">Discrepancy Leaderboard · Showing: <span style="color:var(--gl)">${db().l}</span></div><div class="sec">
-    <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:6px"><div style="font-size:14px;font-weight:800">Base44 Closer discrepancies: verified (Base44 portal) vs logged</div><div style="font-size:11px;color:var(--dmr)">${DISC.err?'<span style="color:#ef4444">'+esc(DISC.err)+'</span>':DISC.at?'live · '+new Date(DISC.at).toLocaleTimeString():'loading...'} <button onclick="loadDisc(true)" style="margin-left:6px;background:none;border:1px solid var(--bdr);color:var(--dmr);border-radius:6px;padding:2px 8px;cursor:pointer">Refresh</button></div></div>
+    <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:6px"><div style="font-size:14px;font-weight:800">Base44 Closer discrepancies: verified (Base44 portal) vs logged</div><div style="font-size:11px;color:var(--dmr)">${DISC.loading?'loading...':DISC.err?'<span style="color:#ef4444">'+esc(DISC.err)+'</span>':DISC.at?'live · '+new Date(DISC.at).toLocaleTimeString():'loading...'} <button onclick="loadDisc(true)" style="margin-left:6px;background:none;border:1px solid var(--bdr);color:var(--dmr);border-radius:6px;padding:2px 8px;cursor:pointer">Refresh</button></div></div>
     <div style="font-size:11px;color:var(--dmr);margin-bottom:12px"><span style="color:#eab308">Pending</span> = logged, still inside its 48 hours for Base44 to verify. <span style="color:#ef4444">Not verified</span> = 48 hours passed with nothing from Base44, or Base44 reversed it. Verified not logged = Base44 credited the closer's link but they never logged it. Same numbers as the Verification tab. Before 1 Dec there was no 48-hour rule, so any gap counts as Not verified. Data starts 10 Nov.</div>
     <table style="width:100%;border-collapse:collapse"><thead><tr style="text-align:left;font-size:10px;color:var(--dmr)"><th style="padding:6px">Base44 Closer</th><th style="padding:6px">Logged</th><th style="padding:6px">Verified</th><th style="padding:6px">Reversed</th><th style="padding:6px">Pending</th><th style="padding:6px">Not verified</th><th style="padding:6px">Verified not logged</th><th style="padding:6px">Plan mismatch days</th></tr></thead>
-    <tbody>${list.length?list.map(a=>`<tr style="border-top:1px solid rgba(255,255,255,.06)"><td style="padding:8px;font-weight:700">${esc(a.rep)}${a.partial?'<div style="font-size:10px;color:var(--dmr)">incl. partial 10 Nov</div>':''}</td>${td(a.claimed)}${td(a.net)}${td(a.reversed)}${td(a.pend,'#eab308',1)}${td(a.nv,'#ef4444',1)}${td(a.unl,'#38bdf8',1)}${td(a.plan)}</tr>`).join('')+(un?`<tr style="border-top:1px solid rgba(255,255,255,.06);color:var(--dmr)"><td style="padding:8px;font-weight:700;font-style:italic">Unattributed</td><td style="padding:8px">-</td><td style="padding:8px;color:#eab308;font-weight:700">${un.net}</td>${td(un.reversed)}<td colspan="4" style="padding:8px;font-size:11px">verified purchases with no Base44 closer link, unpaid unless leadership approves (Verification tab)</td></tr>`:'')+`<tr style="border-top:1px solid rgba(255,255,255,.15)"><td style="padding:8px;font-weight:800">Total (Base44 closers)</td>${td(tot.c,'',1)}${td(tot.v,'',1)}<td></td>${td(tot.p,'#eab308',1)}${td(tot.n,'#ef4444',1)}${td(tot.u,'#38bdf8',1)}<td></td></tr>`:'<tr><td colspan="8" style="padding:16px;text-align:center;color:var(--dmr)">No data in this range</td></tr>'}</tbody></table>
+    <tbody>${list.length?list.map(a=>`<tr style="border-top:1px solid rgba(255,255,255,.06)"><td style="padding:8px;font-weight:700">${esc(a.rep)}${a.partial?'<div style="font-size:10px;color:var(--dmr)">incl. partial 10 Nov</div>':''}</td>${td(a.claimed)}${td(a.net)}${td(a.reversed)}${td(a.pend,'#eab308',1)}${td(a.nv,'#ef4444',1)}${td(a.unl,'#38bdf8',1)}${td(a.plan)}</tr>`).join('')+(un?`<tr style="border-top:1px solid rgba(255,255,255,.06);color:var(--dmr)"><td style="padding:8px;font-weight:700;font-style:italic">Unattributed</td><td style="padding:8px">-</td><td style="padding:8px;color:#eab308;font-weight:700">${un.net}</td>${td(un.reversed)}<td colspan="4" style="padding:8px;font-size:11px">verified purchases with no Base44 closer link, unpaid unless leadership approves (Verification tab)</td></tr>`:'')+`<tr style="border-top:1px solid rgba(255,255,255,.15)"><td style="padding:8px;font-weight:800">Total (Base44 closers)</td>${td(tot.c,'',1)}${td(tot.v,'',1)}<td></td>${td(tot.p,'#eab308',1)}${td(tot.n,'#ef4444',1)}${td(tot.u,'#38bdf8',1)}<td></td></tr>`:`<tr><td colspan="8" style="padding:16px;text-align:center;color:var(--dmr)">${(!DISC.at||DISC.loading)&&!DISC.rows.length?'<div class="spin" style="display:inline-block;vertical-align:middle;margin-right:8px"></div>Loading...':DISC.err?esc(DISC.err):'No data in this range'}</td></tr>`}</tbody></table>
   </div>`;
 }
 // ── Verification (Sarhan, 5 Dec 2026) ──
@@ -2080,12 +2086,17 @@ const VER_FROM='2026-12-01';
 let VER={d:null,at:0,loading:false,err:'',pin:sessionStorage.getItem('b44_ver_pin')||'',rep:'',status:''};
 let VSUM={weeks:{},rev:{},at:0,loading:false};
 const vEsc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-async function loadVer(force){
-  if(VER.loading||!VER.pin)return; if(!force&&VER.d&&Date.now()-VER.at<55000)return;
+async function loadVer(force,attempt,fresh){
+  attempt=attempt||0;
+  if((VER.loading&&!attempt)||!VER.pin)return; if(!force&&!attempt&&VER.d&&Date.now()-VER.at<55000)return;
   VER.loading=true;
-  try{const d=await(await fetch(VER_URL+'?pin='+encodeURIComponent(VER.pin)+'&t='+Date.now(),{signal:AbortSignal.timeout(30000)})).json();
-    if(d.ok){VER.d=d;VER.err='';}else{VER.err=d.error||'load failed';if(/PIN/.test(VER.err)){VER.pin='';VER.d=null;sessionStorage.removeItem('b44_ver_pin');}}}
-  catch(e){VER.err=String(e);}
+  let ok=false,badPin=false;
+  try{const d=await(await fetch(VER_URL+'?pin='+encodeURIComponent(VER.pin)+(fresh?'&fresh=1':'')+'&t='+Date.now(),{signal:AbortSignal.timeout(40000)})).json();
+    if(d.ok){VER.d=d;VER.err='';ok=true;}else if(/PIN not recognised/.test(d.error||'')){badPin=true;}else VER.lastErr=d.error||'load failed';}
+  catch(e){VER.lastErr=String(e);}
+  if(badPin){VER.err='PIN not recognised';VER.pin='';VER.d=null;sessionStorage.removeItem('b44_ver_pin');}
+  else if(!ok&&attempt<6){setTimeout(()=>loadVer(true,attempt+1,fresh),Math.min(15000,2000*(attempt+1)));return;}
+  else if(!ok)VER.err='Could not load right now, try Refresh in a minute';
   VER.at=Date.now();VER.loading=false;if(S.view==='verification')render();
 }
 async function loadVsum(force){
@@ -2102,7 +2113,7 @@ async function verPost(body){
   const r=await fetch(VER_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,pin:VER.pin})});
   const d=await r.json().catch(()=>({ok:false,error:'bad response'}));
   if(!d.ok){alert(d.error||'failed');return false;}
-  await loadVer(true);VSUM.at=0;return true;
+  await loadVer(true,0,true);VSUM.at=0;return true;
 }
 function verRequest(key){
   const id='proof_'+btoa(key).replace(/[^a-z0-9]/gi,'');
@@ -2160,7 +2171,7 @@ function renderVerification(){
   }
   loadVer(false);
   const d=VER.d;
-  if(!d)return`<div class="loading"><div class="spin"></div>${VER.err?vEsc(VER.err):'Loading verification...'}</div>`;
+  if(!d)return`<div class="loading"><div class="spin"></div>${VER.err&&!VER.loading?vEsc(VER.err)+' <button onclick="loadVer(true)" style="margin-left:8px;background:none;border:1px solid var(--bdr);color:var(--dmr);border-radius:6px;padding:2px 8px;cursor:pointer">Refresh</button>':'Loading verification...'}</div>`;
   const lead=d.me.role==='leadership';
   let rows=d.rows.filter(r=>inR(r.date));
   if(lead&&VER.rep)rows=rows.filter(r=>r.rep===VER.rep);
