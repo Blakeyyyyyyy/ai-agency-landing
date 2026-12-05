@@ -138,7 +138,7 @@ const API = 'https://script.google.com/macros/s/AKfycby6C4tcqW0JagNAef1X_yxI7AvY
 
 // ── Passwords & Roles ──
 const PASSWORDS={"forge9670":"setter","vault4808":"closer","course6198":"leadership"};
-const ROLE_TABS={setter:['dashboard','discrepancy','setter_tracker','setter'],closer:['closer','high_ticket'],leadership:['dashboard','high_ticket','discrepancy','setter_tracker','setter','sales_tracker','closer','enrollments','payouts','ab_test','lead_source','settings']};
+const ROLE_TABS={setter:['dashboard','verification','discrepancy','setter_tracker','setter'],closer:['closer','high_ticket'],leadership:['dashboard','high_ticket','verification','discrepancy','setter_tracker','setter','sales_tracker','closer','enrollments','payouts','ab_test','lead_source','settings']};
 let userRole=sessionStorage.getItem('aiagency_role')||null;
 function doLogin(){
   const pw=document.getElementById('loginPw').value.trim();
@@ -511,6 +511,10 @@ function toggleNoWork(){
 // Was a call-report funnel view (dials/pickups/offers, all $0 - nobody files
 // those reports for this business); Base44 signups now live here directly,
 // no sub-tab hunting. Old funnel view still reachable at Sales Tracker.
+function vRevenue(b){loadVsum(false);if(!VSUM.at)return null;return Object.entries(VSUM.rev).reduce((a,[d,v])=>d>=b.s&&d<=b.e?a+v:a,0);}
+// Net payable for the range: from 1 Dec only Base44-verified commission counts (pending and not verified excluded);
+// sales before 1 Dec are paid as logged. Bonuses are on the Payouts tab.
+function vNetPayable(b,rows){loadVsum(false);if(!VSUM.at)return null;const pre=rows.filter(r=>r.date<VER_FROM).reduce((a,r)=>a+(Number(r.commission)||0),0);return pre+Object.entries(VSUM.pay||{}).reduce((a,[d,v])=>d>=b.s&&d<=b.e?a+v.payable:a,0);}
 function renderDash(){
   const b=db();
   const rows=(S.signups||[]).filter(r=>inR(r.date));
@@ -531,10 +535,10 @@ function renderDash(){
     <div style="font-size:11px;color:var(--dmr)">${b.s} → ${b.e}</div>
   </div>
   <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px">
-    <div class="hero-c hl"><div class="lbl">TOTAL REVENUE</div><div class="val" style="color:var(--gb)">${fmt(sm.revenue)}</div></div>
+    <div class="hero-c hl"><div class="lbl">BASE44-VERIFIED REVENUE</div><div class="val" style="color:var(--gb)">${vRevenue(b)==null?'...':fmt(vRevenue(b))}</div><div style="font-size:11px;color:var(--dmr);margin-top:4px">Logged: ${fmt(sm.revenue)}${VSUM.firstDay&&b.s<VSUM.firstDay?` · verified data from ${VSUM.firstDay}`:''}</div></div>
     <div class="hero-c"><div class="lbl">TOTAL SALES</div><div class="val" style="color:#38bdf8">${sm.count}</div></div>
     <div class="hero-c"><div class="lbl">AVG / SALE</div><div class="val" style="color:#eab308">${sm.count>0?fmt(sm.revenue/sm.count):'$0'}</div></div>
-    <div class="hero-c"><div class="lbl">COMMISSION OWED</div><div class="val" style="color:#10b981">${fmt(sm.commission)}</div></div>
+    <div class="hero-c"><div class="lbl">COMMISSION OWED (NET PAYABLE)</div><div class="val" style="color:#10b981">${vNetPayable(b,rows)==null?'...':fmt(vNetPayable(b,rows))}</div><div style="font-size:11px;color:var(--dmr);margin-top:4px">Logged: ${fmt(sm.commission)}</div></div>
   </div>
   ${shownProducts.length?`<div style="display:grid;grid-template-columns:repeat(${shownProducts.length},1fr);gap:12px;margin-bottom:16px">
     ${shownProducts.map(p=>`<div class="hero-c"><div class="lbl">BASE44 ${p.toUpperCase()}</div><div class="val" style="color:#a855f7">${byProduct[p].length} <span style="font-size:12px;color:var(--dmr)">(${fmt(byProduct[p].reduce((s,r)=>s+(Number(r.revenue)||0),0))})</span></div></div>`).join('')}
@@ -1741,6 +1745,18 @@ function payoutRows(){
     }
     w.owed=w.commission+w.bonus+w.adjust-w.paid;
   });
+  // Sarhan 5 Dec: from the week of 30 Nov, pay = Base44-verified commission (Verification tab). Sales before 1 Dec in
+  // that week keep the old rule (logged commission). Late verifications land in the next unpaid week (relay decides).
+  if(VSUM.at){
+    Object.values(VSUM.weeks).forEach(v=>{if(payees.has(v.rep)&&v.week>=mondayOf(VER_FROM))get(v.rep,v.week);});
+    Object.values(W).forEach(w=>{
+      if(w.period<mondayOf(VER_FROM))return;
+      const v=VSUM.weeks[w.repName+'|'+w.period]||{verified:0,discrepancy:0,pending:0};
+      const old=(S.signups||[]).filter(r=>r.repName===w.repName&&r.date&&r.date<VER_FROM&&mondayOf(r.date)===w.period).reduce((a,r)=>{const c=r.commission!=null&&r.commission!==''?Number(r.commission):(S.commissionByPlan||{})[(r.product||'').replace('Base44 ','')];return a+(Number(c)||0);},0);
+      w.verified=v.verified+old;w.discrepancy=v.discrepancy;w.pendingV=v.pending;w.vrules=true;
+      w.owed=w.verified+w.bonus+w.adjust-w.paid;
+    });
+  }
   return Object.values(W).sort((a,b)=>b.period.localeCompare(a.period)||a.repName.localeCompare(b.repName));
 }
 async function commWrite(sheet,data){
@@ -1793,6 +1809,7 @@ async function approveBonus(rowIndex){
 }
 function renderPayouts(){
   if(userRole!=='leadership')return'<div class="sec" style="text-align:center;padding:40px;color:var(--dmr)">Leadership only</div>';
+  loadVsum(false);
   const rows=payoutRows().filter(w=>(!S.payoutFrom||w.period>=S.payoutFrom)&&(!S.payoutTo||w.period<=S.payoutTo));
   const money=v=>fmt(Math.round((Number(v)||0)*100)/100);
   const pending=(S.comm_adjust||[]).filter(a=>/^PENDING/i.test(a.reason||''));
@@ -1804,13 +1821,14 @@ function renderPayouts(){
     <input type="date" value="${S.payoutTo||''}" onchange="S.payoutTo=this.value;render()" style="background:#0d1117;color:#fff;border:1px solid rgba(255,255,255,.15);border-radius:6px;padding:6px">
     <button onclick="S.payoutFrom='';S.payoutTo='';render()" style="padding:6px 12px;border-radius:6px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:#fff;cursor:pointer">Clear</button>
   </div>
+  <div class="sec" style="margin-bottom:16px;font-size:12px;color:var(--dmr)">From the week of 30 Nov, <b style="color:#fff">Net Payable</b> = commission on sales Base44 verified on the closer's own link, plus bonuses and adjustments, minus anything already paid. <b style="color:#fff">30 Nov sales are paid as logged</b> because the verification rule starts on 1 Dec. Pending sales are paid once Base44 verifies them; a late verification rolls into the next unpaid week. Bonuses are earned on logged closes and are not taken back.</div>
   ${pending.length?`<div class="sec" style="margin-bottom:16px;border-color:rgba(234,179,8,.4)"><div style="font-size:13px;font-weight:800;color:#eab308;margin-bottom:10px">Pending bonuses (${pending.length})</div>${pending.map(a=>`<div style="display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid rgba(255,255,255,.06)"><span>${a.repName} · ${a.period} · ${money(a.amount)} · ${a.reason}</span><button onclick="approveBonus(${a._rowIndex})" style="padding:6px 12px;border-radius:6px;background:var(--green);color:#04140f;font-weight:800;border:0;cursor:pointer">Approve</button></div>`).join('')}</div>`:''}
   <div class="sec" style="overflow-x:auto">
     <table style="width:100%;border-collapse:collapse;font-size:12px">
       <thead><tr style="text-align:left;color:var(--dmr)">
-        <th style="padding:6px">Week</th><th style="padding:6px">Base44 Closer</th><th style="padding:6px">Monthly</th><th style="padding:6px">Yearly</th><th style="padding:6px">Revenue</th><th style="padding:6px">Commission</th><th style="padding:6px">Bonuses</th><th style="padding:6px">Adjustments</th><th style="padding:6px">Total owed</th><th style="padding:6px">Status</th><th style="padding:6px">Actions</th>
+        <th style="padding:6px">Week</th><th style="padding:6px">Base44 Closer</th><th style="padding:6px">Monthly</th><th style="padding:6px">Yearly</th><th style="padding:6px">Revenue</th><th style="padding:6px">Commission</th><th style="padding:6px">Bonuses</th><th style="padding:6px">Adjustments</th><th style="padding:6px" title="Commission on sales Base44 verified on their link (from 30 Nov week)">Verified</th><th style="padding:6px" title="Logged commission Base44 did not verify, comes out of pay">Discrepancy</th><th style="padding:6px">Net Payable</th><th style="padding:6px">Status</th><th style="padding:6px">Actions</th>
       </tr></thead>
-      <tbody>${rows.length===0?'<tr><td colspan="11" style="padding:16px;text-align:center;color:var(--dmr)">No weeks in this range</td></tr>':rows.map(w=>`<tr style="border-top:1px solid rgba(255,255,255,.06)">
+      <tbody>${rows.length===0?'<tr><td colspan="13" style="padding:16px;text-align:center;color:var(--dmr)">No weeks in this range</td></tr>':rows.map(w=>`<tr style="border-top:1px solid rgba(255,255,255,.06)">
         <td style="padding:8px;white-space:nowrap">${w.period} → ${localDateStr(new Date(Date.UTC(+w.period.slice(0,4),+w.period.slice(5,7)-1,+w.period.slice(8,10)+6)))}</td>
         <td style="padding:8px;font-weight:700">${w.repName}</td>
         <td style="padding:8px">${w.monthly}</td><td style="padding:8px">${w.yearly}</td>
@@ -1818,6 +1836,8 @@ function renderPayouts(){
         <td style="padding:8px;color:#10b981">${money(w.commission)}</td>
         <td style="padding:8px">${money(w.bonus)}</td>
         <td style="padding:8px">${money(w.adjust)}</td>
+        <td style="padding:8px;color:#22c55e">${w.vrules?money(w.verified)+(w.pendingV?`<div style="font-size:10px;color:#eab308">${money(w.pendingV)} pending</div>`:''):'-'}</td>
+        <td style="padding:8px;color:${w.discrepancy?'#ef4444':'inherit'}">${w.vrules?(w.discrepancy?'-'+money(w.discrepancy):'-'):'-'}</td>
         <td style="padding:8px;font-weight:900;color:${w.owed>0.005?'#f97316':'#22c55e'}">${money(w.owed)}</td>
         <td style="padding:8px">${w.status==='paid'?`<span style="color:#22c55e;font-weight:800">PAID ${money(w.paid)}</span>${w.paidAt?`<div style="font-size:10px;color:var(--dmr)">${w.paidAt}</div>`:''}`:'<span style="color:#eab308;font-weight:800">UNPAID</span>'}${w.locked?'<div style="font-size:10px;color:var(--dmr)">locked</div>':''}</td>
         <td style="padding:8px;white-space:nowrap">
@@ -2036,28 +2056,141 @@ async function loadDisc(force){
 }
 setInterval(()=>{if(S.view==='discrepancy')loadDisc(true)},120000);
 function renderDisc(){
-  loadDisc(false); // visible to every login, setters included (Sarhan, 11 Nov)
+  loadDisc(false); // visible to every login, Base44 closers included (Sarhan, 11 Nov)
   const esc=x=>String(x??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const rows=DISC.rows.filter(r=>inR(r.day));
-  const by={};rows.forEach(r=>{const a=by[r.rep]=by[r.rep]||{rep:r.rep,claimed:0,net:0,reversed:0,disc:0,plan:0,partial:false,settling:false,comm:0};a.claimed+=r.claimed;a.net+=r.net;a.reversed+=r.reversed;a.disc+=r.discrepancy;a.comm+=r.commission;if(r.planMismatch)a.plan++;if(r.status==='partial')a.partial=true;if(r.status==='settling')a.settling=true;});
+  const by={};rows.forEach(r=>{const a=by[r.rep]=by[r.rep]||{rep:r.rep,claimed:0,net:0,reversed:0,pend:0,nv:0,unl:0,plan:0,partial:false};a.claimed+=r.claimed;a.net+=r.net;a.reversed+=r.reversed;a.pend+=(r.pending||0);a.nv+=(r.notVerified||0);a.unl+=(r.unlogged||0);if(r.planMismatch)a.plan++;if(r.status==='partial')a.partial=true;});
   const un=by['Unattributed'];delete by['Unattributed'];
-  const list=Object.values(by).sort((a,c)=>Math.abs(c.disc)-Math.abs(a.disc)||c.claimed-a.claimed);
-  const tot=list.reduce((t,a)=>({c:t.c+a.claimed,v:t.v+a.net}),{c:0,v:0});
-  const col=d=>d>0?'#ef4444':d<0?'#eab308':'#10b981';
+  const list=Object.values(by).sort((a,c)=>c.nv-a.nv||c.pend-a.pend||c.claimed-a.claimed);
+  const tot=list.reduce((t,a)=>({c:t.c+a.claimed,v:t.v+a.net,p:t.p+a.pend,n:t.n+a.nv,u:t.u+a.unl}),{c:0,v:0,p:0,n:0,u:0});
+  const td=(v,col,b)=>`<td style="padding:8px;${col?'color:'+col+';':''}${b?'font-weight:800':''}">${v||'-'}</td>`;
   return`<div style="font-size:14px;font-weight:700;color:rgba(255,255,255,.6);margin-bottom:16px">Discrepancy Leaderboard · Showing: <span style="color:var(--gl)">${db().l}</span></div><div class="sec">
-    <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:6px"><div style="font-size:14px;font-weight:800">Base44 Closer discrepancies: verified (Base44 portal) vs claimed</div><div style="font-size:11px;color:var(--dmr)">${DISC.err?'<span style="color:#ef4444">'+esc(DISC.err)+'</span>':DISC.at?'live · '+new Date(DISC.at).toLocaleTimeString():'loading...'} <button onclick="loadDisc(true)" style="margin-left:6px;background:none;border:1px solid var(--bdr);color:var(--dmr);border-radius:6px;padding:2px 8px;cursor:pointer">Refresh</button></div></div>
-    <div style="font-size:11px;color:var(--dmr);margin-bottom:12px">Discrepancy = claimed minus verified. <span style="color:#ef4444">Red</span> = claimed but not credited to their link. <span style="color:#eab308">Yellow</span> = verified but not logged. Portal events land 1.5 to 3h late, so today is still settling. Data starts 10 Nov (partial day, webhook went live mid-shift).</div>
-    <table style="width:100%;border-collapse:collapse"><thead><tr style="text-align:left;font-size:10px;color:var(--dmr)"><th style="padding:6px">Base44 Closer</th><th style="padding:6px">Claimed</th><th style="padding:6px">Verified</th><th style="padding:6px">Reversed</th><th style="padding:6px">Discrepancy</th><th style="padding:6px">Plan mismatch days</th><th style="padding:6px">Note</th></tr></thead>
-    <tbody>${list.length?list.map(a=>`<tr style="border-top:1px solid rgba(255,255,255,.06)"><td style="padding:8px;font-weight:700">${esc(a.rep)}</td><td style="padding:8px">${a.claimed}</td><td style="padding:8px">${a.net}</td><td style="padding:8px">${a.reversed||'-'}</td><td style="padding:8px;font-weight:800;color:${col(a.disc)}">${a.disc>0?'+':''}${a.disc}</td><td style="padding:8px">${a.plan||'-'}</td><td style="padding:8px;font-size:11px;color:var(--dmr)">${[a.partial?'incl. partial 10 Nov':'',a.settling?'today settling':''].filter(Boolean).join(', ')}</td></tr>`).join('')+(un?`<tr style="border-top:1px solid rgba(255,255,255,.06);color:var(--dmr)"><td style="padding:8px;font-weight:700;font-style:italic">Unattributed</td><td style="padding:8px">-</td><td style="padding:8px;color:#eab308;font-weight:700">${un.net}</td><td style="padding:8px">${un.reversed||'-'}</td><td style="padding:8px">-</td><td style="padding:8px">-</td><td style="padding:8px;font-size:11px">verified purchases with no Shared ID (no Base44 closer link)</td></tr>`:'')+`<tr style="border-top:1px solid rgba(255,255,255,.15)"><td style="padding:8px;font-weight:800">Total (Base44 closers)</td><td style="padding:8px;font-weight:800">${tot.c}</td><td style="padding:8px;font-weight:800">${tot.v}</td><td></td><td style="padding:8px;font-weight:800;color:${col(tot.c-tot.v)}">${tot.c-tot.v>0?'+':''}${tot.c-tot.v}</td><td></td><td></td></tr>`:'<tr><td colspan="7" style="padding:16px;text-align:center;color:var(--dmr)">No verified or claimed sales in this range yet</td></tr>'}</tbody></table>
+    <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:6px"><div style="font-size:14px;font-weight:800">Base44 Closer discrepancies: verified (Base44 portal) vs logged</div><div style="font-size:11px;color:var(--dmr)">${DISC.err?'<span style="color:#ef4444">'+esc(DISC.err)+'</span>':DISC.at?'live · '+new Date(DISC.at).toLocaleTimeString():'loading...'} <button onclick="loadDisc(true)" style="margin-left:6px;background:none;border:1px solid var(--bdr);color:var(--dmr);border-radius:6px;padding:2px 8px;cursor:pointer">Refresh</button></div></div>
+    <div style="font-size:11px;color:var(--dmr);margin-bottom:12px"><span style="color:#eab308">Pending</span> = logged, still inside its 48 hours for Base44 to verify. <span style="color:#ef4444">Not verified</span> = 48 hours passed with nothing from Base44, or Base44 reversed it. Verified not logged = Base44 credited the closer's link but they never logged it. Same numbers as the Verification tab. Before 1 Dec there was no 48-hour rule, so any gap counts as Not verified. Data starts 10 Nov.</div>
+    <table style="width:100%;border-collapse:collapse"><thead><tr style="text-align:left;font-size:10px;color:var(--dmr)"><th style="padding:6px">Base44 Closer</th><th style="padding:6px">Logged</th><th style="padding:6px">Verified</th><th style="padding:6px">Reversed</th><th style="padding:6px">Pending</th><th style="padding:6px">Not verified</th><th style="padding:6px">Verified not logged</th><th style="padding:6px">Plan mismatch days</th></tr></thead>
+    <tbody>${list.length?list.map(a=>`<tr style="border-top:1px solid rgba(255,255,255,.06)"><td style="padding:8px;font-weight:700">${esc(a.rep)}${a.partial?'<div style="font-size:10px;color:var(--dmr)">incl. partial 10 Nov</div>':''}</td>${td(a.claimed)}${td(a.net)}${td(a.reversed)}${td(a.pend,'#eab308',1)}${td(a.nv,'#ef4444',1)}${td(a.unl,'#38bdf8',1)}${td(a.plan)}</tr>`).join('')+(un?`<tr style="border-top:1px solid rgba(255,255,255,.06);color:var(--dmr)"><td style="padding:8px;font-weight:700;font-style:italic">Unattributed</td><td style="padding:8px">-</td><td style="padding:8px;color:#eab308;font-weight:700">${un.net}</td>${td(un.reversed)}<td colspan="4" style="padding:8px;font-size:11px">verified purchases with no Base44 closer link, unpaid unless leadership approves (Verification tab)</td></tr>`:'')+`<tr style="border-top:1px solid rgba(255,255,255,.15)"><td style="padding:8px;font-weight:800">Total (Base44 closers)</td>${td(tot.c,'',1)}${td(tot.v,'',1)}<td></td>${td(tot.p,'#eab308',1)}${td(tot.n,'#ef4444',1)}${td(tot.u,'#38bdf8',1)}<td></td></tr>`:'<tr><td colspan="8" style="padding:16px;text-align:center;color:var(--dmr)">No data in this range</td></tr>'}</tbody></table>
   </div>`;
 }
+// ── Verification (Sarhan, 5 Dec 2026) ──
+// One row per logged Base44 sale from 1 Dec, matched to Base44-verified purchases by the relay (/api/verification).
+// The shared role password cannot tell closers apart, so this tab asks for a personal PIN: a Base44 Closer sees only
+// their own rows, leadership sees everyone plus Unattributed purchases. Approve / Reject is enforced server-side.
+const VER_URL='https://blake-discord-relay.vercel.app/api/verification';
+const VER_FROM='2026-12-01';
+let VER={d:null,at:0,loading:false,err:'',pin:sessionStorage.getItem('b44_ver_pin')||'',rep:'',status:''};
+let VSUM={weeks:{},rev:{},at:0,loading:false};
+const vEsc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function loadVer(force){
+  if(VER.loading||!VER.pin)return; if(!force&&VER.d&&Date.now()-VER.at<55000)return;
+  VER.loading=true;
+  try{const d=await(await fetch(VER_URL+'?pin='+encodeURIComponent(VER.pin)+'&t='+Date.now(),{signal:AbortSignal.timeout(30000)})).json();
+    if(d.ok){VER.d=d;VER.err='';}else{VER.err=d.error||'load failed';if(/PIN/.test(VER.err)){VER.pin='';VER.d=null;sessionStorage.removeItem('b44_ver_pin');}}}
+  catch(e){VER.err=String(e);}
+  VER.at=Date.now();VER.loading=false;if(S.view==='verification')render();
+}
+async function loadVsum(force){
+  if(VSUM.loading)return; if(!force&&VSUM.at&&Date.now()-VSUM.at<55000)return;
+  VSUM.loading=true;
+  try{const d=await(await fetch(VER_URL+'?summary=1&t='+Date.now(),{signal:AbortSignal.timeout(30000)})).json();
+    if(d.ok){VSUM.weeks={};(d.weeks||[]).forEach(w=>VSUM.weeks[w.rep+'|'+w.week]=w);VSUM.rev=d.verifiedRevenueByDay||{};VSUM.pay=d.payByDay||{};VSUM.firstDay=d.firstEventDay||'';}}
+  catch(e){}
+  VSUM.at=Date.now();VSUM.loading=false;if(S.view==='payouts'||S.view==='dashboard')render();
+}
+function verPin(){const v=(document.getElementById('verPinIn')||{}).value||'';if(!v.trim())return;VER.pin=v.trim();sessionStorage.setItem('b44_ver_pin',VER.pin);VER.d=null;VER.err='';loadVer(true);render();}
+function verLogout(){VER.pin='';VER.d=null;sessionStorage.removeItem('b44_ver_pin');render();}
+async function verPost(body){
+  const r=await fetch(VER_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,pin:VER.pin})});
+  const d=await r.json().catch(()=>({ok:false,error:'bad response'}));
+  if(!d.ok){alert(d.error||'failed');return false;}
+  await loadVer(true);VSUM.at=0;return true;
+}
+function verRequest(key){
+  const id='proof_'+btoa(key).replace(/[^a-z0-9]/gi,'');
+  const proof=(document.getElementById(id)||{}).value||'';
+  if(!proof.trim()){alert('Add a screenshot or call recording link first.');return;}
+  const note=prompt('Anything leadership should know? (optional)','')||'';
+  verPost({action:'request',key,proof,note});
+}
+function verDecide(key,action){
+  const reason=prompt(action==='approve'?'Reason for approving (required):':'Reason for rejecting (required):','');
+  if(reason===null)return; if(!reason.trim()){alert('A reason is required.');return;}
+  verPost({action,key,reason});
+}
+function verUnattr(key,action){
+  let assignTo='';
+  if(action==='approve'){const team=(VER.d&&VER.d.team)||[];assignTo=prompt('Credit which Base44 Closer? Type the name exactly:\n'+team.join(', '),'');if(assignTo===null)return;assignTo=assignTo.trim();if(!team.includes(assignTo)){alert('Not a Base44 Closer name: '+assignTo);return;}}
+  const reason=prompt('Reason (required):','');if(reason===null)return;if(!reason.trim()){alert('A reason is required.');return;}
+  verPost({action,key,reason,assignTo});
+}
+function verBadge(r){
+  if(r.approved)return'<span style="color:#22c55e;font-weight:800">Approved</span>';
+  const c={Verified:'#22c55e',Pending:'#eab308','Not verified':'#ef4444'}[r.status]||'#fff';
+  return`<span style="color:${c};font-weight:800">${r.status}</span>`;
+}
+function verTotalsCards(t){
+  const c=(l,v,col)=>`<div class="hero-c"><div class="lbl">${l}</div><div class="val" style="color:${col};font-size:24px">${v}</div></div>`;
+  return`<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:16px">${c('LOGGED',t.logged,'#38bdf8')}${c('VERIFIED',t.verified+(t.unlogged?` <span style="font-size:12px;color:var(--dmr)">+${t.unlogged} not logged</span>`:''),'#22c55e')}${c('PENDING',t.pending,'#eab308')}${c('NOT VERIFIED',t.notVerified,'#ef4444')}${c('USD AT STAKE',fmt(t.atStake),'#ef4444')}</div>`;
+}
+function verRowsTable(rows,lead){
+  if(!rows.length)return'<div style="padding:16px;text-align:center;color:var(--dmr)">No sales in this range</div>';
+  return`<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="text-align:left;color:var(--dmr);font-size:10px">
+    <th style="padding:6px">Date</th><th style="padding:6px">Lead</th><th style="padding:6px">Plan</th>${lead?'<th style="padding:6px">Base44 Closer</th>':''}<th style="padding:6px">Commission</th><th style="padding:6px">Status</th><th style="padding:6px">Detail</th><th style="padding:6px">Review</th></tr></thead><tbody>
+    ${rows.map(r=>{
+      const id='proof_'+btoa(r.key).replace(/[^a-z0-9]/gi,'');
+      const rv=r.review,dc=r.decision;
+      let review='';
+      if(dc)review=`<div style="font-size:11px"><b style="color:${dc.action==='approve'?'#22c55e':'#ef4444'}">${dc.action==='approve'?'Approved':'Rejected'}</b> by ${vEsc(dc.by)}, ${vEsc(String(dc.ts).slice(0,16).replace('T',' '))} UTC<div style="color:var(--dmr)">${vEsc(dc.reason)}</div></div>`;
+      if(rv)review=`<div style="font-size:11px;margin-bottom:4px">Review requested by ${vEsc(rv.by)} ${vEsc(String(rv.ts).slice(0,16).replace('T',' '))} UTC: <a href="${vEsc(rv.proof)}" target="_blank" rel="noopener" style="color:#38bdf8">proof</a>${rv.reason?`<div style="color:var(--dmr)">${vEsc(rv.reason)}</div>`:''}</div>`+review;
+      if(r.status==='Not verified'&&!r.approved&&!r.unlogged){
+        if(!lead&&!dc)review+=`<div style="display:flex;gap:6px"><input id="${id}" placeholder="Screenshot or call recording link" style="flex:1;min-width:160px;background:#0d1117;color:#fff;border:1px solid rgba(255,255,255,.15);border-radius:6px;padding:5px 8px;font-size:11px"><button onclick="verRequest('${vEsc(r.key)}')" style="padding:5px 9px;border-radius:6px;background:var(--green);color:#04140f;font-weight:800;border:0;cursor:pointer;font-size:11px">Request review</button></div>`;
+        if(lead)review+=`<div style="display:flex;gap:6px;margin-top:4px"><button onclick="verDecide('${vEsc(r.key)}','approve')" style="padding:5px 9px;border-radius:6px;background:var(--green);color:#04140f;font-weight:800;border:0;cursor:pointer;font-size:11px">Approve</button><button onclick="verDecide('${vEsc(r.key)}','reject')" style="padding:5px 9px;border-radius:6px;background:rgba(239,68,68,.15);color:#ef4444;font-weight:800;border:1px solid rgba(239,68,68,.4);cursor:pointer;font-size:11px">Reject</button></div>`;
+      }
+      const laT=iso=>iso?new Date(iso).toLocaleString('en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' LA':'';
+      const pend=r.status==='Pending'?(r.loggedAt?'logged '+laT(r.loggedAt):'logged on the '+r.date+' shift (time not found)')+', 48h ends '+laT(r.deadline):'';
+      const pm=r.planDiffers?'PLAN MISMATCH: logged '+r.loggedPlan+', Base44 verified '+r.verifiedPlan+', commission paid '+fmt(r.payable):'';
+      const detail=[pend,pm,r.status==='Pending'?'':r.why,r.confidence?('match: '+r.confidence):'',r.purchaseAt?('Base44 purchase '+String(r.purchaseAt).slice(0,16).replace('T',' ')+' UTC'+(r.purchaseCountry?', '+r.purchaseCountry:'')):''].filter(Boolean).join(' · ');
+      return`<tr style="border-top:1px solid rgba(255,255,255,.06);vertical-align:top"><td style="padding:8px;white-space:nowrap">${vEsc(r.date)}</td><td style="padding:8px;font-weight:700">${vEsc(r.lead)}</td><td style="padding:8px">${vEsc(r.plan)}</td>${lead?`<td style="padding:8px">${vEsc(r.rep)}</td>`:''}<td style="padding:8px">${fmt(r.commission)}</td><td style="padding:8px">${verBadge(r)}</td><td style="padding:8px;font-size:11px;color:var(--dmr);max-width:260px">${vEsc(detail)}</td><td style="padding:8px;min-width:220px">${review}</td></tr>`;}).join('')}
+  </tbody></table></div>`;
+}
+function renderVerification(){
+  if(!VER.pin){
+    return`<div class="sec" style="max-width:420px;margin:40px auto;text-align:center"><div style="font-size:16px;font-weight:800;margin-bottom:6px">Verification</div><div style="font-size:12px;color:var(--dmr);margin-bottom:14px">Enter your personal PIN. Each Base44 Closer sees only their own sales.</div>
+      <input id="verPinIn" type="password" placeholder="Personal PIN" onkeydown="if(event.key==='Enter')verPin()" style="width:100%;box-sizing:border-box;background:#0d1117;color:#fff;border:1px solid rgba(255,255,255,.15);border-radius:8px;padding:10px 12px;margin-bottom:10px">
+      <button onclick="verPin()" style="width:100%;padding:10px;border-radius:8px;background:var(--green);color:#04140f;font-weight:800;border:0;cursor:pointer">Open</button>${VER.err?`<div style="color:#ef4444;font-size:12px;margin-top:8px">${vEsc(VER.err)}</div>`:''}</div>`;
+  }
+  loadVer(false);
+  const d=VER.d;
+  if(!d)return`<div class="loading"><div class="spin"></div>${VER.err?vEsc(VER.err):'Loading verification...'}</div>`;
+  const lead=d.me.role==='leadership';
+  let rows=d.rows.filter(r=>inR(r.date));
+  if(lead&&VER.rep)rows=rows.filter(r=>r.rep===VER.rep);
+  if(VER.status)rows=rows.filter(r=>VER.status==='Approved'?r.approved:r.status===VER.status&&!r.approved);
+  rows.sort((a,b)=>(a.date<b.date?1:a.date>b.date?-1:a.rep.localeCompare(b.rep)));
+  const tot=(rs)=>{const t={logged:0,verified:0,pending:0,notVerified:0,atStake:0,unlogged:0};rs.forEach(r=>{if(r.unlogged){t.unlogged++;return;}t.logged++;if(r.status==='Verified'||r.approved)t.verified++;else if(r.status==='Pending')t.pending++;else{t.notVerified++;t.atStake+=r.commission;}});return t;};
+  const inRange=d.rows.filter(r=>inR(r.date));
+  const head=`<div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:12px"><div style="font-size:14px;font-weight:700;color:rgba(255,255,255,.6)">Verification · ${lead?'Leadership':vEsc(d.me.name)}${d.me.test?' <span style="color:#eab308">(TEST MODE: reviews go to a test log, real pay untouched)</span>':''} · Showing: <span style="color:var(--gl)">${db().l}</span> (sales from 1 Dec)</div><div style="font-size:11px;color:var(--dmr)">updated ${new Date(d.at).toLocaleTimeString()} <button onclick="loadVer(true)" style="margin-left:6px;background:none;border:1px solid var(--bdr);color:var(--dmr);border-radius:6px;padding:2px 8px;cursor:pointer">Refresh</button> <button onclick="verLogout()" style="margin-left:4px;background:none;border:1px solid var(--bdr);color:var(--dmr);border-radius:6px;padding:2px 8px;cursor:pointer">Switch PIN</button></div></div>`;
+  const rules=`<div style="font-size:11px;color:var(--dmr);margin-bottom:14px">Commission is paid only on sales Base44 verifies on your own link. Pending = waiting up to 48h for Base44. Not verified = nothing from Base44 after 48h, or Base44 reversed it; that commission comes out of pay unless leadership approves a review. A sale verified on your link that you forgot to log is still paid. Daily bonuses (10 / 15 / 20 closes) count your logged closes and are yours to keep, even if a sale is later not verified; only commission follows verification. Base44 sends no customer name, so a verified purchase is matched to your logged sale by link, day, plan and country.</div>`;
+  const filt=`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">${lead?`<select onchange="VER.rep=this.value;render()" style="background:#0d1117;color:#fff;border:1px solid rgba(255,255,255,.15);border-radius:6px;padding:6px"><option value="">All Base44 Closers</option>${[...new Set(d.rows.map(r=>r.rep))].sort().map(n=>`<option ${VER.rep===n?'selected':''}>${vEsc(n)}</option>`).join('')}</select>`:''}<select onchange="VER.status=this.value;render()" style="background:#0d1117;color:#fff;border:1px solid rgba(255,255,255,.15);border-radius:6px;padding:6px"><option value="">All statuses</option>${['Verified','Pending','Not verified','Approved'].map(s=>`<option ${VER.status===s?'selected':''}>${s}</option>`).join('')}</select></div>`;
+  if(!lead)return head+rules+verTotalsCards(tot(inRange))+`<div class="sec">${filt}${verRowsTable(rows,false)}</div>`;
+  const byRep={};inRange.forEach(r=>(byRep[r.rep]=byRep[r.rep]||[]).push(r));
+  const repRows=Object.entries(byRep).map(([rep,rs])=>({rep,...tot(rs)})).sort((a,b)=>b.atStake-a.atStake||a.rep.localeCompare(b.rep));
+  const un=(d.unattributed||[]).filter(u=>inR(u.date));
+  return head+rules+verTotalsCards(tot(inRange))+`
+  <div class="sec"><div style="font-size:14px;font-weight:800;margin-bottom:10px">By Base44 Closer</div><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="text-align:left;color:var(--dmr);font-size:10px"><th style="padding:6px">Base44 Closer</th><th style="padding:6px">Logged</th><th style="padding:6px">Verified</th><th style="padding:6px">Not logged but verified</th><th style="padding:6px">Pending</th><th style="padding:6px">Not verified</th><th style="padding:6px">USD at stake</th></tr></thead><tbody>
+  ${repRows.map(a=>`<tr style="border-top:1px solid rgba(255,255,255,.06);cursor:pointer" onclick="VER.rep='${vEsc(a.rep)}';render()"><td style="padding:8px;font-weight:700">${vEsc(a.rep)}</td><td style="padding:8px">${a.logged}</td><td style="padding:8px;color:#22c55e">${a.verified}</td><td style="padding:8px">${a.unlogged||'-'}</td><td style="padding:8px;color:#eab308">${a.pending||'-'}</td><td style="padding:8px;color:#ef4444;font-weight:800">${a.notVerified||'-'}</td><td style="padding:8px;color:#ef4444;font-weight:800">${a.atStake?fmt(a.atStake):'-'}</td></tr>`).join('')}</tbody></table></div>
+  <div class="sec">${filt}${verRowsTable(rows,true)}</div>
+  <div class="sec"><div style="font-size:14px;font-weight:800;margin-bottom:4px">Unattributed purchases (${un.length})</div><div style="font-size:11px;color:var(--dmr);margin-bottom:10px">Verified by Base44 with no Base44 Closer's link. Nobody is paid unless leadership approves and picks who to credit.</div>
+  ${un.length?`<table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="text-align:left;color:var(--dmr);font-size:10px"><th style="padding:6px">Purchase time (UTC)</th><th style="padding:6px">Plan</th><th style="padding:6px">Country</th><th style="padding:6px">Link on purchase</th><th style="padding:6px">Status</th><th style="padding:6px">Decision</th></tr></thead><tbody>
+  ${un.map(u=>`<tr style="border-top:1px solid rgba(255,255,255,.06)"><td style="padding:8px">${vEsc(String(u.at).slice(0,16).replace('T',' '))}</td><td style="padding:8px">${vEsc(u.plan)}</td><td style="padding:8px">${vEsc(u.country)}</td><td style="padding:8px">${vEsc(u.shared||'none')}</td><td style="padding:8px">${u.reversed?'<span style="color:#ef4444">Reversed</span>':'Verified'}</td><td style="padding:8px">${u.decision?`<b style="color:${u.decision.action==='approve'?'#22c55e':'#ef4444'}">${u.decision.action==='approve'?'Approved':'Rejected'}</b> by ${vEsc(u.decision.by)}<div style="font-size:11px;color:var(--dmr)">${vEsc(u.decision.reason)}</div>`:`<button onclick="verUnattr('${vEsc(u.key)}','approve')" style="padding:5px 9px;border-radius:6px;background:var(--green);color:#04140f;font-weight:800;border:0;cursor:pointer;font-size:11px">Approve</button> <button onclick="verUnattr('${vEsc(u.key)}','reject')" style="padding:5px 9px;border-radius:6px;background:rgba(239,68,68,.15);color:#ef4444;font-weight:800;border:1px solid rgba(239,68,68,.4);cursor:pointer;font-size:11px">Reject</button>`}</td></tr>`).join('')}</tbody></table>`:'<div style="color:var(--dmr);font-size:12px">None in this range.</div>'}</div>`;
+}
+
 // ── Main render (YouTube tab removed) ──
 // Direct links (Sarhan 15 Nov): /command-center/#eoc, #eod, #agreement open that Closer form after login.
 let _deepDone=false;
 function applyDeepLink(){if(_deepDone||!userRole)return;_deepDone=true;const h=(location.hash||'').toLowerCase();const map={'#eoc':'call','#eod':'eod','#agreement':'agr'};if(map[h]&&(ROLE_TABS[userRole]||[]).includes('closer')){S.view='closer';S.closerSub=map[h];}}
 function render(){
   applyDeepLink();
-  const allTabs=[['dashboard','📊','Dashboard'],['high_ticket','◆','High Ticket'],['discrepancy','≠','Discrepancy Leaderboard'],['sales_tracker','📈','Sales Tracker'],['setter_tracker','📋','Base44 Closer Tracker'],['setter','📞','Base44 Closer'],['closer','💰','Closer'],['enrollments','🎓','Enrollments'],['payouts','💸','Payouts'],['ab_test','🧪','A/B Test'],['lead_source','🎯','Paid vs Organic'],['settings','⚙️','Settings']];
+  const allTabs=[['dashboard','📊','Dashboard'],['high_ticket','◆','High Ticket'],['verification','✓','Verification'],['discrepancy','≠','Discrepancy Leaderboard'],['sales_tracker','📈','Sales Tracker'],['setter_tracker','📋','Base44 Closer Tracker'],['setter','📞','Base44 Closer'],['closer','💰','Closer'],['enrollments','🎓','Enrollments'],['payouts','💸','Payouts'],['ab_test','🧪','A/B Test'],['lead_source','🎯','Paid vs Organic'],['settings','⚙️','Settings']];
   const allowed=ROLE_TABS[userRole]||[];
   const tabs=userRole==='closer'?allowed.map(v=>allTabs.find(t=>t[0]===v)).filter(Boolean):allTabs.filter(([v])=>allowed.includes(v));
   if(!allowed.includes(S.view)&&tabs.length)S.view=tabs[0][0];
@@ -2065,7 +2198,7 @@ function render(){
   const dq=[['q1','Q1'],['q2','Q2'],['q3','Q3'],['q4','Q4']];
   const dx=[['ytd','YTD'],['all_time','All Time']];
   let c='';
-  switch(S.view){case'dashboard':c=renderDash();break;case'discrepancy':c=renderDisc();break;case'high_ticket':c=renderHT()+renderAgrList()+renderHtReports();break;case'sales_tracker':c=renderSalesTracker();break;case'setter_tracker':c=renderSetterTracker()+renderEodList();break;case'setter':c=renderSetter();break;case'closer':c=renderCloser();break;case'enrollments':c=renderEnroll();break;case'settings':c=renderSettings();break;case'payouts':c=renderPayouts();break;case'ab_test':c=renderAbTest();break;case'lead_source':c=renderLeadSource();break;default:c=renderDash()}
+  switch(S.view){case'dashboard':c=renderDash();break;case'discrepancy':c=renderDisc();break;case'verification':c=renderVerification();break;case'high_ticket':c=renderHT()+renderAgrList()+renderHtReports();break;case'sales_tracker':c=renderSalesTracker();break;case'setter_tracker':c=renderSetterTracker()+renderEodList();break;case'setter':c=renderSetter();break;case'closer':c=renderCloser();break;case'enrollments':c=renderEnroll();break;case'settings':c=renderSettings();break;case'payouts':c=renderPayouts();break;case'ab_test':c=renderAbTest();break;case'lead_source':c=renderLeadSource();break;default:c=renderDash()}
   $('app').innerHTML=`<div class="hdr"><div><div class="brand-sub">COMMAND CENTER</div><div class="brand"><span>AI Agency</span> Command Center</div></div><div class="dr">${dr.map(([k,l])=>`<button class="${S.dateRange===k?'a':''}" onclick="S.dateRange='${k}';render()">${l}</button>`).join('')}<div class="sep"></div>${dq.map(([k,l])=>`<button class="${S.dateRange===k?'a':''}" onclick="S.dateRange='${k}';render()">${l}</button>`).join('')}<div class="sep"></div>${dx.map(([k,l])=>`<button class="${S.dateRange===k?'a':''}" onclick="S.dateRange='${k}';render()">${l}</button>`).join('')}<div class="sep"></div><input type="date" id="dr-start" class="${S.dateRange==='custom'?'a':''}" value="${S.customStart}" onchange="S.customStart=this.value;S.dateRange='custom';render()"><span style="color:var(--dmr);font-size:11px">→</span><input type="date" id="dr-end" class="${S.dateRange==='custom'?'a':''}" value="${S.customEnd}" onchange="S.customEnd=this.value;S.dateRange='custom';render()"></div></div><div class="nav">${tabs.map(([v,i,l])=>`<button class="${S.view===v?'a':''}" onclick="S.view='${v}';render()"><span style="font-size:16px">${i}</span>${l}</button>`).join('')}</div><div class="cnt">${shiftBar()}${c}</div>`;
   setTimeout(watchDealClosed,0);
 }
