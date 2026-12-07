@@ -535,7 +535,7 @@ function renderDash(){
     <div style="font-size:11px;color:var(--dmr)">${b.s} → ${b.e}</div>
   </div>
   <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px">
-    <div class="hero-c hl"><div class="lbl">BASE44-VERIFIED REVENUE</div><div class="val" style="color:var(--gb)">${vRevenue(b)==null?'...':fmt(vRevenue(b))}</div><div style="font-size:11px;color:var(--dmr);margin-top:4px">Logged: ${fmt(sm.revenue)}${VSUM.firstDay&&b.s<VSUM.firstDay?` · verified data from ${VSUM.firstDay}`:''}</div></div>
+    <div class="hero-c hl"><div class="lbl">TOTAL REVENUE</div><div class="val" style="color:var(--gb)">${fmt(sm.revenue)}</div></div>
     <div class="hero-c"><div class="lbl">TOTAL SALES</div><div class="val" style="color:#38bdf8">${sm.count}</div></div>
     <div class="hero-c"><div class="lbl">AVG / SALE</div><div class="val" style="color:#eab308">${sm.count>0?fmt(sm.revenue/sm.count):'$0'}</div></div>
     <div class="hero-c"><div class="lbl">COMMISSION OWED (NET PAYABLE)</div><div class="val" style="color:#10b981">${vNetPayable(b,rows)==null?'...':fmt(vNetPayable(b,rows))}</div><div style="font-size:11px;color:var(--dmr);margin-top:4px">Logged: ${fmt(sm.commission)}</div></div>
@@ -2186,7 +2186,10 @@ function renderVerification(){
   const byRep={};inRange.forEach(r=>(byRep[r.rep]=byRep[r.rep]||[]).push(r));
   const repRows=Object.entries(byRep).map(([rep,rs])=>({rep,...tot(rs)})).sort((a,b)=>b.atStake-a.atStake||a.rep.localeCompare(b.rep));
   const un=(d.unattributed||[]).filter(u=>inR(u.date));
-  return head+rules+verTotalsCards(tot(inRange))+`
+  // Verified revenue lives here, leadership only (Sarhan 7 Dec): the Dashboard shows total (logged) revenue for screenshots.
+  const vb=db(),vr=vRevenue(vb),lr=signupMetrics((S.signups||[]).filter(r=>inR(r.date))).revenue;
+  const revCards=`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px"><div class="hero-c hl"><div class="lbl">BASE44-VERIFIED REVENUE</div><div class="val" style="color:var(--gb)">${vr==null?'...':fmt(vr)}</div><div style="font-size:11px;color:var(--dmr);margin-top:4px">Every purchase Base44 confirmed${VSUM.firstDay&&vb.s<VSUM.firstDay?` · data from ${VSUM.firstDay}`:''}</div></div><div class="hero-c"><div class="lbl">TOTAL (LOGGED) REVENUE</div><div class="val" style="color:#38bdf8">${fmt(lr)}</div><div style="font-size:11px;color:var(--dmr);margin-top:4px">What the Dashboard shows</div></div><div class="hero-c"><div class="lbl">VERIFIED / LOGGED</div><div class="val" style="color:#eab308">${vr==null||!lr?'-':Math.round(vr/lr*100)+'%'}</div></div></div>`;
+  return head+rules+revCards+verTotalsCards(tot(inRange))+`
   <div class="sec"><div style="font-size:14px;font-weight:800;margin-bottom:10px">By Base44 Closer</div><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="text-align:left;color:var(--dmr);font-size:10px"><th style="padding:6px">Base44 Closer</th><th style="padding:6px">Logged</th><th style="padding:6px">Verified</th><th style="padding:6px">Not logged but verified</th><th style="padding:6px">Pending</th><th style="padding:6px">Not verified</th><th style="padding:6px">USD at stake</th></tr></thead><tbody>
   ${repRows.map(a=>`<tr style="border-top:1px solid rgba(255,255,255,.06);cursor:pointer" onclick="VER.rep='${vEsc(a.rep)}';render()"><td style="padding:8px;font-weight:700">${vEsc(a.rep)}</td><td style="padding:8px">${a.logged}</td><td style="padding:8px;color:#22c55e">${a.verified}</td><td style="padding:8px">${a.unlogged||'-'}</td><td style="padding:8px;color:#eab308">${a.pending||'-'}</td><td style="padding:8px;color:#ef4444;font-weight:800">${a.notVerified||'-'}</td><td style="padding:8px;color:#ef4444;font-weight:800">${a.atStake?fmt(a.atStake):'-'}</td></tr>`).join('')}</tbody></table></div>
   <div class="sec">${filt}${verRowsTable(rows,true)}</div>
