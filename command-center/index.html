@@ -2133,70 +2133,174 @@ function verUnattr(key,action){
   const reason=prompt('Reason (required):','');if(reason===null)return;if(!reason.trim()){alert('A reason is required.');return;}
   verPost({action,key,reason,assignTo});
 }
-function verBadge(r){
-  if(r.approved)return'<span style="color:#22c55e;font-weight:800">Approved</span>';
-  const c={Verified:'#22c55e',Pending:'#eab308','Not verified':'#ef4444'}[r.status]||'#fff';
-  return`<span style="color:${c};font-weight:800">${r.status}</span>`;
+// ── Verification tab, redesigned (Sarhan 7 Dec): sub-tabs, hero strip, review queue. Same data and rules as before. ──
+const VXC={v:'#22c55e',p:'#f59e0b',n:'#ef4444',g:'#9ca3af'};
+VER.sub=localStorage.getItem('b44_ver_sub')||'overview';VER.q='';VER.sel=new Set();VER.how=false;VER.k=[];
+function vxK(key){let i=VER.k.indexOf(key);if(i<0){VER.k.push(key);i=VER.k.length-1;}return i;}
+function vxSub(s){VER.sub=s;localStorage.setItem('b44_ver_sub',s);render();}
+function vxGo(sub,o){Object.assign(VER,o||{});vxSub(sub);}
+function vxState(r){if(r.approved)return'Approved';if(r.decision&&r.decision.action==='reject'&&r.status==='Not verified')return'Rejected';return r.status;}
+function vxCol(st){return{Verified:VXC.v,Approved:VXC.v,Pending:VXC.p,'Not verified':VXC.n,Rejected:VXC.n}[st]||VXC.g;}
+function vxPill(st){const c=vxCol(st);return`<span class="vx-pill" style="color:${c};background:${c}1f;border-color:${c}55"><i style="background:${c}"></i>${vEsc(st)}</span>`;}
+function verBadge(r){return vxPill(vxState(r));}
+function vxWaiting(r){if(r.unlogged||r.approved||r.status!=='Not verified')return false;const dc=r.decision,rv=r.review;return!dc||(rv&&String(rv.ts)>String(dc.ts));}
+function vxTot(rs){const t={logged:0,verified:0,pending:0,notVerified:0,atStake:0,unlogged:0};rs.forEach(r=>{if(r.unlogged){t.unlogged++;return;}t.logged++;if(r.status==='Verified'||r.approved)t.verified++;else if(r.status==='Pending')t.pending++;else{t.notVerified++;t.atStake+=r.commission;}});return t;}
+function vxBar(t,h){const all=t.verified+t.pending+t.notVerified||1;const w=x=>(x/all*100).toFixed(2)+'%';return`<div class="vx-bar" style="height:${h}px"><span style="width:${w(t.verified)};background:${VXC.v}"></span><span style="width:${w(t.pending)};background:${VXC.p}"></span><span style="width:${w(t.notVerified)};background:${VXC.n}"></span></div>`;}
+function vxEmpty(icon,txt){return`<div class="vx-empty"><div class="vx-empty-i">${icon}</div>${txt}</div>`;}
+function vxLaT(iso){return iso?new Date(iso).toLocaleString('en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' LA':'';}
+function vxDetail(r){
+  const pend=r.status==='Pending'?(r.loggedAt?'logged '+vxLaT(r.loggedAt):'logged on the '+r.date+' shift (time not found)')+', 48h ends '+vxLaT(r.deadline):'';
+  const pm=r.planDiffers?'Plan mismatch: logged '+r.loggedPlan+', Base44 verified '+r.verifiedPlan+', commission paid '+fmt(r.payable):'';
+  return[pend,pm,r.status==='Pending'?'':r.why,r.confidence?('match: '+r.confidence):'',r.purchaseAt?('Base44 purchase '+String(r.purchaseAt).slice(0,16).replace('T',' ')+' UTC'+(r.purchaseCountry?', '+r.purchaseCountry:'')):''].filter(Boolean).join(' · ');
 }
-function verTotalsCards(t){
-  const c=(l,v,col)=>`<div class="hero-c"><div class="lbl">${l}</div><div class="val" style="color:${col};font-size:24px">${v}</div></div>`;
-  return`<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:16px">${c('LOGGED',t.logged,'#38bdf8')}${c('VERIFIED',t.verified+(t.unlogged?` <span style="font-size:12px;color:var(--dmr)">+${t.unlogged} not logged</span>`:''),'#22c55e')}${c('PENDING',t.pending,'#eab308')}${c('NOT VERIFIED',t.notVerified,'#ef4444')}${c('USD AT STAKE',fmt(t.atStake),'#ef4444')}</div>`;
+function vxReason(r){return /reversed/i.test(r.why||'')?'Reversed by Base44':'No Base44 purchase after 48h';}
+async function vxPostRaw(body){const r=await fetch(VER_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,pin:VER.pin})});const d=await r.json().catch(()=>({ok:false,error:'bad response'}));return d;}
+async function vxDone(){await loadVer(true,0,true);VSUM.at=0;render();}
+function vxRequest(i){const key=VER.k[i];const el=document.getElementById('vxp'+i);const proof=(el||{}).value||'';if(!proof.trim()){alert('Add a screenshot or call recording link first.');return;}const note=prompt('Anything leadership should know? (optional)','')||'';verPost({action:'request',key,proof,note});}
+function vxDecide(i,action){verDecide(VER.k[i],action);}
+function vxUnattr(i,action){verUnattr(VER.k[i],action);}
+function vxSel(i,on){const k=VER.k[i];on?VER.sel.add(k):VER.sel.delete(k);const n=document.getElementById('vxSelN');if(n)n.textContent=VER.sel.size;}
+function vxSelAll(keys,on){keys.forEach(k=>on?VER.sel.add(k):VER.sel.delete(k));render();}
+async function vxBulk(action){
+  const keys=[...VER.sel];if(!keys.length){alert('Tick at least one sale first.');return;}
+  const reason=prompt((action==='approve'?'Reason for approving ':'Reason for rejecting ')+keys.length+' sale(s) (required):','');
+  if(reason===null)return;if(!reason.trim()){alert('A reason is required.');return;}
+  let bad=0;for(const key of keys){const d=await vxPostRaw({action,key,reason});if(!d.ok)bad++;}
+  VER.sel.clear();if(bad)alert(bad+' of '+keys.length+' failed, check and retry.');await vxDone();
 }
-function verRowsTable(rows,lead){
-  if(!rows.length)return'<div style="padding:16px;text-align:center;color:var(--dmr)">No sales in this range</div>';
-  return`<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="text-align:left;color:var(--dmr);font-size:10px">
-    <th style="padding:6px">Date</th><th style="padding:6px">Lead</th><th style="padding:6px">Plan</th>${lead?'<th style="padding:6px">Base44 Closer</th>':''}<th style="padding:6px">Commission</th><th style="padding:6px">Status</th><th style="padding:6px">Detail</th><th style="padding:6px">Review</th></tr></thead><tbody>
-    ${rows.map(r=>{
-      const id='proof_'+btoa(r.key).replace(/[^a-z0-9]/gi,'');
-      const rv=r.review,dc=r.decision;
-      let review='';
-      if(dc)review=`<div style="font-size:11px"><b style="color:${dc.action==='approve'?'#22c55e':'#ef4444'}">${dc.action==='approve'?'Approved':'Rejected'}</b> by ${vEsc(dc.by)}, ${vEsc(String(dc.ts).slice(0,16).replace('T',' '))} UTC<div style="color:var(--dmr)">${vEsc(dc.reason)}</div></div>`;
-      if(rv)review=`<div style="font-size:11px;margin-bottom:4px">Review requested by ${vEsc(rv.by)} ${vEsc(String(rv.ts).slice(0,16).replace('T',' '))} UTC: <a href="${vEsc(rv.proof)}" target="_blank" rel="noopener" style="color:#38bdf8">proof</a>${rv.reason?`<div style="color:var(--dmr)">${vEsc(rv.reason)}</div>`:''}</div>`+review;
-      if(r.status==='Not verified'&&!r.approved&&!r.unlogged){
-        if(!lead&&!dc)review+=`<div style="display:flex;gap:6px"><input id="${id}" placeholder="Screenshot or call recording link" style="flex:1;min-width:160px;background:#0d1117;color:#fff;border:1px solid rgba(255,255,255,.15);border-radius:6px;padding:5px 8px;font-size:11px"><button onclick="verRequest('${vEsc(r.key)}')" style="padding:5px 9px;border-radius:6px;background:var(--green);color:#04140f;font-weight:800;border:0;cursor:pointer;font-size:11px">Request review</button></div>`;
-        if(lead)review+=`<div style="display:flex;gap:6px;margin-top:4px"><button onclick="verDecide('${vEsc(r.key)}','approve')" style="padding:5px 9px;border-radius:6px;background:var(--green);color:#04140f;font-weight:800;border:0;cursor:pointer;font-size:11px">Approve</button><button onclick="verDecide('${vEsc(r.key)}','reject')" style="padding:5px 9px;border-radius:6px;background:rgba(239,68,68,.15);color:#ef4444;font-weight:800;border:1px solid rgba(239,68,68,.4);cursor:pointer;font-size:11px">Reject</button></div>`;
-      }
-      const laT=iso=>iso?new Date(iso).toLocaleString('en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' LA':'';
-      const pend=r.status==='Pending'?(r.loggedAt?'logged '+laT(r.loggedAt):'logged on the '+r.date+' shift (time not found)')+', 48h ends '+laT(r.deadline):'';
-      const pm=r.planDiffers?'PLAN MISMATCH: logged '+r.loggedPlan+', Base44 verified '+r.verifiedPlan+', commission paid '+fmt(r.payable):'';
-      const detail=[pend,pm,r.status==='Pending'?'':r.why,r.confidence?('match: '+r.confidence):'',r.purchaseAt?('Base44 purchase '+String(r.purchaseAt).slice(0,16).replace('T',' ')+' UTC'+(r.purchaseCountry?', '+r.purchaseCountry:'')):''].filter(Boolean).join(' · ');
-      return`<tr style="border-top:1px solid rgba(255,255,255,.06);vertical-align:top"><td style="padding:8px;white-space:nowrap">${vEsc(r.date)}</td><td style="padding:8px;font-weight:700">${vEsc(r.lead)}</td><td style="padding:8px">${vEsc(r.plan)}</td>${lead?`<td style="padding:8px">${vEsc(r.rep)}</td>`:''}<td style="padding:8px">${fmt(r.commission)}</td><td style="padding:8px">${verBadge(r)}</td><td style="padding:8px;font-size:11px;color:var(--dmr);max-width:260px">${vEsc(detail)}</td><td style="padding:8px;min-width:220px">${review}</td></tr>`;}).join('')}
-  </tbody></table></div>`;
+function vxHowPanel(){return VER.how?`<div class="vx-ov" onclick="if(event.target===this){VER.how=false;render()}"><div class="vx-panel"><div class="vx-h2">How this works</div><p>Commission is paid only on sales Base44 verifies on the Base44 Closer's own link. Pending = waiting up to 48h for Base44. Not verified = nothing from Base44 after 48h, or Base44 reversed it; that commission comes out of pay unless leadership approves a review.</p><p>A sale verified on your link that you forgot to log is still paid. Daily bonuses (10 / 15 / 20 closes) count logged closes and are kept even if a sale is later not verified; only commission follows verification.</p><p>Base44 sends no customer name, so a verified purchase is matched to the logged sale by link, day, plan and country.</p><button class="vx-btn" onclick="VER.how=false;render()">Close</button></div></div>`:'';}
+function vxSkel(){return`<div class="vx"><div class="vx-sk" style="height:44px;width:60%"></div><div class="vx-sk" style="height:120px"></div><div class="vx-grid5">${'<div class="vx-sk" style="height:104px"></div>'.repeat(5)}</div><div class="vx-sk" style="height:260px"></div></div>`;}
+
+function vxSalesTable(rows,lead){
+  if(!rows.length)return vxEmpty('&#9776;','No sales match these filters');
+  return`<div class="vx-tw"><table class="vx-t"><thead><tr><th>Date</th><th>Lead</th><th>Plan</th>${lead?'<th>Base44 Closer</th>':''}<th class="r">Commission</th><th>Status</th><th>Detail</th></tr></thead><tbody>${rows.map(r=>`<tr><td data-l="Date" class="nw">${vEsc(r.date)}</td><td data-l="Lead" class="b">${vEsc(r.lead)}</td><td data-l="Plan">${vEsc(r.plan)}</td>${lead?`<td data-l="Closer">${vEsc(r.rep)}</td>`:''}<td data-l="Commission" class="r num">${fmt(r.commission)}</td><td data-l="Status">${verBadge(r)}</td><td data-l="Detail" class="dim">${vEsc(vxDetail(r))}</td></tr>`).join('')}</tbody></table></div>`;
+}
+function vxFilters(d,lead){
+  const sel=(on,opts,cur,all)=>`<select class="vx-in" onchange="${on}">${`<option value="">${all}</option>`}${opts.map(o=>`<option ${cur===o?'selected':''}>${vEsc(o)}</option>`).join('')}</select>`;
+  return`<div class="vx-filt">${lead?sel("VER.rep=this.value;render()",[...new Set(d.rows.map(r=>r.rep))].sort(),VER.rep,'All Base44 Closers'):''}${sel("VER.status=this.value;render()",['Verified','Pending','Not verified','Approved','Rejected'],VER.status,'All statuses')}<input class="vx-in vx-search" placeholder="Search lead name" value="${vEsc(VER.q)}" oninput="VER.q=this.value;clearTimeout(window._vxq);window._vxq=setTimeout(()=>{render();const e=document.querySelector('.vx-search');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length);}},250)">${VER.rep||VER.status||VER.q?`<button class="vx-link" onclick="VER.rep='';VER.status='';VER.q='';render()">Clear</button>`:''}</div>`;
+}
+function vxOverview(d,lead,inRange){
+  const t=vxTot(inRange);const pct=t.logged?Math.round(t.verified/t.logged*100):0;
+  const hero=`<div class="vx-card vx-hero"><div class="vx-hero-n"><span class="num">${t.verified}</span> <span class="vx-hero-of">verified of ${t.logged} sales</span> <span class="vx-hero-p num">${pct}%</span></div>${vxBar(t,14)}<div class="vx-legend"><span><i style="background:${VXC.v}"></i>Verified ${t.verified}</span><span><i style="background:${VXC.p}"></i>Pending ${t.pending}</span><span><i style="background:${VXC.n}"></i>Not verified ${t.notVerified}</span>${t.unlogged?`<span><i style="background:${VXC.g}"></i>+${t.unlogged} verified, not logged</span>`:''}</div></div>`;
+  const tile=(l,v,c,click)=>`<div class="vx-card vx-tile${click?' vx-click':''}" style="--a:${c}" ${click?`onclick="${click}"`:''}><div class="vx-small">${l}</div><div class="vx-big num" style="color:${c}">${v}</div></div>`;
+  const tiles=`<div class="vx-grid5">${tile('Logged',t.logged,'#38bdf8')}${tile('Verified',t.verified,VXC.v)}${tile('Pending',t.pending,VXC.p,"vxGo('sales',{status:'Pending'})")}${tile('Not verified',t.notVerified,VXC.n,"vxGo('sales',{status:'Not verified'})")}${tile('USD at stake',fmt(t.atStake),VXC.n)}</div>`;
+  if(!lead)return hero+tiles;
+  const vb=db(),vr=vRevenue(vb),lr=signupMetrics((S.signups||[]).filter(r=>inR(r.date))).revenue;
+  const rev=`<div class="vx-grid3">${tile('Base44-verified revenue',vr==null?'...':fmt(vr),VXC.v)}${tile('Total (logged) revenue',fmt(lr),'#38bdf8')}${tile('Verified / logged',vr==null||!lr?'-':Math.round(vr/lr*100)+'%',VXC.p)}</div>`;
+  const byRep={};inRange.forEach(r=>(byRep[r.rep]=byRep[r.rep]||[]).push(r));
+  const reps=Object.entries(byRep).map(([rep,rs])=>{const x=vxTot(rs);return{rep,...x,pct:x.logged?x.verified/x.logged:0};}).sort((a,b)=>b.pct-a.pct||b.verified-a.verified||a.rep.localeCompare(b.rep));
+  const top=reps.length&&reps[0].verified?reps[0].rep:'';
+  const table=reps.length?`<div class="vx-card vx-pad0"><div class="vx-h2 vx-in-pad">By Base44 Closer</div><div class="vx-tw"><table class="vx-t vx-zebra"><thead><tr><th>Base44 Closer</th><th class="vx-barcol">Split</th><th class="r">Logged</th><th class="r">Verified</th><th class="r">Not logged, verified</th><th class="r">Pending</th><th class="r">Not verified</th><th class="r">USD at stake</th><th class="r">Verified %</th></tr></thead><tbody>${reps.map(a=>`<tr class="vx-click" onclick="vxGo('sales',{rep:VER.k[${vxK(a.rep)}],status:'',q:''})"><td data-l="Closer" class="b">${a.rep===top?'<span class="vx-crown" title="Top closer">&#9813;</span> ':''}${vEsc(a.rep)}</td><td data-l="Split" class="vx-barcol">${vxBar(a,8)}</td><td data-l="Logged" class="r num">${a.logged}</td><td data-l="Verified" class="r num" style="color:${VXC.v}">${a.verified}</td><td data-l="Not logged, verified" class="r num">${a.unlogged||'-'}</td><td data-l="Pending" class="r num" style="color:${VXC.p}">${a.pending||'-'}</td><td data-l="Not verified" class="r num" style="color:${VXC.n}">${a.notVerified||'-'}</td><td data-l="USD at stake" class="r num" style="color:${VXC.n}">${a.atStake?fmt(a.atStake):'-'}</td><td data-l="Verified %" class="r num b">${a.logged?Math.round(a.pct*100)+'%':'-'}</td></tr>`).join('')}</tbody></table></div></div>`:vxEmpty('&#9675;','No sales in this range');
+  return hero+tiles+rev+table;
+}
+function vxReviewCard(r,lead){
+  const i=vxK(r.key),rv=r.review,dc=r.decision;
+  const proof=rv?`<a href="${vEsc(rv.proof)}" target="_blank" rel="noopener" class="vx-a">Open proof</a>${rv.reason?`<div class="dim">${vEsc(rv.reason)}</div>`:''}<div class="vx-small">Requested by ${vEsc(rv.by)}, ${vEsc(String(rv.ts).slice(0,16).replace('T',' '))} UTC</div>`:'<div class="vx-small">No proof attached</div>';
+  const right=lead?`<div class="vx-acts"><button class="vx-btn vx-ok" onclick="vxDecide(${i},'approve')">Approve</button><button class="vx-btn vx-no" onclick="vxDecide(${i},'reject')">Reject</button></div>`:'';
+  return`<div class="vx-card vx-rc">${lead?`<input type="checkbox" class="vx-cb" ${VER.sel.has(r.key)?'checked':''} onchange="vxSel(${i},this.checked)">`:''}<div class="vx-rc-l"><div class="vx-h2">${vEsc(r.rep)}</div><div class="vx-big2 num">${fmt(r.commission)}</div></div><div class="vx-rc-m"><div class="b">${vEsc(r.lead)} <span class="dim">· ${vEsc(r.plan)} · ${vEsc(r.date)}</span></div><div style="color:${VXC.n}">${vxReason(r)}</div>${proof}${dc&&!lead?`<div class="vx-small">Earlier decision: ${dc.action==='approve'?'Approved':'Rejected'} - ${vEsc(dc.reason)}</div>`:''}</div>${right}</div>`;
+}
+function vxReview(d){
+  const all=d.rows.filter(vxWaiting);
+  const g1=all.filter(r=>r.review),g2=all.filter(r=>!r.review);
+  if(!all.length)return vxEmpty('&#10003;','Nothing waiting for review');
+  const usd=all.reduce((a,r)=>a+(Number(r.commission)||0),0);
+  const grp=(title,rs)=>rs.length?`<div class="vx-grp"><div class="vx-h2">${title} <span class="vx-cnt">${rs.length}</span> <button class="vx-link" onclick="vxSelAll(${JSON.stringify(rs.map(r=>vxK(r.key)))}.map(i=>VER.k[i]),true)">Select all</button></div>${rs.map(r=>vxReviewCard(r,true)).join('')}</div>`:'';
+  return`<div class="vx-card vx-revtop"><div><div class="vx-small">Waiting for a decision (all dates from 1 Dec)</div><div class="vx-big num" style="color:${VXC.n}">${fmt(usd)}</div><div class="vx-small">${all.length} sale(s)</div></div><div class="vx-acts"><span class="vx-small"><b id="vxSelN">${VER.sel.size}</b> selected</span><button class="vx-btn vx-ok" onclick="vxBulk('approve')">Approve selected</button><button class="vx-btn vx-no" onclick="vxBulk('reject')">Reject selected</button><button class="vx-link" onclick="VER.sel.clear();render()">Clear</button></div></div>${grp('Review requested',g1)}${grp('Not verified, no request yet',g2)}`;
+}
+function vxUnattrView(d){
+  const un=(d.unattributed||[]).filter(u=>inR(u.date));
+  if(!un.length)return vxEmpty('&#9675;','No unattributed purchases in this range');
+  return`<div class="vx-small" style="margin-bottom:16px">Verified by Base44 with no Base44 Closer's link. Nobody is paid unless leadership approves and picks who to credit.</div><div class="vx-card vx-pad0"><div class="vx-tw"><table class="vx-t vx-zebra"><thead><tr><th>Purchase time (UTC)</th><th>Plan</th><th>Country</th><th>Link on purchase</th><th>Status</th><th class="r">Decision</th></tr></thead><tbody>${un.map(u=>{const i=vxK(u.key);return`<tr><td data-l="Purchase" class="nw num">${vEsc(String(u.at).slice(0,16).replace('T',' '))}</td><td data-l="Plan">${vEsc(u.plan)}</td><td data-l="Country">${vEsc(u.country)}</td><td data-l="Link">${vEsc(u.shared||'none')}</td><td data-l="Status">${u.reversed?vxPill('Reversed'):vxPill('Verified')}</td><td data-l="Decision" class="r">${u.decision?`${vxPill(u.decision.action==='approve'?'Approved':'Rejected')}<div class="vx-small">${vEsc(u.decision.by)}: ${vEsc(u.decision.reason)}</div>`:`<div class="vx-acts vx-acts-r"><button class="vx-btn vx-ok vx-sm" onclick="vxUnattr(${i},'approve')">Approve + pick closer</button><button class="vx-btn vx-no vx-sm" onclick="vxUnattr(${i},'reject')">Reject</button></div>`}</td></tr>`;}).join('')}</tbody></table></div></div>`;
+}
+function vxMyReviews(d){
+  const rs=d.rows.filter(r=>!r.unlogged&&r.status==='Not verified').sort((a,b)=>a.date<b.date?1:-1);
+  if(!rs.length)return vxEmpty('&#10003;','Nothing to review. Every sale is verified or still pending.');
+  return rs.map(r=>{const i=vxK(r.key),rv=r.review,dc=r.decision;let st='';
+    if(r.approved)st=`${vxPill('Approved')}<div class="vx-small">${vEsc(dc?dc.reason:'')}</div>`;
+    else if(dc)st=`${vxPill('Rejected')}<div class="vx-small">${vEsc(dc.reason)}</div>`;
+    else if(rv)st=`${vxPill('Waiting for leadership')}<div class="vx-small"><a href="${vEsc(rv.proof)}" target="_blank" rel="noopener" class="vx-a">Your proof</a></div>`;
+    const canAsk=!r.approved&&!dc&&!rv;   // same rule as before: one request, none after a decision
+    const ask=canAsk?`<div class="vx-ask"><input id="vxp${i}" class="vx-in" placeholder="Screenshot or call recording link"><button class="vx-btn vx-ok" onclick="vxRequest(${i})">Request review</button></div>`:'';
+    return`<div class="vx-card vx-rc"><div class="vx-rc-l"><div class="vx-h2">${vEsc(r.lead)}</div><div class="vx-big2 num">${fmt(r.commission)}</div></div><div class="vx-rc-m"><div class="dim">${vEsc(r.plan)} · ${vEsc(r.date)}</div><div style="color:${VXC.n}">${vxReason(r)}</div>${ask}</div><div class="vx-acts vx-acts-col">${st}</div></div>`;}).join('');
 }
 function renderVerification(){
   if(!VER.pin){
-    return`<div class="sec" style="max-width:420px;margin:40px auto;text-align:center"><div style="font-size:16px;font-weight:800;margin-bottom:6px">Verification</div><div style="font-size:12px;color:var(--dmr);margin-bottom:14px">Enter your personal PIN. Each Base44 Closer sees only their own sales.</div>
-      <input id="verPinIn" type="password" placeholder="Personal PIN" onkeydown="if(event.key==='Enter')verPin()" style="width:100%;box-sizing:border-box;background:#0d1117;color:#fff;border:1px solid rgba(255,255,255,.15);border-radius:8px;padding:10px 12px;margin-bottom:10px">
-      <button onclick="verPin()" style="width:100%;padding:10px;border-radius:8px;background:var(--green);color:#04140f;font-weight:800;border:0;cursor:pointer">Open</button>${VER.err?`<div style="color:#ef4444;font-size:12px;margin-top:8px">${vEsc(VER.err)}</div>`:''}</div>`;
+    return`${VX_CSS}<div class="vx"><div class="vx-card" style="max-width:420px;margin:40px auto;text-align:center"><div class="vx-h1">Verification</div><div class="vx-small" style="margin:8px 0 16px">Enter your personal PIN. Each Base44 Closer sees only their own sales.</div><input id="verPinIn" type="password" class="vx-in" style="width:100%;margin-bottom:12px" placeholder="Personal PIN" onkeydown="if(event.key==='Enter')verPin()"><button class="vx-btn vx-ok" style="width:100%" onclick="verPin()">Open</button>${VER.err?`<div style="color:${VXC.n};margin-top:8px" class="vx-small">${vEsc(VER.err)}</div>`:''}</div></div>`;
   }
   loadVer(false);
   const d=VER.d;
-  if(!d)return`<div class="loading"><div class="spin"></div>${VER.err&&!VER.loading?vEsc(VER.err)+' <button onclick="loadVer(true)" style="margin-left:8px;background:none;border:1px solid var(--bdr);color:var(--dmr);border-radius:6px;padding:2px 8px;cursor:pointer">Refresh</button>':'Loading verification...'}</div>`;
+  if(!d)return VX_CSS+(VER.err&&!VER.loading?`<div class="vx">${vxEmpty('!',vEsc(VER.err)+` <button class="vx-link" onclick="loadVer(true)">Refresh</button>`)}</div>`:vxSkel());
   const lead=d.me.role==='leadership';
-  let rows=d.rows.filter(r=>inR(r.date));
-  if(lead&&VER.rep)rows=rows.filter(r=>r.rep===VER.rep);
-  if(VER.status)rows=rows.filter(r=>VER.status==='Approved'?r.approved:r.status===VER.status&&!r.approved);
-  rows.sort((a,b)=>(a.date<b.date?1:a.date>b.date?-1:a.rep.localeCompare(b.rep)));
-  const tot=(rs)=>{const t={logged:0,verified:0,pending:0,notVerified:0,atStake:0,unlogged:0};rs.forEach(r=>{if(r.unlogged){t.unlogged++;return;}t.logged++;if(r.status==='Verified'||r.approved)t.verified++;else if(r.status==='Pending')t.pending++;else{t.notVerified++;t.atStake+=r.commission;}});return t;};
   const inRange=d.rows.filter(r=>inR(r.date));
-  const head=`<div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:12px"><div style="font-size:14px;font-weight:700;color:rgba(255,255,255,.6)">Verification · ${lead?'Leadership':vEsc(d.me.name)}${d.me.test?' <span style="color:#eab308">(TEST MODE: reviews go to a test log, real pay untouched)</span>':''} · Showing: <span style="color:var(--gl)">${db().l}</span> (sales from 1 Dec)</div><div style="font-size:11px;color:var(--dmr)">updated ${new Date(d.at).toLocaleTimeString()} <button onclick="loadVer(true)" style="margin-left:6px;background:none;border:1px solid var(--bdr);color:var(--dmr);border-radius:6px;padding:2px 8px;cursor:pointer">Refresh</button> <button onclick="verLogout()" style="margin-left:4px;background:none;border:1px solid var(--bdr);color:var(--dmr);border-radius:6px;padding:2px 8px;cursor:pointer">Switch PIN</button></div></div>`;
-  const rules=`<div style="font-size:11px;color:var(--dmr);margin-bottom:14px">Commission is paid only on sales Base44 verifies on your own link. Pending = waiting up to 48h for Base44. Not verified = nothing from Base44 after 48h, or Base44 reversed it; that commission comes out of pay unless leadership approves a review. A sale verified on your link that you forgot to log is still paid. Daily bonuses (10 / 15 / 20 closes) count your logged closes and are yours to keep, even if a sale is later not verified; only commission follows verification. Base44 sends no customer name, so a verified purchase is matched to your logged sale by link, day, plan and country.</div>`;
-  const filt=`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">${lead?`<select onchange="VER.rep=this.value;render()" style="background:#0d1117;color:#fff;border:1px solid rgba(255,255,255,.15);border-radius:6px;padding:6px"><option value="">All Base44 Closers</option>${[...new Set(d.rows.map(r=>r.rep))].sort().map(n=>`<option ${VER.rep===n?'selected':''}>${vEsc(n)}</option>`).join('')}</select>`:''}<select onchange="VER.status=this.value;render()" style="background:#0d1117;color:#fff;border:1px solid rgba(255,255,255,.15);border-radius:6px;padding:6px"><option value="">All statuses</option>${['Verified','Pending','Not verified','Approved'].map(s=>`<option ${VER.status===s?'selected':''}>${s}</option>`).join('')}</select></div>`;
-  if(!lead)return head+rules+verTotalsCards(tot(inRange))+`<div class="sec">${filt}${verRowsTable(rows,false)}</div>`;
-  const byRep={};inRange.forEach(r=>(byRep[r.rep]=byRep[r.rep]||[]).push(r));
-  const repRows=Object.entries(byRep).map(([rep,rs])=>({rep,...tot(rs)})).sort((a,b)=>b.atStake-a.atStake||a.rep.localeCompare(b.rep));
-  const un=(d.unattributed||[]).filter(u=>inR(u.date));
-  // Verified revenue lives here, leadership only (Sarhan 7 Dec): the Dashboard shows total (logged) revenue for screenshots.
-  const vb=db(),vr=vRevenue(vb),lr=signupMetrics((S.signups||[]).filter(r=>inR(r.date))).revenue;
-  const revCards=`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px"><div class="hero-c hl"><div class="lbl">BASE44-VERIFIED REVENUE</div><div class="val" style="color:var(--gb)">${vr==null?'...':fmt(vr)}</div><div style="font-size:11px;color:var(--dmr);margin-top:4px">Every purchase Base44 confirmed${VSUM.firstDay&&vb.s<VSUM.firstDay?` · data from ${VSUM.firstDay}`:''}</div></div><div class="hero-c"><div class="lbl">TOTAL (LOGGED) REVENUE</div><div class="val" style="color:#38bdf8">${fmt(lr)}</div><div style="font-size:11px;color:var(--dmr);margin-top:4px">What the Dashboard shows</div></div><div class="hero-c"><div class="lbl">VERIFIED / LOGGED</div><div class="val" style="color:#eab308">${vr==null||!lr?'-':Math.round(vr/lr*100)+'%'}</div></div></div>`;
-  return head+rules+revCards+verTotalsCards(tot(inRange))+`
-  <div class="sec"><div style="font-size:14px;font-weight:800;margin-bottom:10px">By Base44 Closer</div><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="text-align:left;color:var(--dmr);font-size:10px"><th style="padding:6px">Base44 Closer</th><th style="padding:6px">Logged</th><th style="padding:6px">Verified</th><th style="padding:6px">Not logged but verified</th><th style="padding:6px">Pending</th><th style="padding:6px">Not verified</th><th style="padding:6px">USD at stake</th></tr></thead><tbody>
-  ${repRows.map(a=>`<tr style="border-top:1px solid rgba(255,255,255,.06);cursor:pointer" onclick="VER.rep='${vEsc(a.rep)}';render()"><td style="padding:8px;font-weight:700">${vEsc(a.rep)}</td><td style="padding:8px">${a.logged}</td><td style="padding:8px;color:#22c55e">${a.verified}</td><td style="padding:8px">${a.unlogged||'-'}</td><td style="padding:8px;color:#eab308">${a.pending||'-'}</td><td style="padding:8px;color:#ef4444;font-weight:800">${a.notVerified||'-'}</td><td style="padding:8px;color:#ef4444;font-weight:800">${a.atStake?fmt(a.atStake):'-'}</td></tr>`).join('')}</tbody></table></div>
-  <div class="sec">${filt}${verRowsTable(rows,true)}</div>
-  <div class="sec"><div style="font-size:14px;font-weight:800;margin-bottom:4px">Unattributed purchases (${un.length})</div><div style="font-size:11px;color:var(--dmr);margin-bottom:10px">Verified by Base44 with no Base44 Closer's link. Nobody is paid unless leadership approves and picks who to credit.</div>
-  ${un.length?`<table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="text-align:left;color:var(--dmr);font-size:10px"><th style="padding:6px">Purchase time (UTC)</th><th style="padding:6px">Plan</th><th style="padding:6px">Country</th><th style="padding:6px">Link on purchase</th><th style="padding:6px">Status</th><th style="padding:6px">Decision</th></tr></thead><tbody>
-  ${un.map(u=>`<tr style="border-top:1px solid rgba(255,255,255,.06)"><td style="padding:8px">${vEsc(String(u.at).slice(0,16).replace('T',' '))}</td><td style="padding:8px">${vEsc(u.plan)}</td><td style="padding:8px">${vEsc(u.country)}</td><td style="padding:8px">${vEsc(u.shared||'none')}</td><td style="padding:8px">${u.reversed?'<span style="color:#ef4444">Reversed</span>':'Verified'}</td><td style="padding:8px">${u.decision?`<b style="color:${u.decision.action==='approve'?'#22c55e':'#ef4444'}">${u.decision.action==='approve'?'Approved':'Rejected'}</b> by ${vEsc(u.decision.by)}<div style="font-size:11px;color:var(--dmr)">${vEsc(u.decision.reason)}</div>`:`<button onclick="verUnattr('${vEsc(u.key)}','approve')" style="padding:5px 9px;border-radius:6px;background:var(--green);color:#04140f;font-weight:800;border:0;cursor:pointer;font-size:11px">Approve</button> <button onclick="verUnattr('${vEsc(u.key)}','reject')" style="padding:5px 9px;border-radius:6px;background:rgba(239,68,68,.15);color:#ef4444;font-weight:800;border:1px solid rgba(239,68,68,.4);cursor:pointer;font-size:11px">Reject</button>`}</td></tr>`).join('')}</tbody></table>`:'<div style="color:var(--dmr);font-size:12px">None in this range.</div>'}</div>`;
+  const subs=lead?[['overview','Overview'],['sales','Sales'],['review','Review'],['unattributed','Unattributed']]:[['overview','Overview'],['sales','My sales'],['myreviews','My reviews']];
+  if(!subs.some(s=>s[0]===VER.sub))VER.sub='overview';
+  const nRev=lead?d.rows.filter(vxWaiting).length:0;
+  const nUn=lead?(d.unattributed||[]).filter(u=>!u.decision).length:0;
+  const nMine=!lead?d.rows.filter(r=>!r.unlogged&&r.status==='Not verified'&&!r.approved&&!r.decision&&!r.review).length:0;
+  const badge={review:nRev?`<b class="vx-badge">${nRev}</b>`:'',unattributed:nUn?`<b class="vx-badge vx-badge-g">${nUn}</b>`:'',myreviews:nMine?`<b class="vx-badge">${nMine}</b>`:''};
+  const head=`<div class="vx-head"><div><div class="vx-h1">Verification <span class="dim">· ${lead?'Leadership':vEsc(d.me.name)}</span></div><div class="vx-small">${db().l} · sales from 1 Dec${d.me.test?' · <span style="color:'+VXC.p+'">TEST MODE: reviews go to a test log, real pay untouched</span>':''} · <button class="vx-link" onclick="VER.how=true;render()">How this works</button></div></div><div class="vx-acts"><span class="vx-small">updated ${new Date(d.at).toLocaleTimeString()}</span><button class="vx-btn vx-ghost vx-sm" onclick="loadVer(true)">Refresh</button><button class="vx-btn vx-ghost vx-sm" onclick="verLogout()">Switch PIN</button></div></div>`;
+  const tabs=`<div class="vx-tabs">${subs.map(([k,l])=>`<button class="vx-tab${VER.sub===k?' on':''}" onclick="vxSub('${k}')">${l}${badge[k]||''}</button>`).join('')}</div>`;
+  let body='';
+  if(VER.sub==='overview')body=vxOverview(d,lead,inRange);
+  else if(VER.sub==='sales'){let rows=inRange;if(lead&&VER.rep)rows=rows.filter(r=>r.rep===VER.rep);if(VER.status)rows=rows.filter(r=>vxState(r)===VER.status);if(VER.q)rows=rows.filter(r=>String(r.lead).toLowerCase().includes(VER.q.toLowerCase()));rows=[...rows].sort((a,b)=>(a.date<b.date?1:a.date>b.date?-1:a.rep.localeCompare(b.rep)));body=`<div class="vx-card vx-pad0"><div class="vx-in-pad">${vxFilters(d,lead)}<div class="vx-small">${rows.length} sale(s)</div></div>${vxSalesTable(rows,lead)}</div>`;}
+  else if(VER.sub==='review')body=vxReview(d);
+  else if(VER.sub==='unattributed')body=vxUnattrView(d);
+  else if(VER.sub==='myreviews')body=vxMyReviews(d);
+  return`${VX_CSS}<div class="vx">${head}${tabs}<div class="vx-body" key="${VER.sub}">${body}</div>${vxHowPanel()}</div>`;
 }
+const VX_CSS=`<style>
+.vx{--t:#E8E8E8;--b:#D0D0D0;--m:#A8A8A8;--line:rgba(255,255,255,.08);--card:#12161d;color:var(--b);font-size:14px;line-height:1.45;padding:0 4px;max-width:1360px;margin:0 auto}
+.vx .num{font-variant-numeric:tabular-nums}
+.vx-h1{font-size:20px;font-weight:800;color:var(--t)}.vx-h2{font-size:14px;font-weight:800;color:var(--t);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.vx-small{font-size:12px;color:var(--m)}.vx .dim{color:var(--m)}.vx .b{font-weight:700;color:var(--t)}.vx .nw{white-space:nowrap}
+.vx-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.vx-tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:24px;overflow-x:auto}
+.vx-tab{background:none;border:0;border-bottom:2px solid transparent;color:var(--m);font-size:14px;font-weight:700;padding:10px 14px;cursor:pointer;transition:color .15s,border-color .15s;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.vx-tab:hover{color:var(--t)}.vx-tab.on{color:var(--t);border-bottom-color:${VXC.v}}
+.vx-badge{background:${VXC.n};color:#fff;font-size:12px;border-radius:999px;padding:1px 7px;font-variant-numeric:tabular-nums}.vx-badge-g{background:#4b5563}
+.vx-body{animation:vxIn .15s ease}@keyframes vxIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.vx-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:24px}
+.vx-pad0{padding:0;overflow:hidden}.vx-in-pad{padding:16px}
+.vx-hero-n{font-size:22px;font-weight:700;color:var(--t);margin-bottom:14px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.vx-hero-n>.num:first-child{font-size:48px;font-weight:800;line-height:1}.vx-hero-of{color:var(--b)}.vx-hero-p{font-size:28px;font-weight:800;color:${VXC.v};margin-left:auto}
+.vx-bar{display:flex;width:100%;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.06)}.vx-bar span{display:block;height:100%;transition:width .15s}
+.vx-legend{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:var(--b)}.vx-legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.vx-grid5{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-bottom:24px}.vx-grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px}
+.vx-grid5 .vx-card,.vx-grid3 .vx-card{margin-bottom:0}
+.vx-tile{border-left:3px solid var(--a);transition:background .15s,transform .15s}.vx-big{font-size:40px;font-weight:800;line-height:1.1;margin-top:6px}.vx-big2{font-size:24px;font-weight:800;color:var(--t);margin-top:4px}
+.vx-click{cursor:pointer}.vx-tile.vx-click:hover{background:#171c25;transform:translateY(-1px)}
+.vx-tw{overflow-x:auto;max-height:70vh;overflow-y:auto}
+.vx-t{width:100%;border-collapse:collapse;font-size:14px}
+.vx-t th{position:sticky;top:0;background:#161b23;z-index:1;text-align:left;font-size:12px;font-weight:700;color:var(--m);padding:12px;border-bottom:1px solid var(--line);white-space:nowrap}
+.vx-t td{padding:12px;height:48px;border-bottom:1px solid var(--line);vertical-align:middle}
+.vx-t .r{text-align:right}.vx-t td.dim{font-size:12px;max-width:340px}
+.vx-t tbody tr{transition:background .15s}.vx-t tbody tr:hover{background:rgba(255,255,255,.05)}.vx-zebra tbody tr:nth-child(even){background:rgba(255,255,255,.025)}.vx-zebra tbody tr:nth-child(even):hover{background:rgba(255,255,255,.05)}
+.vx-barcol{width:160px;min-width:110px}.vx-crown{color:#facc15}
+.vx-pill{display:inline-flex;align-items:center;gap:6px;border:1px solid;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;white-space:nowrap}.vx-pill i{width:7px;height:7px;border-radius:50%}
+.vx-filt{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center}
+.vx-in{background:#0d1117;color:var(--t);border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:9px 12px;font-size:14px;transition:border-color .15s;box-sizing:border-box}.vx-in:focus{outline:none;border-color:${VXC.v}}.vx-search{flex:1;min-width:180px}
+.vx-btn{border-radius:8px;padding:10px 18px;font-size:14px;font-weight:800;cursor:pointer;transition:filter .15s,background .15s;border:1px solid transparent}
+.vx-ok{background:${VXC.v};color:#04140f}.vx-ok:hover{filter:brightness(1.1)}.vx-no{background:transparent;color:${VXC.n};border-color:${VXC.n}}.vx-no:hover{background:${VXC.n}1a}
+.vx-ghost{background:transparent;color:var(--b);border-color:rgba(255,255,255,.18)}.vx-ghost:hover{background:rgba(255,255,255,.06)}.vx-sm{padding:6px 12px;font-size:12px}
+.vx-link{background:none;border:0;color:#38bdf8;cursor:pointer;font-size:12px;padding:0}.vx-a{color:#38bdf8}
+.vx-acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.vx-acts-r{justify-content:flex-end}.vx-acts-col{flex-direction:column;align-items:flex-end;gap:4px}
+.vx-rc{display:grid;grid-template-columns:auto 180px 1fr auto;gap:16px;align-items:center;margin-bottom:12px;transition:border-color .15s}.vx-rc:hover{border-color:rgba(255,255,255,.18)}
+.vx-rc:not(:has(.vx-cb)){grid-template-columns:180px 1fr auto}.vx-rc-m{display:flex;flex-direction:column;gap:4px;min-width:0}.vx-cb{width:18px;height:18px;accent-color:${VXC.v}}
+.vx-grp{margin-bottom:24px}.vx-cnt{background:rgba(255,255,255,.08);border-radius:999px;padding:1px 8px;font-size:12px}
+.vx-revtop{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.vx-ask{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}.vx-ask .vx-in{flex:1;min-width:200px}
+.vx-empty{text-align:center;padding:48px 16px;color:var(--b)}.vx-empty-i{font-size:28px;color:var(--m);margin-bottom:8px}
+.vx-sk{border-radius:12px;margin-bottom:24px;background:linear-gradient(90deg,#141920 25%,#1b212b 50%,#141920 75%);background-size:200% 100%;animation:vxSk 1.2s infinite}.vx-grid5 .vx-sk{margin:0}
+@keyframes vxSk{from{background-position:200% 0}to{background-position:-200% 0}}
+.vx-ov{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px;animation:vxIn .15s ease}
+.vx-panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px;max-width:560px;display:flex;flex-direction:column;gap:10px}.vx-panel p{margin:0}
+@media(max-width:1000px){.vx-grid5{grid-template-columns:repeat(3,1fr)}.vx-rc{grid-template-columns:auto 1fr}.vx-rc:not(:has(.vx-cb)){grid-template-columns:1fr}.vx-rc .vx-rc-m,.vx-rc .vx-acts{grid-column:1/-1}.vx-rc .vx-acts-col{align-items:flex-start}}
+@media(max-width:700px){.vx-grid5,.vx-grid3{grid-template-columns:repeat(2,1fr)}.vx-big{font-size:32px}.vx-hero-n>.num:first-child{font-size:40px}.vx-hero-p{margin-left:0}
+.vx-tw{max-height:none}.vx-t thead{display:none}.vx-t tr{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;padding:12px;border-bottom:1px solid var(--line)}
+.vx-t td{display:block;height:auto;padding:0;border:0;text-align:left!important;max-width:none!important}.vx-t td::before{content:attr(data-l);display:block;font-size:12px;color:var(--m);font-weight:400}
+.vx-barcol{width:auto}.vx-acts-r{justify-content:flex-start}}
+</style>`;
+
 
 // ── Main render (YouTube tab removed) ──
 // Direct links (Sarhan 15 Nov): /command-center/#eoc, #eod, #agreement open that Closer form after login.
