@@ -1747,7 +1747,7 @@ function payoutRows(){
   });
   // Sarhan 5 Dec: from the week of 30 Nov, pay = Base44-verified commission (Verification tab). Sales before 1 Dec in
   // that week keep the old rule (logged commission). Late verifications land in the next unpaid week (relay decides).
-  if(VSUM.at){
+  if(VSUM.ok){
     Object.values(VSUM.weeks).forEach(v=>{if(payees.has(v.rep)&&v.week>=mondayOf(VER_FROM))get(v.rep,v.week);});
     Object.values(W).forEach(w=>{
       if(w.period<mondayOf(VER_FROM))return;
@@ -1765,9 +1765,10 @@ async function commWrite(sheet,data){
 }
 async function markWeekPaid(period,repName){
   if(userRole!=='leadership')return;
+  if(period>=mondayOf(VER_FROM)&&!VSUM.ok){await loadVsum(true);if(!VSUM.ok){alert('Verified sales have not loaded yet, so the payable amount is unknown. Try again in a moment.');return;}}
   const w=payoutRows().find(x=>x.period===period&&x.repName===repName);
   if(!w)return;
-  const amt=prompt(`Amount paid to ${repName} for week ${period}?`,String(Math.max(0,w.owed).toFixed(2)));
+  const amt=prompt(w.vrules?`Pay ${repName} for week ${period}.\nVerified commission ${w.verified.toFixed(2)} + bonuses ${w.bonus.toFixed(2)} + adjustments ${w.adjust.toFixed(2)} - already paid ${w.paid.toFixed(2)}.\nAmount paid?`:`Amount paid to ${repName} for week ${period}?`,String(Math.max(0,w.owed).toFixed(2)));
   if(amt===null)return;
   const paidAt=prompt('Paid date (YYYY-MM-DD)?',td());
   if(paidAt===null)return;
@@ -1779,7 +1780,7 @@ async function markWeekPaid(period,repName){
     if(!w.locked){
       await commWrite('comm_locks',{period,lockedAt:now,lockedBy:userRole,snapshotJSON:JSON.stringify(snap),repName,lockedKeys:snap.map(x=>`${x.leadEmail}|${x.date}|${x.product}`).join(',')});
     }
-    await commWrite('comm_status',{period,repName,status:'paid',amount:Number(amt)||0,note:'',updatedAt:now,updatedBy:userRole,paymentProofUrl:proof,paidAt});
+    await commWrite('comm_status',{period,repName,status:'paid',amount:Number(amt)||0,note:w.vrules?`verified ${w.verified.toFixed(2)}, logged ${w.commission.toFixed(2)}`:'',updatedAt:now,updatedBy:userRole,paymentProofUrl:proof,paidAt});
     toast('Marked paid and locked.');
     await reload();render();
   }catch(e){toast('Mark paid failed: '+e.message);}
@@ -1826,7 +1827,7 @@ function renderPayouts(){
   <div class="sec" style="overflow-x:auto">
     <table style="width:100%;border-collapse:collapse;font-size:12px">
       <thead><tr style="text-align:left;color:var(--dmr)">
-        <th style="padding:6px">Week</th><th style="padding:6px">Base44 Closer</th><th style="padding:6px">Monthly</th><th style="padding:6px">Yearly</th><th style="padding:6px">Revenue</th><th style="padding:6px">Commission</th><th style="padding:6px">Bonuses</th><th style="padding:6px">Adjustments</th><th style="padding:6px" title="Commission on sales Base44 verified on their link (from 30 Nov week)">Verified</th><th style="padding:6px" title="Logged commission Base44 did not verify, comes out of pay">Discrepancy</th><th style="padding:6px">Net Payable</th><th style="padding:6px">Status</th><th style="padding:6px">Actions</th>
+        <th style="padding:6px">Week</th><th style="padding:6px">Base44 Closer</th><th style="padding:6px">Monthly</th><th style="padding:6px">Yearly</th><th style="padding:6px">Logged revenue</th><th style="padding:6px">Logged commission</th><th style="padding:6px">Bonuses</th><th style="padding:6px">Adjustments</th><th style="padding:6px" title="Commission on sales Base44 verified on their link (from 30 Nov week)">Verified</th><th style="padding:6px" title="Logged commission Base44 did not verify, comes out of pay">Discrepancy</th><th style="padding:6px">Net Payable</th><th style="padding:6px">Status</th><th style="padding:6px">Actions</th>
       </tr></thead>
       <tbody>${rows.length===0?'<tr><td colspan="13" style="padding:16px;text-align:center;color:var(--dmr)">No weeks in this range</td></tr>':rows.map(w=>`<tr style="border-top:1px solid rgba(255,255,255,.06)">
         <td style="padding:8px;white-space:nowrap">${w.period} → ${localDateStr(new Date(Date.UTC(+w.period.slice(0,4),+w.period.slice(5,7)-1,+w.period.slice(8,10)+6)))}</td>
@@ -2084,7 +2085,7 @@ function renderDisc(){
 const VER_URL='https://blake-discord-relay.vercel.app/api/verification';
 const VER_FROM='2026-12-01';
 let VER={d:null,at:0,loading:false,err:'',pin:sessionStorage.getItem('b44_ver_pin')||'',rep:'',status:''};
-let VSUM={weeks:{},rev:{},at:0,loading:false};
+let VSUM={weeks:{},rev:{},at:0,loading:false,ok:false};
 const vEsc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function loadVer(force,attempt,fresh){
   attempt=attempt||0;
@@ -2103,7 +2104,7 @@ async function loadVsum(force){
   if(VSUM.loading)return; if(!force&&VSUM.at&&Date.now()-VSUM.at<55000)return;
   VSUM.loading=true;
   try{const d=await(await fetch(VER_URL+'?summary=1&t='+Date.now(),{signal:AbortSignal.timeout(30000)})).json();
-    if(d.ok){VSUM.weeks={};(d.weeks||[]).forEach(w=>VSUM.weeks[w.rep+'|'+w.week]=w);VSUM.rev=d.verifiedRevenueByDay||{};VSUM.pay=d.payByDay||{};VSUM.firstDay=d.firstEventDay||'';}}
+    if(d.ok){VSUM.ok=true;VSUM.weeks={};(d.weeks||[]).forEach(w=>VSUM.weeks[w.rep+'|'+w.week]=w);VSUM.rev=d.verifiedRevenueByDay||{};VSUM.pay=d.payByDay||{};VSUM.firstDay=d.firstEventDay||'';}}
   catch(e){}
   VSUM.at=Date.now();VSUM.loading=false;if(S.view==='payouts'||S.view==='dashboard')render();
 }
