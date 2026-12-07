@@ -2217,9 +2217,9 @@ function vxMyReviews(d){
   if(!rs.length)return vxEmpty('&#10003;','Nothing to review. Every sale is verified or still pending.');
   return rs.map(r=>{const i=vxK(r.key),rv=r.review,dc=r.decision;let st='';
     if(r.approved)st=`${vxPill('Approved')}<div class="vx-small">${vEsc(dc?dc.reason:'')}</div>`;
-    else if(dc&&!(rv&&String(rv.ts)>String(dc.ts)))st=`${vxPill('Rejected')}<div class="vx-small">${vEsc(dc.reason)}</div>`;
+    else if(dc)st=`${vxPill('Rejected')}<div class="vx-small">${vEsc(dc.reason)}</div>`;
     else if(rv)st=`${vxPill('Waiting for leadership')}<div class="vx-small"><a href="${vEsc(rv.proof)}" target="_blank" rel="noopener" class="vx-a">Your proof</a></div>`;
-    const canAsk=!r.approved&&!(rv&&(!dc||String(rv.ts)>String(dc.ts)));
+    const canAsk=!r.approved&&!dc&&!rv;   // same rule as before: one request, none after a decision
     const ask=canAsk?`<div class="vx-ask"><input id="vxp${i}" class="vx-in" placeholder="Screenshot or call recording link"><button class="vx-btn vx-ok" onclick="vxRequest(${i})">Request review</button></div>`:'';
     return`<div class="vx-card vx-rc"><div class="vx-rc-l"><div class="vx-h2">${vEsc(r.lead)}</div><div class="vx-big2 num">${fmt(r.commission)}</div></div><div class="vx-rc-m"><div class="dim">${vEsc(r.plan)} · ${vEsc(r.date)}</div><div style="color:${VXC.n}">${vxReason(r)}</div>${ask}</div><div class="vx-acts vx-acts-col">${st}</div></div>`;}).join('');
 }
