@@ -2197,9 +2197,69 @@ function vxOverview(d,lead,inRange){
 function vxReviewCard(r,lead){
   const i=vxK(r.key),rv=r.review,dc=r.decision;
   const proof=rv?`<a href="${vEsc(rv.proof)}" target="_blank" rel="noopener" class="vx-a">Open proof</a>${rv.reason?`<div class="dim">${vEsc(rv.reason)}</div>`:''}<div class="vx-small">Requested by ${vEsc(rv.by)}, ${vEsc(String(rv.ts).slice(0,16).replace('T',' '))} UTC</div>`:'<div class="vx-small">No proof attached</div>';
-  const right=lead?`<div class="vx-acts"><button class="vx-btn vx-ok" onclick="vxDecide(${i},'approve')">Approve</button><button class="vx-btn vx-no" onclick="vxDecide(${i},'reject')">Reject</button></div>`:'';
+  const right=lead?`<div class="vx-acts"><button class="vx-btn vx-see" onclick="vxRvOpen(${i})">See review</button><button class="vx-btn vx-ok" onclick="vxDecide(${i},'approve')">Approve</button><button class="vx-btn vx-no" onclick="vxDecide(${i},'reject')">Reject</button></div>`:'';
   return`<div class="vx-card vx-rc">${lead?`<input type="checkbox" class="vx-cb" ${VER.sel.has(r.key)?'checked':''} onchange="vxSel(${i},this.checked)">`:''}<div class="vx-rc-l"><div class="vx-h2">${vEsc(r.rep)}</div><div class="vx-big2 num">${fmt(r.commission)}</div></div><div class="vx-rc-m"><div class="b">${vEsc(r.lead)} <span class="dim">· ${vEsc(r.plan)} · ${vEsc(r.date)}</span></div><div style="color:${VXC.n}">${vxReason(r)}</div>${proof}${dc&&!lead?`<div class="vx-small">Earlier decision: ${dc.action==='approve'?'Approved':'Rejected'} - ${vEsc(dc.reason)}</div>`:''}</div>${right}</div>`;
 }
+// Review popup (Sarhan 13 Dec): everything about one sale on one screen - what the closer sent, why it is flagged,
+// an optional read-only Close check, then Approve / Reject with the reason, and Previous / Next through the queue.
+function vxRvList(){const d=VER.d;if(!d)return[];const all=d.rows.filter(vxWaiting);return[...all.filter(r=>r.review),...all.filter(r=>!r.review)];}
+function vxRvOpen(i){VER.rv=VER.k[i];VER.rvReason='';VER.rvBusy=false;render();}
+function vxRvShut(){VER.rv=null;render();}
+function vxRvNav(step){const l=vxRvList();const i=l.findIndex(r=>r.key===VER.rv);const n=l[i+step];if(n){VER.rv=n.key;VER.rvReason='';render();}}
+async function vxRvCheck(){
+  const key=VER.rv;VER.rvC=VER.rvC||{};VER.rvC[key]={loading:true};render();
+  let d;try{d=await vxPostRaw({action:'closecheck',key});}catch(e){d={ok:false,error:'Could not reach the server'};}
+  VER.rvC[key]=d&&d.ok?{data:d.close}:{err:(d&&d.error)||'Close check failed'};render();
+}
+async function vxRvDecide(action){
+  const key=VER.rv,reason=(VER.rvReason||'').trim();
+  if(!reason){alert('Write the reason first.');const t=document.getElementById('vxRvReason');if(t)t.focus();return;}
+  if(VER.rvBusy)return;
+  const l=vxRvList();const i=l.findIndex(r=>r.key===key);const next=(l[i+1]||l[i-1]||{}).key||null;
+  VER.rvBusy=true;render();
+  let d;try{d=await vxPostRaw({action,key,reason});}catch(e){d={ok:false,error:'Could not reach the server'};}
+  VER.rvBusy=false;
+  if(!d.ok){alert(d.error||'failed');render();return;}
+  VER.sel.delete(key);VER.rv=next;VER.rvReason='';await vxDone();
+  if(VER.rv&&!vxRvList().some(r=>r.key===VER.rv)){VER.rv=null;render();}
+}
+function vxRvProof(rv){
+  if(!rv)return`<div class="vx-rv-box"><div class="vx-small">The Base44 Closer has not sent a review request for this sale.</div></div>`;
+  const links=String(rv.proof||'').match(/https?:\/\/[^\s<>"']+/g)||[];
+  const rest=String(rv.proof||'').replace(/https?:\/\/[^\s<>"']+/g,'').trim();
+  const isImg=u=>/\.(png|jpe?g|gif|webp)(\?|#|$)/i.test(u);
+  const media=links.map(u=>isImg(u)?`<a href="${vEsc(u)}" target="_blank" rel="noopener"><img class="vx-rv-img" src="${vEsc(u)}" alt="proof" onerror="this.style.display='none'"></a><a href="${vEsc(u)}" target="_blank" rel="noopener" class="vx-a vx-rv-url">${vEsc(u)}</a>`:`<a href="${vEsc(u)}" target="_blank" rel="noopener" class="vx-btn vx-see vx-rv-open">Open proof in a new tab</a><a href="${vEsc(u)}" target="_blank" rel="noopener" class="vx-a vx-rv-url">${vEsc(u)}</a>`).join('');
+  return`<div class="vx-rv-box"><div class="vx-rv-lab">Proof</div>${media||''}${rest?`<div class="vx-rv-text">${vEsc(rest)}</div>`:''}${!media&&!rest?'<div class="vx-small">No proof attached</div>':''}<div class="vx-rv-lab" style="margin-top:12px">Note from ${vEsc(rv.by)}</div><div class="vx-rv-text">${rv.reason?vEsc(rv.reason):'<span class="dim">No note written</span>'}</div><div class="vx-small" style="margin-top:8px">Sent ${vxLaT(rv.ts)}</div></div>`;
+}
+function vxRvCloseBox(key){
+  const c=(VER.rvC||{})[key];
+  if(!c)return`<div class="vx-rv-box"><div class="vx-acts"><button class="vx-btn vx-see" onclick="vxRvCheck()">Check in Close</button><span class="vx-small">Optional. Shows the lead's status, Base44 Status and calls.</span></div></div>`;
+  if(c.loading)return`<div class="vx-rv-box"><div class="vx-small">Checking Close...</div></div>`;
+  if(c.err)return`<div class="vx-rv-box"><div style="color:${VXC.n}">${vEsc(c.err)}</div><button class="vx-link" onclick="vxRvCheck()">Try again</button></div>`;
+  const x=c.data;
+  if(!x.found)return`<div class="vx-rv-box"><div style="color:${VXC.p}">No lead in Close matches this sale's email or name.</div></div>`;
+  const dur=s=>s>=60?Math.floor(s/60)+'m '+(s%60)+'s':s+'s';
+  return x.leads.map(l=>`<div class="vx-rv-box"><div class="vx-rv-row"><div class="b">${vEsc(l.name)}</div><a href="${vEsc(l.url)}" target="_blank" rel="noopener" class="vx-a">Open in Close</a></div>
+<div class="vx-rv-kv"><span>Lead status</span><b>${vEsc(l.status||'-')}</b><span>Base44 Status</span><b>${vEsc(l.base44Status||'Not set')}</b><span>Base44 Closer on lead</span><b>${vEsc(l.closer||'Not set')}</b><span>Opportunity</span><b>${l.opportunities.length?l.opportunities.map(o=>vEsc(o.status+(o.owner?' ('+o.owner+')':''))).join(', '):'None'}</b><span>Calls</span><b>${l.calls} total, ${l.convos} of 60s or longer</b></div>
+${l.callList.length?`<div class="vx-rv-calls">${l.callList.map(k=>`<div><span>${vxLaT(k.at)}</span><span>${vEsc(k.by||'-')}</span><span>${vEsc(k.dir||'')}</span><span class="num">${dur(k.secs)}</span></div>`).join('')}</div>${l.calls>l.callList.length?`<div class="vx-small">Showing the latest ${l.callList.length} of ${l.calls} calls</div>`:''}`:''}</div>`).join('')+(x.by==='name'?`<div class="vx-small">Matched in Close by name, so check it is the right person.</div>`:'')+(x.more?`<div class="vx-small">More than 3 leads matched; showing the first 3.</div>`:'');
+}
+function vxRvPanel(){
+  if(!VER.rv||!VER.d||VER.d.me.role!=='leadership')return'';
+  const l=vxRvList();const i=l.findIndex(r=>r.key===VER.rv);const r=l[i];
+  if(!r)return'';
+  const dc=r.decision,det=vxDetail(r);
+  return`<div class="vx-ov" onclick="if(event.target===this)vxRvShut()"><div class="vx-panel vx-rv" role="dialog" aria-modal="true">
+<div class="vx-rv-top"><div><div class="vx-small">Review ${i+1} of ${l.length}</div><div class="vx-h1">${vEsc(r.lead)}</div><div class="dim">${vEsc(r.rep)} · ${vEsc(r.plan)} · sold ${vEsc(r.date)}${r.country?' · '+vEsc(r.country):''}</div></div><div class="vx-rv-amt"><div class="vx-small">Commission at stake</div><div class="vx-big2 num">${fmt(r.commission)}</div></div><button class="vx-rv-x" onclick="vxRvShut()" aria-label="Close">&times;</button></div>
+<div class="vx-rv-scroll">
+<div class="vx-rv-sec">Why it is flagged</div><div class="vx-rv-box"><div style="color:${VXC.n};font-weight:700">${vxReason(r)}</div>${det?`<div class="vx-small" style="margin-top:4px">${vEsc(det)}</div>`:''}${dc?`<div class="vx-small" style="margin-top:8px">Earlier decision: ${dc.action==='approve'?'Approved':'Rejected'} by ${vEsc(dc.by||'leadership')} - ${vEsc(dc.reason)}</div>`:''}</div>
+<div class="vx-rv-sec">What ${vEsc(r.rep)} submitted</div>${vxRvProof(r.review)}
+<div class="vx-rv-sec">Close</div>${vxRvCloseBox(r.key)}
+</div>
+<div class="vx-rv-foot"><textarea id="vxRvReason" class="vx-in" rows="2" placeholder="Reason for your decision (required)" oninput="VER.rvReason=this.value">${vEsc(VER.rvReason||'')}</textarea>
+<div class="vx-rv-row"><div class="vx-acts"><button class="vx-btn vx-see" ${i>0?'':'disabled'} onclick="vxRvNav(-1)">Previous</button><button class="vx-btn vx-see" ${i<l.length-1?'':'disabled'} onclick="vxRvNav(1)">Next</button></div><div class="vx-acts"><button class="vx-btn vx-no" ${VER.rvBusy?'disabled':''} onclick="vxRvDecide('reject')">Reject</button><button class="vx-btn vx-ok" ${VER.rvBusy?'disabled':''} onclick="vxRvDecide('approve')">${VER.rvBusy?'Saving...':'Approve'}</button></div></div></div>
+</div></div>`;
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&typeof VER!=='undefined'&&VER.rv){vxRvShut();}});
 function vxReview(d){
   const all=d.rows.filter(vxWaiting);
   const g1=all.filter(r=>r.review),g2=all.filter(r=>!r.review);
@@ -2251,7 +2311,7 @@ function renderVerification(){
   else if(VER.sub==='review')body=vxReview(d);
   else if(VER.sub==='unattributed')body=vxUnattrView(d);
   else if(VER.sub==='myreviews')body=vxMyReviews(d);
-  return`${VX_CSS}<div class="vx">${head}${tabs}<div class="vx-body" key="${VER.sub}">${body}</div>${vxHowPanel()}</div>`;
+  return`${VX_CSS}<div class="vx">${head}${tabs}<div class="vx-body" key="${VER.sub}">${body}</div>${vxHowPanel()}${VER.sub==='review'?vxRvPanel():''}</div>`;
 }
 const VX_CSS=`<style>
 .vx{--t:#E8E8E8;--b:#D0D0D0;--m:#A8A8A8;--line:rgba(255,255,255,.08);--card:#12161d;color:var(--b);font-size:14px;line-height:1.45;padding:0 4px;max-width:1360px;margin:0 auto}
@@ -2300,6 +2360,19 @@ const VX_CSS=`<style>
 .vx-sk{border-radius:12px;margin-bottom:24px;background:linear-gradient(90deg,#141920 25%,#1b212b 50%,#141920 75%);background-size:200% 100%;animation:vxSk 1.2s infinite}.vx-grid5 .vx-sk{margin:0}
 @keyframes vxSk{from{background-position:200% 0}to{background-position:-200% 0}}
 .vx-ov{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px;animation:vxIn .15s ease}
+.vx-see{background:rgba(255,255,255,.06);color:var(--t);border-color:rgba(255,255,255,.18);text-decoration:none;display:inline-block}.vx-see:hover{background:rgba(255,255,255,.12)}.vx-btn:disabled{opacity:.4;cursor:default}
+.vx-panel.vx-rv{width:min(860px,100%);max-width:860px;max-height:calc(100vh - 32px);padding:0;gap:0;overflow:hidden}
+.vx-rv-top{display:flex;gap:16px;align-items:flex-start;padding:20px 24px;border-bottom:1px solid var(--line)}.vx-rv-top>div:first-child{flex:1;min-width:0}.vx-rv-amt{text-align:right}
+.vx-rv-x{background:none;border:0;color:var(--m);font-size:28px;line-height:1;cursor:pointer;padding:0 4px}.vx-rv-x:hover{color:var(--t)}
+.vx-rv-scroll{overflow-y:auto;padding:8px 24px 20px;flex:1;min-height:0}.vx-rv-sec{font-size:12px;font-weight:800;color:var(--m);text-transform:uppercase;letter-spacing:.06em;margin:16px 0 8px}
+.vx-rv-box{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:8px}.vx-rv-lab{font-size:12px;color:var(--m);margin-bottom:4px}
+.vx-rv-text{color:var(--t);font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}.vx-rv-img{display:block;max-width:100%;max-height:420px;border-radius:8px;border:1px solid var(--line);margin-bottom:6px}
+.vx-rv-url{display:block;font-size:12px;overflow-wrap:anywhere;margin:6px 0}.vx-rv-open{margin-bottom:2px}
+.vx-rv-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.vx-rv-kv{display:grid;grid-template-columns:180px 1fr;gap:6px 12px;margin-top:10px}.vx-rv-kv span{color:var(--m)}.vx-rv-kv b{color:var(--t);font-weight:700}
+.vx-rv-calls{margin-top:12px;border-top:1px solid var(--line);font-size:13px}.vx-rv-calls>div{display:grid;grid-template-columns:1.4fr 1fr .7fr .6fr;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.vx-rv-foot{border-top:1px solid var(--line);padding:16px 24px;display:flex;flex-direction:column;gap:10px;background:#0f131a}.vx-rv-foot textarea{width:100%;resize:vertical;font-family:inherit}
+@media(max-width:700px){.vx-rv-top{padding:16px;flex-wrap:wrap}.vx-rv-amt{text-align:left;order:3;width:100%}.vx-rv-scroll{padding:4px 16px 16px}.vx-rv-foot{padding:12px 16px}.vx-rv-kv{grid-template-columns:1fr}.vx-rv-calls>div{grid-template-columns:1fr 1fr}}
 .vx-panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px;max-width:560px;display:flex;flex-direction:column;gap:10px}.vx-panel p{margin:0}
 @media(max-width:1000px){.vx-grid5{grid-template-columns:repeat(3,1fr)}.vx-rc{grid-template-columns:auto 1fr}.vx-rc:not(:has(.vx-cb)){grid-template-columns:1fr}.vx-rc .vx-rc-m,.vx-rc .vx-acts{grid-column:1/-1}.vx-rc .vx-acts-col{align-items:flex-start}}
 @media(max-width:700px){.vx-grid5,.vx-grid3{grid-template-columns:repeat(2,1fr)}.vx-big{font-size:32px}.vx-hero-n>.num:first-child{font-size:40px}.vx-hero-p{margin-left:0}
