@@ -378,7 +378,7 @@ input.t::placeholder,textarea.t::placeholder{color:#b3b3b8}
     if (!e.data || e.data.event !== 'calendly.event_scheduled') return;
     var first = (A.first_name || '').split(' ')[0];
     save({ stage: 'booked', first: first, at: Date.now() });
-    location.href = 'https://theaiagencybuilder.com/call-confirm/';
+    location.href = '/call-confirm/';
   });
   // Default the country code from the visitor's location (same as /masterclass), unless known or picked.
   (function(){
