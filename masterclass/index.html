@@ -628,8 +628,8 @@ footer{border-top:1px solid var(--line);padding:34px 0;text-align:center;font-fa
     try{ localStorage.setItem('jarvis_reg', JSON.stringify({first_name:first,last_name:last,email:email,phone:cc+' '+pdig})); }catch(e){}
     send.disabled=true; send.textContent='One moment...';
     // Masterclass = High Ticket funnel (Sarhan, 11 Nov 2026). One call does it all: WebinarJam, Close lead + High Ticket
-    // opportunity (no Base44 opp / #new-lead card), Kit, #masterclass-registrants, confirmation email. The old
-    // Supabase waitlist + create-lead calls are gone on purpose: they made Base44 pipeline leads and HOT drips.
+    // opportunity (no AI tool opp / #new-lead card), Kit, #masterclass-registrants, confirmation email. The old
+    // Supabase waitlist + create-lead calls are gone on purpose: they made AI tool pipeline leads and HOT drips.
     // Register in WebinarJam + Kit + Discord, then send them on with their personal join link (?wj=).
     // Never strand the visitor: after 15s, or on any error, they go to the confirm page anyway.
     var dest = window.MC_PAID ? '/masterclass/confirmed-go/' : '/masterclass/confirmed/', gone=false;
