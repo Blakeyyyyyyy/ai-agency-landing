@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Get set up - The AI Agency Builder</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/favicon-512.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<!-- No Meta pixel on this page on purpose: these people are already leads, so no PageView or Lead events go to the ads. -->
+<style>
+:root{
+  --bg:#0a0a0a; --card:#141414; --line:#2e2e2e;
+  --ink:#ffffff; --dim:#e2e2e2; --mute:#9a9a9a; --green:#32d09f; --err:#ff8a7a;
+  --display:'Archivo',Arial,sans-serif; --mono:'IBM Plex Mono',Menlo,monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--display);font-weight:600;line-height:1.5;font-size:17px;-webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(70% 45% at 50% 0%,rgba(50,208,159,.10),transparent 70%);background-repeat:no-repeat}
+a{color:inherit;text-decoration:none}
+nav{border-bottom:1px solid #1c1c1c}
+.navin{max-width:520px;margin:0 auto;padding:16px 20px;display:flex;align-items:center}
+.logo{display:flex;align-items:center;gap:8px;font-weight:900;font-size:1rem;letter-spacing:.5px}
+.logo .chip{background:var(--green);color:#04140f;border-radius:7px;padding:2px 7px;font-weight:900}
+main{max-width:520px;margin:0 auto;padding:28px 20px 40px}
+.eyebrow{display:inline-block;font-family:var(--mono);font-size:.72rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--green);
+  background:rgba(50,208,159,.08);border:1px solid rgba(50,208,159,.25);border-radius:99px;padding:5px 12px;margin-bottom:14px}
+h1{font-weight:900;font-size:clamp(1.9rem,8vw,2.5rem);line-height:1.08;letter-spacing:-.6px;margin-bottom:10px}
+p.lead{color:var(--dim);font-size:1.02rem;margin-bottom:22px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:22px 18px}
+label{display:block;font-weight:800;font-size:.9rem;margin:0 2px 7px}
+.field{margin-bottom:16px}
+input,select{width:100%;min-height:54px;background:#0d0d0d;border:2px solid #333;border-radius:12px;color:#fff;font-family:var(--display);font-weight:700;
+  font-size:16px;padding:12px 14px;outline:none;-webkit-appearance:none;appearance:none}
+select{background-image:linear-gradient(45deg,transparent 50%,#9a9a9a 50%),linear-gradient(135deg,#9a9a9a 50%,transparent 50%);
+  background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:30px}
+input::placeholder{color:#6f6f6f;font-weight:600}
+input:focus,select:focus{border-color:var(--green)}
+input.bad{border-color:var(--err)}
+.ferr{font-size:.84rem;color:var(--err);margin:6px 2px 0;font-weight:700;display:none}
+.ferr.on{display:block}
+#formerr{color:var(--err);font-weight:700;font-size:.95rem;min-height:1.2em;margin:2px 0 10px;text-align:center}
+button{width:100%;min-height:58px;background:var(--green);color:#04140f;border:0;border-radius:14px;font-family:var(--display);font-weight:900;font-size:1.12rem;
+  text-transform:uppercase;letter-spacing:.3px;cursor:pointer;transition:transform .12s ease}
+button:active{transform:scale(.99)}
+button:disabled{opacity:.6;cursor:default}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.secure{text-align:center;color:var(--mute);font-size:.8rem;margin-top:14px}
+footer{max-width:520px;margin:0 auto;padding:10px 20px 34px;text-align:center;font-size:.8rem;color:#8a8a8a}
+footer a{color:var(--green)}
+@media(min-width:700px){main{padding-top:56px}.card{padding:28px 26px}}
+</style>
+</head>
+<body>
+<nav><div class="navin"><a class="logo" href="/"><span class="chip">AI</span> AGENCY</a></div></nav>
+<main>
+  <div id="formwrap">
+    <span class="eyebrow">Get set up</span>
+    <h1>You're almost in</h1>
+    <p class="lead">Enter the email you'll sign up with, then tap Continue.</p>
+    <form id="f" class="card" novalidate autocomplete="on">
+      <div class="field">
+        <label for="email">Email you'll sign up with</label>
+        <input id="email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="you@example.com" required>
+        <div class="ferr" id="e-email">Please enter a valid email.</div>
+      </div>
+      <div class="hp" aria-hidden="true"><label for="website">Website</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+      <div id="formerr" role="alert"></div>
+      <button id="go" type="submit">Continue</button>
+      <div class="secure">Your email stays private.</div>
+    </form>
+  </div>
+</main>
+<footer><a href="/privacy/">Privacy Policy</a> &nbsp;&middot;&nbsp; <a href="/terms/">Terms</a></footer>
+<script>
+(function(){
+  // One field (Sarhan, 15 Dec 2026). The closer's per-lead link carries s=<closer> and l=<Close lead id>.
+  // The email is saved on that lead, then the visitor goes straight on to the sign-up page in this tab.
+  // Nothing but a mistyped email stops the redirect: server errors, rate limits, timeouts and network failures all
+  // still send them on, so a signup is never blocked.
+  var API='https://blake-discord-relay.vercel.app/api/start-submit';
+  var NEXT='https://re.aistorebuilder.com/base44?subid=ai-agency-builder';
+  var q=new URLSearchParams(location.search), s=(q.get('s')||'').slice(0,60), l=(q.get('l')||'').slice(0,80);
+  var f=document.getElementById('f'), btn=document.getElementById('go'), ferr=document.getElementById('formerr'), em=document.getElementById('email');
+  function bad(on){ document.getElementById('e-email').classList.toggle('on',on); em.classList.toggle('bad',on); }
+  var busy=false, gone=false;
+  function next(){ if(gone) return; gone=true; window.location.assign(NEXT); }
+  f.addEventListener('submit',function(e){
+    e.preventDefault(); if(busy) return;
+    ferr.textContent='';
+    var email=em.value.trim();
+    if(!/^[^@\s]+@[^@\s]+\.[a-zA-Z]{2,}$/.test(email)){ bad(true); em.focus(); return; }
+    bad(false);
+    busy=true; btn.disabled=true; btn.textContent='One moment...';
+    var ctl=window.AbortController?new AbortController():null;
+    var timer=setTimeout(function(){ if(ctl) ctl.abort(); next(); },8000);
+    fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},signal:ctl?ctl.signal:undefined,
+      body:JSON.stringify({email:email,s:s,l:l,website:document.getElementById('website').value})})
+    .then(function(r){ return r.json().catch(function(){return {};}).then(function(d){ return {status:r.status,d:d}; }); })
+    .then(function(x){
+      clearTimeout(timer);
+      if(x.status===400&&x.d&&(x.d.fields||[]).indexOf('email')>-1){
+        busy=false; btn.disabled=false; btn.textContent='Continue'; bad(true); em.focus(); return;
+      }
+      next();
+    })
+    .catch(function(){ clearTimeout(timer); next(); });
+  });
+})();
+</script>
+</body>
+</html>
