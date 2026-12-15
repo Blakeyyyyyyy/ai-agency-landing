@@ -519,6 +519,52 @@ function vNetPayable(b,rows){loadVsum(false);if(!VSUM.at)return null;const pre=r
 // how many logged sales do not count yet (Pending or Not verified); that many rows are dropped. Before 1 Dec = as logged.
 function vOnlyRows(rows){loadVsum(false);const left=Object.assign({},VSUM.notCounted||{});const plan=r=>String(r.product||'').replace(/^Base44\s+/i,'');
   return rows.filter(r=>{if((r.date||'')<VER_FROM)return true;const k=(r.repName||'')+'|'+r.date+'|'+plan(r);if(left[k]>0){left[k]--;return false;}return true;});}
+// ── Constraints card (Sarhan, 14 Dec 2026): leadership only, top of the Dashboard. Same numbers as the daily
+// constraint report (relay /api/constraint-report?card=1, maths in the relay's api/_constraint.js). The relay needs a
+// leadership Verification PIN (same PIN as the Verification tab), so the per-closer numbers never load without one.
+// Read only. The relay caches each view for 10 minutes.
+const CON_URL='https://blake-discord-relay.vercel.app/api/constraint-report';
+let CON={d:{},at:{},loading:{},err:{},which:'today'};
+async function loadCon(force){const w=CON.which;if(CON.loading[w]||!VER.pin)return;if(!force&&(CON.d[w]||CON.err[w])&&Date.now()-CON.at[w]<600000)return;
+  CON.loading[w]=true;CON.err[w]='';
+  try{const r=await fetch(CON_URL+'?card=1&which='+w+'&pin='+encodeURIComponent(VER.pin),{signal:AbortSignal.timeout(150000)});const d=await r.json();
+    if(d.ok)CON.d[w]=d;else if(r.status===401)CON.err[w]='Leadership PIN not recognised';else CON.err[w]=d.error||('Missing data: '+(d.failed||[]).join(', '));}
+  catch(e){CON.err[w]='Could not load right now, try again in a minute';}
+  CON.at[w]=Date.now();CON.loading[w]=false;if(S.view==='dashboard')render();}
+function conPin(){const v=(document.getElementById('conPinIn')||{}).value||'';if(!v.trim())return;VER.pin=v.trim();sessionStorage.setItem('b44_ver_pin',VER.pin);VER.d=null;CON.d={};CON.err={};loadCon(true);render();}
+function conWhich(w){CON.which=w;loadCon(false);render();}
+function renderConstraints(){
+  if(userRole!=='leadership')return'';
+  const E=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const w=CON.which,d=CON.d[w];
+  const tabs=`<div style="display:flex;gap:6px">${[['today','Today so far'],['yesterday','Yesterday']].map(([k,l])=>`<button onclick="conWhich('${k}')" style="padding:6px 12px;font-size:11px;font-weight:700;border-radius:8px;cursor:pointer;font-family:'Montserrat',sans-serif;background:${w===k?'rgba(22,163,74,.15)':'var(--card)'};border:1px solid ${w===k?'rgba(22,163,74,.3)':'var(--bdr)'};color:${w===k?'var(--gl)':'rgba(255,255,255,.4)'}">${l}</button>`).join('')}</div>`;
+  const shell=(sub,body)=>`<div class="sec" style="margin-bottom:16px"><div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px"><div><div style="font-size:14px;font-weight:800">Constraints</div><div style="font-size:11px;color:var(--dmr);margin-top:2px">${sub}</div></div>${tabs}</div>${body}</div>`;
+  if(!VER.pin)return shell('Daily constraint report, leadership only',`<div style="display:flex;gap:8px;max-width:420px"><input id="conPinIn" type="password" placeholder="Leadership Verification PIN" onkeydown="if(event.key==='Enter')conPin()" style="flex:1;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid var(--bdr);color:#fff;font-family:'Montserrat',sans-serif"><button onclick="conPin()" style="padding:10px 16px;border-radius:10px;border:1px solid rgba(22,163,74,.4);background:rgba(22,163,74,.2);color:var(--gl);font-weight:700;cursor:pointer;font-family:'Montserrat',sans-serif">Open</button></div>`);
+  loadCon(false);
+  if(!d)return shell('Daily constraint report',CON.err[w]&&!CON.loading[w]?`<div style="font-size:12px;color:var(--red)">${E(CON.err[w])} <button onclick="loadCon(true)" style="background:none;border:none;color:var(--gl);cursor:pointer;font-weight:700">Retry</button></div>`:`<div style="display:flex;align-items:center;gap:10px;font-size:12px;color:var(--dmr)"><div class="spin" style="width:18px;height:18px;border-width:2px"></div>Pulling Meta, Cortana, Close, Base44 and Calendly (up to a minute)</div>`);
+  const fmtD=x=>new Date(x+'T12:00:00Z').toLocaleDateString('en-GB',{timeZone:'UTC',weekday:'short',day:'numeric',month:'short'}).replace(',','');
+  const n1=x=>x==null?'-':(Math.round(x*10)/10).toLocaleString('en-US'),n0=x=>x==null?'-':Math.round(x).toLocaleString('en-US');
+  const U0=x=>x==null?'-':'USD '+Math.round(x).toLocaleString('en-US'),U2=x=>x==null?'-':'USD '+x.toFixed(2);
+  const mins=m=>m==null?'-':m<60?Math.round(m)+'m':Math.floor(m/60)+'h'+String(Math.round(m%60)).padStart(2,'0')+'m';
+  const hm=s=>{const m=Math.round(s/60);return m<60?m+'m':Math.floor(m/60)+'h'+String(m%60).padStart(2,'0')};
+  const sub=`${fmtD(d.day)} LA, ${d.partial?'partial to '+E(d.cutoffLa)+' LA (pace grades)':'full day'} · vs 7-day avg ${fmtD(d.base[0])} to ${fmtD(d.base[1])} · updated ${new Date(CON.at[w]).toLocaleTimeString()}`;
+  const T=d.today,B=d.bench,top=d.top;
+  const gc={A:'#22c55e',B:'#38bdf8',C:'#eab308',D:'#f43f5e'};
+  const cands=(d.candidates||[]).map(c=>{const isTop=top&&c.key===top.key;return`<div class="hero-c" style="padding:14px 16px${isTop?';border-color:rgba(244,63,94,.35)':''}"><div class="lbl">${E(c.label.toUpperCase())}</div>${c.skip?`<div style="font-size:12px;color:var(--dmr);margin-top:6px">Skipped: ${E(c.skip)}</div>`:`<div class="val" style="font-size:22px;color:${isTop?'var(--red)':c.lost>0.05?'#eab308':'var(--gb)'}">${n1(c.lost)}</div><div style="font-size:11px;color:var(--dmr)">sales lost${c.lost>0.05?' · '+U0(c.lost*d.usdPerSale):''}</div>`}</div>`;}).join('');
+  const kpi=(l,v,a)=>`<div class="hero-c" style="padding:14px 16px"><div class="lbl">${l}</div><div class="val" style="font-size:20px">${v}</div><div style="font-size:11px;color:var(--dmr)">avg ${a}</div></div>`;
+  const rows=(d.reps||[]).map(r=>`<tr style="border-top:1px solid rgba(255,255,255,.06)"><td style="padding:8px;font-weight:700">${E(r.name)}</td>${r.any?`<td style="padding:8px;font-weight:900;color:${gc[r.grade]||'#fff'}">${r.grade}</td><td style="padding:8px">${r.dials}</td><td style="padding:8px">${hm(r.talk)}</td><td style="padding:8px">${r.claimed}</td><td style="padding:8px">${mins(r.speedMed)}</td><td style="padding:8px">${r.logged}</td><td style="padding:8px;color:var(--gb);font-weight:700">${r.verified}</td>`:`<td colspan="7" style="padding:8px;color:var(--dmr)">no activity</td>`}<td style="padding:8px;font-size:11px;color:${r.flags.length?'#eab308':'var(--dmr)'}">${r.flags.length?r.flags.map(f=>E(f.text)).join('<br>'):'-'}</td></tr>`).join('');
+  const h=d.ht||{};
+  return shell(sub,`
+    <div class="hero-c" style="margin-bottom:12px;border-color:rgba(244,63,94,.35);background:rgba(244,63,94,.06)"><div class="lbl">BIGGEST CONSTRAINT</div><div class="val" style="font-size:26px;color:var(--red)">${top?E(top.label):'None'}</div><div style="font-size:12px;color:rgba(255,255,255,.6);margin-top:4px">${top?`About ${n1(top.lost)} verified sales (${U0(top.lost*d.usdPerSale)}) lost vs benchmark`:'Every measured stage is at or above its 7-day benchmark'}</div></div>
+    <div style="display:grid;grid-template-columns:repeat(${(d.candidates||[]).length||1},1fr);gap:10px;margin-bottom:12px">${cands}</div>
+    <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:12px">
+      ${kpi('META SPEND',U0(T.spendUsd),U0(B.spendUsd))}${kpi('CORTANA LEADS',n0(T.cortana),n0(B.cortana))}${kpi('CPL (CORTANA)',U2(T.cpl),U2(B.cpl)+' · target USD 5')}
+      ${kpi('NEW CLOSE LEADS',n0(T.leads),n0(B.leads))}${kpi('FIRST CALL',mins(T.speedMed),mins(B.speedMed))}${kpi('VERIFIED SALES',n0(T.verified)+' · '+U0(T.verifiedUsd),n1(B.verified)+' · '+U0(B.verifiedUsd))}
+    </div>
+    <table style="width:100%;border-collapse:collapse"><thead><tr style="text-align:left;font-size:10px;color:var(--dmr)"><th style="padding:6px">Base44 Closer</th><th style="padding:6px">${d.partial?'Pace':'Grade'}</th><th style="padding:6px">Dials</th><th style="padding:6px">Talk</th><th style="padding:6px">Claimed</th><th style="padding:6px">1st dial</th><th style="padding:6px">Logged</th><th style="padding:6px">Verified</th><th style="padding:6px">Flag</th></tr></thead><tbody>${rows}
+      <tr style="border-top:1px solid rgba(255,255,255,.15);font-weight:800"><td style="padding:8px">Team</td><td></td><td style="padding:8px">${n0(d.teamTotals.dials)}</td><td style="padding:8px">${hm(d.teamTotals.talk)}</td><td></td><td></td><td style="padding:8px">${d.teamTotals.logged}</td><td style="padding:8px;color:var(--gb)">${d.teamTotals.verified}</td><td style="padding:8px;font-size:11px;color:var(--dmr);font-weight:400">pending ${d.teamTotals.pending} (${U0(d.teamTotals.pendingUsd)})</td></tr></tbody></table>
+    <div style="font-size:11px;color:var(--dmr);margin-top:12px">Grades: dials vs ${d.partial?'pace target '+Math.round(d.target)+' (150 scaled to this hour)':'150'}; A 150+, B 112-149, C 75-111, D under 75. Closer (high ticket): ${h.booked??'-'} booked (avg ${n1(h.benchBooked)}), ${h.onCal??'-'} on the calendar, showed not recorded, ${h.closed??'-'} closed (${U0(h.cashUsd)} Whop cash). Sources: spend Meta, CPL leads Cortana, leads, dials and talk Close, Verified = Base44 portal, Logged = Command Center.</div>`);
+}
 function renderDash(){
   const b=db();
   const rows=(S.signups||[]).filter(r=>inR(r.date));
@@ -533,7 +579,7 @@ function renderDash(){
   products.forEach(p=>{byProduct[p]=rows.filter(r=>(r.product||'').replace('Base44 ','')===p)});
   // Only show plans that actually sold in this range (Ellis, 13 Nov): no empty 0 ($0) tiles.
   const shownProducts=products.filter(p=>byProduct[p].length>0);
-  return`
+  return`${renderConstraints()}
   <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:16px">
     <div style="font-size:14px;font-weight:700;color:rgba(255,255,255,.6)">Showing: <span style="color:var(--gl)">${b.l}</span></div>
     <div style="font-size:11px;color:var(--dmr)">${b.s} → ${b.e}</div>
