@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Get set up - The AI Agency Builder</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/favicon-512.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<!-- No Meta pixel on this page on purpose: these people are already leads, so no PageView or Lead events go to the ads. -->
+<style>
+:root{
+  --bg:#0a0a0a; --card:#141414; --line:#2e2e2e;
+  --ink:#ffffff; --dim:#e2e2e2; --mute:#9a9a9a; --green:#32d09f; --err:#ff8a7a;
+  --display:'Archivo',Arial,sans-serif; --mono:'IBM Plex Mono',Menlo,monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--display);font-weight:600;line-height:1.5;font-size:17px;-webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(70% 45% at 50% 0%,rgba(50,208,159,.10),transparent 70%);background-repeat:no-repeat}
+a{color:inherit;text-decoration:none}
+nav{border-bottom:1px solid #1c1c1c}
+.navin{max-width:520px;margin:0 auto;padding:16px 20px;display:flex;align-items:center}
+.logo{display:flex;align-items:center;gap:8px;font-weight:900;font-size:1rem;letter-spacing:.5px}
+.logo .chip{background:var(--green);color:#04140f;border-radius:7px;padding:2px 7px;font-weight:900}
+main{max-width:520px;margin:0 auto;padding:28px 20px 40px}
+.eyebrow{display:inline-block;font-family:var(--mono);font-size:.72rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--green);
+  background:rgba(50,208,159,.08);border:1px solid rgba(50,208,159,.25);border-radius:99px;padding:5px 12px;margin-bottom:14px}
+h1{font-weight:900;font-size:clamp(1.9rem,8vw,2.5rem);line-height:1.08;letter-spacing:-.6px;margin-bottom:10px}
+p.lead{color:var(--dim);font-size:1.02rem;margin-bottom:22px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:22px 18px}
+label{display:block;font-weight:800;font-size:.9rem;margin:0 2px 7px}
+.field{margin-bottom:16px}
+input,select{width:100%;min-height:54px;background:#0d0d0d;border:2px solid #333;border-radius:12px;color:#fff;font-family:var(--display);font-weight:700;
+  font-size:16px;padding:12px 14px;outline:none;-webkit-appearance:none;appearance:none}
+select{background-image:linear-gradient(45deg,transparent 50%,#9a9a9a 50%),linear-gradient(135deg,#9a9a9a 50%,transparent 50%);
+  background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:30px}
+input::placeholder{color:#6f6f6f;font-weight:600}
+input:focus,select:focus{border-color:var(--green)}
+input.bad{border-color:var(--err)}
+.row{display:grid;grid-template-columns:112px 1fr;gap:10px}
+.hint{font-size:.8rem;color:var(--mute);margin:7px 2px 0;font-weight:600}
+.ferr{font-size:.84rem;color:var(--err);margin:6px 2px 0;font-weight:700;display:none}
+.ferr.on{display:block}
+#formerr{color:var(--err);font-weight:700;font-size:.95rem;min-height:1.2em;margin:2px 0 10px;text-align:center}
+button{width:100%;min-height:58px;background:var(--green);color:#04140f;border:0;border-radius:14px;font-family:var(--display);font-weight:900;font-size:1.12rem;
+  text-transform:uppercase;letter-spacing:.3px;cursor:pointer;transition:transform .12s ease}
+button:active{transform:scale(.99)}
+button:disabled{opacity:.6;cursor:default}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.secure{text-align:center;color:var(--mute);font-size:.8rem;margin-top:14px}
+#done{display:none;text-align:center;padding:36px 18px}
+#done .tick{width:74px;height:74px;border-radius:50%;background:var(--green);margin:0 auto 22px;position:relative}
+#done .tick::after{content:'';position:absolute;left:50%;top:46%;width:16px;height:30px;border:solid #04140f;border-width:0 6px 6px 0;transform:translate(-50%,-50%) rotate(45deg)}
+#done h2{font-weight:900;font-size:clamp(1.6rem,7vw,2.1rem);line-height:1.15;letter-spacing:-.4px;outline:none}
+footer{max-width:520px;margin:0 auto;padding:10px 20px 34px;text-align:center;font-size:.8rem;color:#8a8a8a}
+footer a{color:var(--green)}
+@media(min-width:700px){main{padding-top:56px}.card{padding:28px 26px}}
+</style>
+</head>
+<body>
+<nav><div class="navin"><a class="logo" href="/"><span class="chip">AI</span> AGENCY</a></div></nav>
+<main>
+  <div id="formwrap">
+    <span class="eyebrow">Get set up</span>
+    <h1>You're almost in</h1>
+    <p class="lead">Fill this in while you're still on the call.</p>
+    <form id="f" class="card" novalidate autocomplete="on">
+      <div class="field">
+        <label for="name">Full name</label>
+        <input id="name" name="name" type="text" autocomplete="name" autocapitalize="words" enterkeyhint="next" placeholder="Your full name" required>
+        <div class="ferr" id="e-name">Please enter your full name.</div>
+      </div>
+      <div class="field">
+        <label for="phone">Mobile number</label>
+        <div class="row">
+          <select id="cc" name="cc" aria-label="Country code" autocomplete="tel-country-code">
+            <option value="+61">AU +61</option>
+            <option value="+1" data-iso="US">US +1</option>
+            <option value="+44">UK +44</option>
+            <option value="+1" data-iso="CA">CA +1</option>
+            <option value="+64">NZ +64</option>
+            <option value="+353">IE +353</option>
+            <option value="+27">ZA +27</option>
+            <option value="+971">AE +971</option>
+            <option value="+65">SG +65</option>
+            <option value="+63">PH +63</option>
+            <option value="+91">IN +91</option>
+            <option value="+92">PK +92</option>
+            <option value="+49">DE +49</option>
+            <option value="+31">NL +31</option>
+            <option value="+33">FR +33</option>
+            <option value="+34">ES +34</option>
+            <option value="+39">IT +39</option>
+            <option value="+46">SE +46</option>
+            <option value="+47">NO +47</option>
+            <option value="+45">DK +45</option>
+            <option value="+48">PL +48</option>
+            <option value="+52">MX +52</option>
+            <option value="+55">BR +55</option>
+            <option value="other">Other</option>
+          </select>
+          <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" enterkeyhint="next" placeholder="Mobile number" required>
+        </div>
+        <div class="hint" id="h-phone">For other countries, pick Other and type the number with its + code.</div>
+        <div class="ferr" id="e-phone">That number does not look right for the country you picked.</div>
+      </div>
+      <div class="field">
+        <label for="email">Email you'll sign up with</label>
+        <input id="email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" placeholder="you@example.com" required>
+        <div class="ferr" id="e-email">Please enter a valid email.</div>
+      </div>
+      <div class="hp" aria-hidden="true"><label for="website">Website</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+      <div id="formerr" role="alert"></div>
+      <button id="go" type="submit">Continue</button>
+      <div class="secure">Your details stay private.</div>
+    </form>
+  </div>
+  <div id="done" class="card" aria-live="polite">
+    <div class="tick" aria-hidden="true"></div>
+    <h2 id="donemsg" tabindex="-1">You're in. Your setter will send your next step now.</h2>
+  </div>
+</main>
+<footer><a href="/privacy/">Privacy Policy</a> &nbsp;&middot;&nbsp; <a href="/terms/">Terms</a></footer>
+<script>
+(function(){
+  var API='https://blake-discord-relay.vercel.app/api/start-submit';
+  var q=new URLSearchParams(location.search), s=(q.get('s')||'').slice(0,60);
+  var f=document.getElementById('f'), btn=document.getElementById('go'), ferr=document.getElementById('formerr');
+  var cc=document.getElementById('cc'), phone=document.getElementById('phone'), hint=document.getElementById('h-phone');
+  var PLEN={'+1':[10,10],'+44':[9,10],'+61':[9,9],'+64':[8,10],'+353':[9,9],'+971':[8,9],'+65':[8,8],'+27':[9,9],'+91':[10,10],'+92':[10,10],'+63':[10,10],'+49':[10,11],'+33':[9,9],'+31':[9,9],'+34':[9,9],'+39':[9,11],'+52':[10,10],'+55':[10,11]};
+  function show(id,on){ document.getElementById('e-'+id).classList.toggle('on',on); var el=document.getElementById(id); if(el) el.classList.toggle('bad',on); }
+  function phoneOk(){
+    var raw=phone.value.trim(), code=cc.value;
+    if(/^(\+|00)/.test(raw)){ var d=raw.replace(/^00/,'').replace(/\D/g,''); return d.length>=8&&d.length<=15; }
+    if(code==='other') return false;
+    var n=raw.replace(/\D/g,'');
+    if(code==='+1'&&n.length===11&&n.charAt(0)==='1') n=n.slice(1);
+    if(n.charAt(0)==='0'&&code!=='+39') n=n.slice(1);
+    var r=PLEN[code]||[6,14];
+    return n.length>=r[0]&&n.length<=r[1];
+  }
+  function auUs(){ var n=phone.value.replace(/\D/g,''); return cc.value==='+61'&&n.length===10&&n.charAt(0)!=='0'; }
+  cc.addEventListener('change',function(){ picked=true; hint.style.display=cc.value==='other'?'block':'none'; });
+  hint.style.display='none';
+  // Country default from the visitor's location (same lookup as /go); a manual pick always wins.
+  var picked=false;
+  try{ fetch('https://ipwho.is/').then(function(r){return r.json();}).then(function(d){
+    if(!d||picked||phone.value) return;
+    var iso=String(d.country_code||'').toUpperCase(), opts=cc.options;
+    for(var i=0;i<opts.length;i++){ var o=opts[i]; if(o.getAttribute('data-iso')===iso||(!o.getAttribute('data-iso')&&o.textContent.indexOf(iso==='GB'?'UK':iso)===0)){ cc.selectedIndex=i; return; } }
+    if(iso){ cc.value='other'; hint.style.display='block'; }
+  }).catch(function(){}); }catch(e){}
+
+  var busy=false;
+  f.addEventListener('submit',function(e){
+    e.preventDefault(); if(busy) return;
+    ferr.textContent='';
+    var name=document.getElementById('name').value.trim(), email=document.getElementById('email').value.trim();
+    var bad=false;
+    show('name',name.length<2); bad=bad||name.length<2;
+    var eok=/^[^@\s]+@[^@\s]+\.[a-zA-Z]{2,}$/.test(email); show('email',!eok); bad=bad||!eok;
+    var pok=phoneOk(); show('phone',!pok); bad=bad||!pok;
+    if(!pok) document.getElementById('e-phone').textContent=auUs()?'That looks like a US or Canada number. Pick US +1 and try again.':(cc.value==='other'?'Type the number with its + country code.':'That number does not look right for the country you picked.');
+    if(bad){ var first=f.querySelector('.bad'); if(first) first.focus(); return; }
+    busy=true; btn.disabled=true; btn.textContent='One moment...';
+    var ctl=window.AbortController?new AbortController():null, timer=setTimeout(function(){ if(ctl) ctl.abort(); },20000);
+    fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},signal:ctl?ctl.signal:undefined,
+      body:JSON.stringify({name:name,email:email,cc:cc.value==='other'?'':cc.value,phone:phone.value.trim(),s:s,website:document.getElementById('website').value})})
+    .then(function(r){ return r.json().catch(function(){return {};}).then(function(d){ return {status:r.status,d:d}; }); })
+    .then(function(x){
+      clearTimeout(timer);
+      if(x.status===200&&x.d&&x.d.ok){
+        document.getElementById('formwrap').style.display='none';
+        var done=document.getElementById('done'); done.style.display='block';
+        window.scrollTo(0,0); document.getElementById('donemsg').focus();
+        return;
+      }
+      busy=false; btn.disabled=false; btn.textContent='Continue';
+      var fl=(x.d&&x.d.fields)||[];
+      if(x.status===400&&fl.length){
+        if(fl.indexOf('name')>-1) show('name',true);
+        if(fl.indexOf('email')>-1) show('email',true);
+        if(fl.indexOf('phone_us')>-1){ show('phone',true); document.getElementById('e-phone').textContent='That looks like a US or Canada number. Pick US +1 and try again.'; }
+        else if(fl.indexOf('phone')>-1) show('phone',true);
+        ferr.textContent='Please check the details above.';
+      } else if(x.status===429){ ferr.textContent='Too many tries. Wait a minute, then try again.'; }
+      else { ferr.textContent='Something went wrong. Please try again.'; }
+    })
+    .catch(function(){ clearTimeout(timer); busy=false; btn.disabled=false; btn.textContent='Continue'; ferr.textContent='Connection problem. Please try again.'; });
+  });
+})();
+</script>
+</body>
+</html>
