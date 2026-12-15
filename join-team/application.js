@@ -8,6 +8,9 @@ const next = byId('next');
 const notice = byId('notice');
 const error = byId('error');
 let current = 0;
+const progress = form.querySelector('.steps');
+steps.forEach(() => progress.append(document.createElement('i')));
+byId('brazil').hidden = new URLSearchParams(location.search).get('utm_campaign') !== 'hiring-br';
 
 // Keep only a recognised creative ID, placement and click time. Never save answers.
 function attribution() {
@@ -15,7 +18,7 @@ function attribution() {
   const params = new URLSearchParams(location.search);
   const ad = params.get('utm_content');
   const valid = value => typeof value === 'string' &&
-    /^H-(US|BR)0([1-4]-feed|[12]-story)$/.test(value);
+    /^H-((US|BR)0([1-4]-feed|[12]-story)|BRR0[145]-feed)$/.test(value);
   if (params.get('utm_source') === 'meta' && params.get('utm_medium') === 'paid_social' &&
       valid(ad) && params.get('utm_campaign') === 'hiring-' + ad.slice(2,4).toLowerCase()) {
     const click = {ad, time: Date.now()};
@@ -102,6 +105,8 @@ function enable(click) {
       });
       if (!response.ok) throw Error();
       form.reset();
+      // The receipt consumes this once. Never store form fields or block on tracking.
+      try { sessionStorage.setItem('hiring.submitted', String(Date.now())); } catch {}
       location.replace(form.action);
     } catch {
       next.disabled = back.disabled = false;
@@ -132,9 +137,12 @@ async function start() {
       notice.textContent = 'Not ready. The application form is not connected yet.';
       return;
     }
-    byId('terms').textContent = byId('pay').textContent = 'Pay · ' + currency + ' ' + payLine.trim();
+    byId('terms').textContent = byId('pay').textContent = `Pay (${currency}) · ${payLine.trim()} High-ticket sales are paused, so the share could be zero.`;
     byId('schedule').textContent = byId('calls').textContent = 'Live calls · ' + callTimes.trim();
     byId('pay').hidden = byId('calls').hidden = false;
+    const today = new Date();
+    today.setMinutes(today.getMinutes() - today.getTimezoneOffset());
+    form.elements.start_date.min = today.toISOString().slice(0, 10);
     enable(attribution());
   } catch {
     notice.textContent = 'Not ready. We couldn’t load the role details. Please try again later.';
