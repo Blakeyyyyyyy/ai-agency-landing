@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; form-action 'self'; base-uri 'none'; connect-src 'self'; img-src data:">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="data:,">
+<title>AI Coach &amp; Head of Product · The AI Agency Builder</title>
+<link rel="stylesheet" href="/join-team/application.css">
+</head>
+<body>
+<div lang="pt-BR">A candidatura e as entrevistas são em inglês.</div>
+<header><div class="brand"><svg width="34" height="34" viewBox="0 0 48 48" fill="none"><path d="M1 42 20 6H30L11 42ZM17 42 33 12 38 22 28 42ZM34 42 41 28 48 42Z" fill="#E3B95C"/></svg>The AI Agency Builder</div><small id="state">Not ready</small></header>
+<main>
+<article><div class="market">US market &nbsp; / &nbsp; Fluent English</div>
+<h1>AI Coach &amp;<br><span>Head of Product</span></h1>
+<p>I’m Blake. I’m looking for someone who’s run an AI or marketing agency, builds with AI every day and loves teaching beginners.</p>
+<p class="muted">You’ll run every coaching call for free and paid members, lead the high-ticket program when it reopens and fix the parts of our AI tool that trip people up.</p>
+<p class="pay" id="pay" hidden></p>
+<p class="pay" id="calls" hidden></p></article>
+<div class="notice" id="notice" role="status">Not ready. Applications are closed. Enable JavaScript to check availability.</div>
+<form hidden name="ai-coach-application" method="post" action="/join-team/done/"
+      data-netlify="true" netlify-honeypot="bot-field" autocomplete="off" aria-label="Job application" novalidate>
+<label hidden>Leave blank<input name="bot-field" tabindex="-1" autocomplete="off"></label>
+<input type="hidden" name="ad" value="untagged">
+<input type="hidden" name="placement" value="">
+<input type="hidden" name="market" value="">
+<div id="status" aria-live="polite"><div class="step"></div><div class="steps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div>
+<section data-step="Your build">
+<div><h2>What have you built with AI?</h2>
+<p>Share a demo we can open without a login. Leave out client data. You’ll also need a two-minute teaching video.</p></div>
+<label>Link to your build<input name="build" maxlength="2000" type="url" placeholder="https://" required></label>
+<label>What did you build and who used it?<textarea name="build_details" maxlength="2000" placeholder="Tell us what you did yourself and how you knew it worked." required></textarea></label>
+</section>
+<section hidden data-step="Your agency">
+<div><h2>Which agency did you run?</h2><p>Tell us what actually happened. If it closed, what would you do differently?</p></div>
+<label>Agency name, service and your role<input name="agency" maxlength="254" required placeholder="Agency, service, role"></label>
+<label>What happened under your watch?<textarea name="agency_outcome" maxlength="2000" required placeholder="Pick one client problem, what you tried and the result. Anonymize the client."></textarea></label>
+</section>
+<section hidden data-step="Teaching">
+<div><h2>Teach me one AI idea.</h2><p>Record a two-minute video in English. Imagine I’m a beginner. Show me a simple example, then give me something to try.</p></div>
+<label>Video link anyone with the link can view<input name="teaching_video" maxlength="2000" required type="url" placeholder="https://"></label>
+<label>How would you check that I got it?<textarea name="teaching_check" maxlength="2000" required placeholder="What would you ask me to do?"></textarea></label>
+</section>
+<section hidden data-step="Call coverage">
+<div><h2>When can you coach?</h2><p>You’ll run live calls in fluent English. <span id="schedule"></span></p></div>
+<label>Time zone<input name="timezone" maxlength="254" required placeholder="City or UTC offset"></label>
+<label>Hours per week<input name="hours" type="number" min="0.5" max="168" step="0.5" required></label>
+<label>Available days and times in your time zone<input name="availability" maxlength="254" required placeholder="Days and hours"></label>
+<label>English level<select name="english" required><option value="">Select one</option><option>Fluent</option><option>Advanced</option><option>Intermediate</option><option>Beginner</option></select></label>
+</section>
+<section hidden data-step="Details">
+<div><h2>What would work for you?</h2><p><span id="terms"></span> High-ticket sales are paused. Any share of those sales could pay nothing while they’re paused.</p></div>
+<label>Expected pay, currency and time period<input name="pay_expectation" maxlength="254" required placeholder="Rate or open to talks"></label>
+<label>Name<input name="name" maxlength="254" required placeholder="Your name"></label>
+<label>Email<input name="email" maxlength="254" type="email" required placeholder="you@example.com"></label>
+<label class="consent"><input type="checkbox" name="storage_consent" required value="agreed">
+<span>I agree that The AI Agency Builder can store my answers and links with Netlify to assess my application and contact me about this role. <a href="/privacy/" target="_blank" rel="noopener noreferrer">Privacy policy</a></span></label>
+</section>
+<p role="alert" id="error" hidden></p>
+<div class="actions">
+<button type="button" class="back" hidden>Back</button>
+<button type="submit" id="next">Continue →</button>
+</div>
+</form></main>
+<script src="/join-team/application.js"></script>
+</body></html>
