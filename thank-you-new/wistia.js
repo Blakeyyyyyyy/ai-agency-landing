@@ -5,11 +5,16 @@ const players = new Set();
 
 function pauseOthers(current) {
   for (const player of players) if (player !== current) player.pause?.();
-  for (const video of clips) if (video !== current) video.pause();
+  if (players.has(current)) {
+    for (const video of document.querySelectorAll('.player video')) video.pause();
+  }
 }
 
+document.addEventListener('play', event => {
+  if (event.target.matches('.player video')) pauseOthers(event.target);
+}, true);
+
 for (const video of clips) {
-  video.addEventListener('play', () => pauseOthers(video));
   const id = video.dataset.wistia;
   const script = document.createElement('script');
   script.type = 'module';

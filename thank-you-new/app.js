@@ -1,25 +1,77 @@
-// Native controls and the entire page remain available without JavaScript.
-const videos = document.querySelectorAll('video');
-for (const video of videos) {
+// Use direct media URLs. Relative paths resolve beside this file on all three pages.
+// Leave url empty for the Jarvis overview or written answers only.
+const films = {
+  welcome: {url: '', poster: '', captions: ''},
+  tour:    {url: '', poster: '', captions: ''},
+  catch:   {url: '', poster: '', captions: ''},
+  cost:    {url: '', poster: '', captions: ''},
+  payday:  {url: '', poster: '', captions: ''},
+  tech:    {url: '', poster: '', captions: ''},
+};
+
+const mediaURL = path => new URL(path, import.meta.url).href;
+for (const [name, film] of Object.entries(films)) {
+  if (!film.url.trim()) continue;
+  const welcome = name === 'welcome';
+  const slot = document.getElementById(welcome ? 'welcome-film' : name);
+  const video = document.createElement('video');
+  video.controls = video.playsInline = true;
+  video.preload = film.poster ? 'none' : 'metadata';
+  video.className = name === 'tour' ? 'landscape' : 'portrait';
+  video.setAttribute('aria-label', slot.querySelector('figcaption, summary').firstChild.textContent.trim());
+  if (film.poster) video.poster = mediaURL(film.poster);
+  if (film.captions) {
+    const track = document.createElement('track');
+    track.kind = 'captions';
+    track.srclang = 'en';
+    track.label = 'English';
+    track.src = mediaURL(film.captions);
+    video.append(track);
+  }
+  if (welcome) {
+    const original = slot.querySelector('video');
+    const duration = slot.querySelector('time');
+    const estimate = document.createElement('span');
+    estimate.textContent = 'About 1 min';
+    duration.replaceWith(estimate);
+    original.replaceWith(video);
+    video.addEventListener('error', () => {
+      video.closest('.player').replaceWith(original);
+      estimate.replaceWith(duration);
+      enhance(original);
+    }, {once: true});
+  } else {
+    slot.append(video);
+    slot.hidden = false;
+    video.addEventListener('error', () => {
+      if (name === 'tour') slot.hidden = true;
+      video.closest('.player').remove();
+    }, {once: true});
+  }
+  video.src = mediaURL(film.url);
+}
+
+function enhance(video) {
   video.addEventListener('play', () => {
-    for (const other of videos) if (other !== video) other.pause();
+    for (const other of document.querySelectorAll('.player video')) if (other !== video) other.pause();
+  });
+  const details = video.closest('details');
+  details?.addEventListener('toggle', () => {
+    if (!details.open) video.pause();
   });
 
-  const details = video.closest('details');
-  if (details) {
-    details.addEventListener('toggle', () => {
-      if (!details.open) video.pause();
-    });
-    continue;
-  }
-
+  const player = document.createElement('div');
+  player.className = 'player';
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'poster';
-  const caption = document.getElementById(video.getAttribute('aria-labelledby'));
-  button.setAttribute('aria-label', 'Play ' + caption.textContent.trim());
-  const player = document.createElement('div');
-  player.className = 'player';
+  const title = video.getAttribute('aria-label') || video.closest('figure').querySelector('figcaption').firstChild.textContent.trim();
+  button.setAttribute('aria-label', 'Play ' + title + ' with sound');
+  if (video.classList.contains('portrait') || !video.poster) {
+    const prompt = document.createElement('span');
+    prompt.textContent = 'Play with sound';
+    button.append(prompt);
+  }
   video.before(player);
   player.append(video, button);
   video.controls = false;
@@ -28,21 +80,12 @@ for (const video of videos) {
     video.controls = true;
     button.hidden = true;
   }
-  button.addEventListener('click', async () => {
+  button.addEventListener('click', () => {
     showControls();
+    video.muted = false;
     video.focus({preventScroll: true});
-    try {
-      await video.play();
-    } catch {
-      // If the browser blocks autoplay, its own play button is still available.
-    }
+    video.play().catch(showControls);
   });
   video.addEventListener('play', showControls);
-  video.addEventListener('error', () => {
-    showControls();
-    const message = document.createElement('p');
-    message.setAttribute('role', 'status');
-    message.textContent = 'Video unavailable. You can still take the call.';
-    player.after(message);
-  }, {once: true});
 }
+document.querySelectorAll('video').forEach(enhance);
