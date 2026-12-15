@@ -1,267 +1,111 @@
 <!doctype html>
 <html lang="en">
 <head>
-<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
-<link rel="icon" type="image/png" sizes="512x512" href="/favicon-512.png">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow">
-<title>You're in. Now answer your phone.</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800;900&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#0a0a0a;--card:#141414;--line:#262626;--cream:#fff;--body:#c9c9c9;--muted:#a3a3a3;--muted2:#777;--green:#32d09f;--red:#ff5a4f;--f:'Archivo',Arial,Helvetica,sans-serif}
-*{margin:0;padding:0;box-sizing:border-box}
-html,body{overflow-x:hidden}
-body{background:var(--bg);color:var(--body);font-family:var(--f);font-weight:600;line-height:1.6;font-size:16px;-webkit-font-smoothing:antialiased;
-  background-image:radial-gradient(70% 40% at 50% 0%,rgba(50,208,159,.09),transparent 70%)}
-.wrap{max-width:900px;margin:0 auto;padding:0 20px}
-.center{text-align:center}
-.g{color:var(--green)}
-section{padding:56px 0}
-.ty-hero{padding:48px 0 8px;text-align:center}
-.badge{display:inline-flex;align-items:center;gap:9px;background:rgba(255,90,79,.10);border:1px solid rgba(255,90,79,.4);color:var(--red);border-radius:100px;padding:8px 16px;font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;margin-bottom:22px}
-.dot{width:7px;height:7px;border-radius:50%;background:var(--red);animation:pulse 1.4s infinite}
-@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,90,79,.7)}70%{box-shadow:0 0 0 9px rgba(255,90,79,0)}100%{box-shadow:0 0 0 0 rgba(255,90,79,0)}}
-h1{color:var(--cream);font-weight:900;text-transform:uppercase;letter-spacing:-.5px;line-height:1.05;font-size:clamp(2.1rem,7vw,3.4rem);max-width:780px;margin:0 auto 18px}
-.hero-sub{color:var(--body);font-size:1.05rem;line-height:1.65;max-width:640px;margin:0 auto 18px}
-.hero-sub b{color:var(--cream);font-weight:800}
-.important{display:block;max-width:640px;margin:0 auto;background:rgba(255,90,79,.10);border:1px solid rgba(255,90,79,.45);border-radius:12px;padding:13px 16px;color:var(--cream);font-size:.98rem;line-height:1.5}
-.important b{color:var(--red);font-weight:900}
-.vsl-wrap{max-width:330px;margin:30px auto 0;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#000}
-.tag{display:inline-flex;align-items:center;font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--green);border:1px solid rgba(50,208,159,.35);border-radius:100px;padding:7px 14px;margin-bottom:18px}
-h2{color:var(--cream);font-weight:900;text-transform:uppercase;letter-spacing:-.4px;line-height:1.08;font-size:clamp(1.7rem,5.5vw,2.4rem);margin-bottom:14px}
-.lede{color:var(--muted);font-size:1.02rem;line-height:1.65;max-width:600px;margin:0 auto}
-.ty-steps{max-width:820px;margin:34px auto 0;display:grid;gap:16px}
-.ty-step{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px 20px;text-align:left}
-.ty-step.hot{border-color:rgba(255,90,79,.45);background:rgba(255,90,79,.05)}
-.ty-head{display:flex;align-items:center;gap:13px;margin-bottom:14px}
-.ty-n{flex:0 0 40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;color:var(--green);background:rgba(50,208,159,.10);border:1px solid rgba(50,208,159,.4);font-size:1.05rem}
-.ty-step.hot .ty-n{color:var(--red);background:rgba(255,90,79,.10);border-color:rgba(255,90,79,.45);box-shadow:0 0 18px rgba(255,90,79,.22)}
-.ty-head h3{color:var(--cream);font-weight:900;font-size:1.2rem;line-height:1.2;letter-spacing:-.2px;text-transform:uppercase}
-.ty-step>p{color:var(--muted);font-size:.98rem;line-height:1.65;margin-bottom:11px}
-.ty-step>p b{color:var(--cream);font-weight:800}
-.ty-step>p:last-child{margin-bottom:0}
-.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.pill{display:inline-flex;align-items:center;gap:6px;background:rgba(50,208,159,.08);border:1px solid rgba(50,208,159,.3);color:#bff3e2;border-radius:100px;padding:7px 12px;font-size:.82rem;font-weight:700}
-.pill-check{color:var(--green);font-weight:900}
-.modules{margin-top:18px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.mod-head{padding:14px 18px;background:rgba(50,208,159,.07);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}
-.mod-head b{color:var(--cream);font-weight:900;font-size:.98rem}
-.mod-head span{color:var(--muted2);font-size:.72rem;letter-spacing:.14em;font-weight:800;white-space:nowrap}
-.mod{display:flex;align-items:center;gap:14px;padding:13px 18px;border-bottom:1px solid var(--line);background:#101010}
-.mod:last-child{border-bottom:0}
-.mod-n{flex:0 0 28px;height:28px;border-radius:8px;background:rgba(50,208,159,.12);color:var(--green);font-weight:900;font-size:.85rem;display:flex;align-items:center;justify-content:center}
-.mod-t{flex:1;color:var(--body);font-size:.95rem;line-height:1.35}
-.wins-marquee{margin-top:34px;display:grid;gap:14px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
-.wins-row{overflow:hidden}
-.wins-track{display:flex;gap:14px;width:max-content}
-.wins-track.ltr{animation:ltr 70s linear infinite}
-.wins-track.rtl{animation:rtl 70s linear infinite}
-.wins-marquee:hover .wins-track{animation-play-state:paused}
-@keyframes ltr{from{transform:translateX(-50%)}to{transform:translateX(0)}}
-@keyframes rtl{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-.win-tile{flex:0 0 auto;width:200px;height:290px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#121212;display:flex;align-items:center;justify-content:center}
-.win-tile img{width:100%;height:100%;object-fit:contain;display:block}
-@media (prefers-reduced-motion:reduce){.wins-track{animation:none}.wins-row{overflow-x:auto}}
-.remember{max-width:820px;margin:0 auto;text-align:center;border-radius:18px;padding:34px 22px;background:radial-gradient(500px 220px at 50% 130%,rgba(50,208,159,.24),rgba(20,20,20,.6));border:1px solid rgba(50,208,159,.35)}
-.remember h3{color:var(--cream);font-weight:900;text-transform:uppercase;font-size:1.5rem;letter-spacing:-.3px;margin-bottom:12px}
-.remember p{color:var(--muted);font-size:1.02rem;line-height:1.65;max-width:580px;margin:0 auto}
-.remember p b{color:var(--green);font-weight:900}
-footer{padding:34px 0 40px;border-top:1px solid var(--line);text-align:center;margin-top:56px}
-footer p{color:var(--muted2);font-size:.8rem;font-weight:700}
-footer a{color:var(--muted);text-decoration:underline;margin:0 4px}
-@media (max-width:560px){section{padding:44px 0}.ty-hero{padding-top:36px}.win-tile{width:160px;height:230px}.ty-step{padding:20px 16px}}
-</style>
-<!-- Cortana pixel -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#0a0a0a">
+  <title>We’ve got your details. Keep your phone close. | The AI Agency Builder</title>
+  <link rel="icon" href="/thank-you-new/media/ring.svg">
+  <link rel="preload" href="/thank-you-new/media/archivo.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/thank-you-new/page.css">
+  <script type="module" src="/thank-you-new/app.js"></script>
 <script async src="https://app.usecortana.ai/api/hub/v1/cmvg29b6a0003na02hp89az20"></script>
+  <script src="https://fast.wistia.com/player.js" async></script>
+  <script type="module" src="/thank-you-new/wistia.js"></script>
 </head>
 <body>
-
-<header class="ty-hero">
-  <div class="wrap">
-    <div class="badge"><span class="dot"></span> Your phone is about to ring</div>
-    <h1>You're in. Now <span class="g">answer your phone.</span></h1>
-    <p class="hero-sub">Someone from my team is calling you in the <b>next 5 to 10 minutes</b> to build your AI Super Agent with you live and hand you the full course. It'll come from a number you don't recognise. That call is the only way you get in. If we can't reach you, your spot goes to the next person on the list.</p>
-    <p class="important"><b>DO THIS NOW:</b> take your phone off silent and turn Do Not Disturb off.</p>
-
-    <div class="vsl-wrap">
-      <script src="https://fast.wistia.com/player.js" async></script>
-      <script src="https://fast.wistia.com/embed/5zt49u2ri1.js" async type="module"></script>
-      <!-- Poster follows the thumbnail set in Wistia: read live from the media JSON, no fixed image link (Sarhan, 11 Dec 2026) -->
-      <script>
-      (function(){
-        var id='5zt49u2ri1', root=document.documentElement;
-        function set(u){ root.style.setProperty('--wistia-poster-'+id,'url("'+u+'")'); }
-        fetch('https://fast.wistia.com/embed/medias/'+id+'.json').then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(d){
-          var a=d.media.assets.filter(function(x){ return x.type==='still_image'; })[0];
-          set(a.url.replace(/\.bin$/,'.jpg')+'?image_crop_resized=720x1280');
-        }).catch(function(){ set('https://fast.wistia.com/embed/medias/'+id+'/swatch'); });
-      })();
-      </script>
-      <style>wistia-player[media-id='5zt49u2ri1']{background:center / contain no-repeat var(--wistia-poster-5zt49u2ri1,none)}wistia-player[media-id='5zt49u2ri1']:not(:defined){background:center / contain no-repeat var(--wistia-poster-5zt49u2ri1,none);display:block;padding-top:177.78%;}</style>
-      <wistia-player media-id="5zt49u2ri1" swatch="false" aspect="0.5625" player-color="32d09f" preload="none"></wistia-player>
-    </div>
-  </div>
-</header>
-
-<section>
-  <div class="wrap">
-    <div class="center">
-      <div class="tag">Follow these steps</div>
-      <h2>Three things to do <span class="g">before we call.</span></h2>
-    </div>
-    <div class="ty-steps">
-
-      <div class="ty-step hot">
-        <div class="ty-head"><div class="ty-n">1</div><h3>Take your phone off silent, right now</h3></div>
-        <p>Most people miss our call because their phone was face down on Do Not Disturb. Thirty seconds now saves your spot:</p>
-        <div class="pills">
-          <span class="pill"><span class="pill-check">&#10003;</span> Do Not Disturb OFF</span>
-          <span class="pill"><span class="pill-check">&#10003;</span> Silent mode OFF</span>
-          <span class="pill"><span class="pill-check">&#10003;</span> Ringer volume up</span>
-          <span class="pill"><span class="pill-check">&#10003;</span> Phone unlocked and next to you</span>
-          <span class="pill"><span class="pill-check">&#10003;</span> Answer unknown numbers</span>
-        </div>
-        <p style="margin-top:16px"><b>iPhone:</b> swipe down from the top right, tap the moon icon so it goes dark. <b>Android:</b> swipe down, turn off Do Not Disturb.</p>
+  <header>
+    <svg width="25" height="23" viewBox="0 0 27 25" aria-hidden="true"><path fill="currentColor" d="M0 24L10 1H16L6 24ZM10 24L18 6L27 24H20L18 19L16 24Z"/></svg>
+    The AI Agency Builder
+  </header>
+  <main>
+    <section class="welcome" aria-labelledby="call">
+      <div class="intro">
+        <p class="confirmed">
+          <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="currentColor"/><path d="M5 10L9 14L15 6" stroke="#0a0a0a" stroke-width="2" fill="none"/></svg>
+          We’ve got your details.
+        </p>
+        <h1 id="call">Keep your phone close, <span>we’ll call you soon.</span></h1>
+        <p>The full AI Agency course and Jarvis setup are <strong>free.</strong> The platform you need to run Jarvis costs <strong>about $50 a month.</strong></p>
       </div>
+      <figure>
+        <video controls playsinline preload="none" data-wistia="xtne2eneiq" poster="/thank-you-new/media/program.jpg" src="/thank-you-new/media/program.mp4" aria-labelledby="overview">
+          <track kind="captions" srclang="en" label="English" src="/thank-you-new/media/program.vtt">
+        </video>
+        <figcaption id="overview">How Jarvis finds leads and builds demos <time datetime="PT2M31S">2:31</time></figcaption>
+      </figure>
+    </section>
 
-      <div class="ty-step hot">
-        <div class="ty-head"><div class="ty-n">2</div><h3>Pick up when we call</h3></div>
-        <p>You'll get a text first, then a call. Unknown number, that's us, not spam. <b>Pick it up.</b></p>
-        <p>The call is about 15 minutes. Be somewhere you can talk with your laptop ready. We build your AI Super Agent with you live and give you access to the course.</p>
-        <p><b>Miss the call and your spot is gone.</b> We only hold spots for people we can actually get on the phone.</p>
+    <div class="facts">
+      <section>
+        <h2>On the call</h2>
+        <p>We’ll check the fit, plan how to land your first client and show you the full cost. If you’re ready, we’ll set up Jarvis together.</p>
+      </section>
+      <section>
+        <h2>What’s the catch?</h2>
+        <p>You pay the platform directly. They pay me as a partner when you build on it. That’s how I give you the course for free.</p>
+      </section>
+      <section>
+        <h2>Bad time?</h2>
+        <p>Allow about 15 minutes and grab your laptop if you can. Busy or waiting for payday? Tell us when to call back.</p>
+      </section>
+    </div>
+
+    <section class="proof" aria-labelledby="students">
+      <h2 id="students">Hear from our students.</h2>
+      <p>These are their own experiences. Results vary.</p>
+      <div class="stories">
+        <figure>
+          <video controls playsinline preload="none" data-wistia="zxdmzn1j5o" poster="/thank-you-new/media/janardan.jpg" src="/thank-you-new/media/janardan.mp4" aria-labelledby="janardan">
+            <track kind="captions" srclang="en" label="English" src="/thank-you-new/media/janardan.vtt">
+          </video>
+          <figcaption id="janardan">Janardan’s first client <time datetime="PT42S">0:42</time></figcaption>
+        </figure>
+        <figure>
+          <video controls playsinline preload="none" data-wistia="grg0r2src2" poster="/thank-you-new/media/jordan.jpg" src="/thank-you-new/media/jordan.mp4" aria-labelledby="jordan">
+            <track kind="captions" srclang="en" label="English" src="/thank-you-new/media/jordan.vtt">
+          </video>
+          <figcaption id="jordan">Jordan on setting up Jarvis <time datetime="PT34S">0:34</time></figcaption>
+        </figure>
       </div>
-
-      <div class="ty-step">
-        <div class="ty-head"><div class="ty-n">3</div><h3>While you wait, see what you're getting</h3></div>
-        <p>Keep this page open and your phone in your hand. Here's exactly what my team is about to unlock for you.</p>
-        <div class="modules">
-          <div class="mod-head"><b>The $5,500 AI Agency Course</b><span>6 PARTS</span></div>
-          <div class="mod"><div class="mod-n">1</div><div class="mod-t">Build your own AI Super Agent (Jarvis)</div></div>
-          <div class="mod"><div class="mod-n">2</div><div class="mod-t">The full AI Agency course, zero to your first paying client</div></div>
-          <div class="mod"><div class="mod-n">3</div><div class="mod-t">Service one: AI websites</div></div>
-          <div class="mod"><div class="mod-n">4</div><div class="mod-t">Service two: an AI receptionist</div></div>
-          <div class="mod"><div class="mod-n">5</div><div class="mod-t">Service three: property video walkthroughs</div></div>
-          <div class="mod"><div class="mod-n">6</div><div class="mod-t">The private community</div></div>
-        </div>
+      <div class="messages">
+        <img src="/thank-you-new/media/s26.webp" width="640" height="287" loading="lazy" alt="A student says they called their first company yesterday and sent the owner a demo website this morning.">
+        <img src="/thank-you-new/media/s09.webp" width="640" height="505" loading="lazy" alt="A student tells Blake they have a warm lead and a meeting tomorrow at 10.30 am.">
       </div>
+    </section>
 
-    </div>
-  </div>
-</section>
-
-<!-- VIDEO TESTIMONIALS (Rohen, 31 Oct 2026): 3 portrait + 3 landscape videos, same as the landing page. -->
-<section style="padding-top:12px">
-  <div class="wrap">
-    <style>
-/* Video testimonials: staggered 3-column masonry (desktop), bento (mobile) */
-.vt-wrapper{position:relative;margin:34px auto 0;max-width:880px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:start;padding-bottom:56px}
-
-/* Featured testimonial (Sarhan, 12 Nov): newest video first, centred on its own row above the grid. */
-.vt-card.feat{grid-column:1/-1;justify-self:center;width:min(320px,100%);margin-bottom:6px}
-.vt-wrapper::before{content:"";position:absolute;inset:8% 6% 14%;background:radial-gradient(60% 55% at 50% 45%,rgba(50,208,159,.20),transparent 70%);filter:blur(40px);z-index:0;pointer-events:none}
-.vt-col{position:relative;z-index:1;display:flex;flex-direction:column;gap:20px}
-.vt-col2{margin-top:56px}
-.vt-card{position:relative;border-radius:18px;padding:1px;background:linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,.04) 40%,rgba(50,208,159,.35));box-shadow:0 18px 40px rgba(0,0,0,.45);transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s}
-.vt-card:hover{transform:translateY(-5px);box-shadow:0 24px 50px rgba(0,0,0,.5),0 0 0 1px rgba(50,208,159,.5),0 0 40px rgba(50,208,159,.25)}
-.vt-card.playing{background:linear-gradient(160deg,#32d09f,rgba(50,208,159,.35));box-shadow:0 0 0 1px rgba(50,208,159,.6),0 0 50px rgba(50,208,159,.3);transform:none}
-.vt-frame{position:relative;border-radius:17px;overflow:hidden;background:#000 center/cover no-repeat}
-.vt-frame::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25),transparent 30%,transparent 65%,rgba(0,0,0,.35));pointer-events:none;transition:opacity .3s}
-.vt-card.playing .vt-frame::after{opacity:0}
-.vt-card.port .vt-frame{aspect-ratio:9/16}
-.vt-card.land .vt-frame{aspect-ratio:16/9}
-.vt-frame wistia-player{width:100%;display:block;position:relative;z-index:1}
-.vt-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:50%;border:0;cursor:pointer;background:var(--green,#32d09f);display:flex;align-items:center;justify-content:center;padding-left:3px;box-shadow:0 8px 24px rgba(0,0,0,.45);z-index:3;transition:transform .25s}
-.vt-play::before{content:"";position:absolute;inset:-8px;border-radius:50%;border:2px solid rgba(50,208,159,.55);animation:vtPulse 2.2s ease-out infinite}
-@keyframes vtPulse{0%{transform:scale(.85);opacity:.9}100%{transform:scale(1.45);opacity:0}}
-.vt-card:hover .vt-play{transform:translate(-50%,-50%) scale(1.08)}
-.vt-card.land .vt-play{width:48px;height:48px}
-.vt-dur{position:absolute;top:10px;right:10px;z-index:3;background:rgba(0,0,0,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#fff;font-size:.72rem;font-weight:800;padding:3px 9px;border-radius:99px;letter-spacing:.04em;border:1px solid rgba(255,255,255,.12)}
-.vt-card.playing .vt-play,.vt-card.playing .vt-dur{display:none}
-@media (prefers-reduced-motion:reduce){.vt-play::before{animation:none}.vt-card{transition:none}}
-@media(max-width:767px){
-  .vt-wrapper{grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;padding-bottom:0;margin-top:26px}
-  .vt-col{display:contents}
-  .vt-card.p1,.vt-card.p2,.vt-card.p3{grid-column:span 2}
-  .vt-card.l1{grid-column:1/-1}
-  .vt-card.l2,.vt-card.l3{grid-column:span 3}
-  .vt-card.feat{order:0;grid-column:1/-1;width:min(280px,100%)}.vt-card.p1{order:1}.vt-card.p2{order:2}.vt-card.p3{order:3}.vt-card.l1{order:4}.vt-card.l2{order:5}.vt-card.l3{order:6}
-  .vt-card{border-radius:13px}.vt-frame{border-radius:12px}
-  .vt-play{width:42px;height:42px}.vt-card.land .vt-play{width:42px;height:42px}.vt-card.l1 .vt-play{width:54px;height:54px}
-  .vt-dur{top:6px;right:6px;font-size:.62rem;padding:2px 7px}
-  .vt-card:hover{transform:none}
-}
-</style>
-    <div class="center">
-      <div class="tag">Real students</div>
-      <h2>Hear it <span class="g">from them.</span></h2>
-      <p class="lede">Real people who started with nothing extra, just the course and their own Jarvis.</p>
-    </div>
-    <div id="video-testimonials" class="vt-wrapper"><div class="vt-card port feat" data-media="lift4pyhx1" data-aspect="0.5625"><div class="vt-frame" style="background-image:url('https://embed-ssl.wistia.com/deliveries/722129227d2774bd5568640ecdab23aa273fbf69.jpg?image_crop_resized=720x1280')"><span class="vt-dur">1:23</span><button class="vt-play" type="button" aria-label="Play testimonial"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="#fff"/></svg></button></div></div><div class="vt-col vt-col1"><div class="vt-card port p1" data-media="jhp5nmgpr5" data-aspect="0.5625"><div class="vt-frame" style="background-image:url('https://embed-ssl.wistia.com/deliveries/d44b9395289c5292e52e04da57c506c0e635ca37.jpg?image_crop_resized=720x1280')"><span class="vt-dur">1:35</span><button class="vt-play" type="button" aria-label="Play testimonial"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="#fff"/></svg></button></div></div><div class="vt-card land l1" data-media="grg0r2src2" data-aspect="1.7777777777777777"><div class="vt-frame" style="background-image:url('https://embed-ssl.wistia.com/deliveries/837a66a04d10a75342f18f647f252e63badbce11.jpg?image_crop_resized=1280x720')"><span class="vt-dur">0:34</span><button class="vt-play" type="button" aria-label="Play testimonial"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="#fff"/></svg></button></div></div></div><div class="vt-col vt-col2"><div class="vt-card port p2" data-media="5ozgesvxk9" data-aspect="0.5625"><div class="vt-frame" style="background-image:url('https://embed-ssl.wistia.com/deliveries/f6e81c10c19ec24b98d7c2965c2486d61cd551b7.jpg?image_crop_resized=720x1280')"><span class="vt-dur">3:02</span><button class="vt-play" type="button" aria-label="Play testimonial"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="#fff"/></svg></button></div></div><div class="vt-card land l2" data-media="zxdmzn1j5o" data-aspect="1.7777777777777777"><div class="vt-frame" style="background-image:url('https://embed-ssl.wistia.com/deliveries/8ffb010eee03816d9c88daa82266798a3471cdcb.jpg?image_crop_resized=1280x720')"><span class="vt-dur">0:42</span><button class="vt-play" type="button" aria-label="Play testimonial"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="#fff"/></svg></button></div></div></div><div class="vt-col vt-col3"><div class="vt-card port p3" data-media="nzqmjisr2u" data-aspect="0.5625"><div class="vt-frame" style="background-image:url('https://embed-ssl.wistia.com/deliveries/ab4f43c0b5307127170720efb2e620a99b6ec69c.jpg?image_crop_resized=720x1280')"><span class="vt-dur">0:49</span><button class="vt-play" type="button" aria-label="Play testimonial"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="#fff"/></svg></button></div></div><div class="vt-card land l3" data-media="8tlq1evctg" data-aspect="1.7777777777777777"><div class="vt-frame" style="background-image:url('https://embed-ssl.wistia.com/deliveries/b68030fb08cd3d3e0ca7a7b0d26269e07f0f30d0.jpg?image_crop_resized=1280x720')"><span class="vt-dur">0:39</span><button class="vt-play" type="button" aria-label="Play testimonial"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="#fff"/></svg></button></div></div></div></div>
-  </div>
-</section>
-<script>
-(function(){
-  var sec=document.getElementById('video-testimonials'); if(!sec) return;
-  var cards=[].slice.call(sec.querySelectorAll('.vt-card'));
-  function player(c){
-    var p=c.querySelector('wistia-player'); if(p) return p;
-    var id=c.getAttribute('data-media');
-    var s=document.createElement('script'); s.src='https://fast.wistia.com/embed/'+id+'.js'; s.async=true; s.type='module'; document.head.appendChild(s);
-    p=document.createElement('wistia-player');
-    p.setAttribute('media-id',id); p.setAttribute('aspect',c.getAttribute('data-aspect'));
-    p.setAttribute('player-color','32d09f'); p.setAttribute('controls-visible-on-load','false'); p.setAttribute('big-play-button','false');
-    p.addEventListener('play',function(){ c.classList.add('playing'); cards.forEach(function(o){ if(o!==c){ var q=o.querySelector('wistia-player'); if(q){ try{ q.pause(); }catch(e){} } } }); });
-    c.querySelector('.vt-frame').appendChild(p);
-    return p;
-  }
-  if('IntersectionObserver' in window){
-    var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ player(e.target); io.unobserve(e.target); } }); },{rootMargin:'300px'});
-    cards.forEach(function(c){ io.observe(c); });
-  } else cards.forEach(player);
-  cards.forEach(function(c){
-    c.querySelector('.vt-play').addEventListener('click',function(){
-      var p=player(c); c.classList.add('playing');
-      var go=function(){ try{ var r=p.play(); if(r&&r.catch) r.catch(function(){}); }catch(e){} };
-      if(window.customElements) customElements.whenDefined('wistia-player').then(function(){ setTimeout(go,50); }); else go();
-    });
-  });
-})();
-</script>
-
-<section style="padding-top:12px">
-  <div class="wrap">
-    <div class="center">
-      <div class="tag">Wins from our students</div>
-      <h2>Real students, <span class="g">real results.</span></h2>
-      <p class="lede">These students all answered the call. They used the exact same system you're about to get access to.</p>
-    </div>
-
-    <div class="wins-marquee">
-      <div class="wins-row"><div class="wins-track ltr"><div class="win-tile"><img src="/vsl-img/students/s01.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s02.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s03.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s04.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s05.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s06.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s07.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s08.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s09.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s10.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s11.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s12.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s13.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s01.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s02.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s03.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s04.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s05.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s06.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s07.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s08.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s09.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s10.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s11.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s12.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s13.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div></div></div>
-      <div class="wins-row"><div class="wins-track rtl"><div class="win-tile"><img src="/vsl-img/students/s14.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s15.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s16.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s17.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s18.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s19.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s21.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s22.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s23.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s24.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s25.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s26.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s27.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s28.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s29.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s30.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s31.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s32.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s33.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s34.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s14.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s15.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s16.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s17.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s18.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s19.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s21.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s22.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s23.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s24.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s25.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s26.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s27.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s28.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s29.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s30.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s31.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s32.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s33.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s34.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div></div></div>
-    </div>
-  </div>
-</section>
-
-<section style="padding-top:0;padding-bottom:0">
-  <div class="wrap">
-    <div class="remember">
-      <h3><span class="g">One thing to remember</span></h3>
-      <p>Your phone is going to ring in the next few minutes from a number you don't know. <b>Answer it.</b> That call is the whole difference between getting set up and watching your spot go to somebody else.</p>
-    </div>
-  </div>
-</section>
-
-<footer>
-  <div class="wrap">
-    <p>&copy; 2026 BS Group Holdings Pty Ltd trading as The AI Agency Builder. All rights reserved.</p>
-    <p style="margin-top:8px"><a href="/terms/">Terms</a> &middot; <a href="/privacy/">Privacy</a></p>
-  </div>
-</footer>
-
+    <section class="faq" aria-labelledby="questions">
+      <h2 id="questions">Before we call.</h2>
+      <details>
+        <summary>Should I sign up for the platform now?</summary>
+        <p>No. Wait for our call. We’ll show you what’s due today and what renews each month before you decide.</p>
+      </details>
+      <details>
+        <summary>What’s in the course?</summary>
+        <p>Pick one of three services to sell. Websites, AI receptionists or property video walkthroughs. You get the prompts, call scripts and step-by-step lessons.</p>
+        <video controls playsinline preload="none" data-wistia="f7j6le4yv1" poster="/thank-you-new/media/course.jpg" src="/thank-you-new/media/course.mp4" aria-label="Blake on what’s in the course">
+          <track kind="captions" srclang="en" label="English" src="/thank-you-new/media/course.vtt">
+        </video>
+      </details>
+      <details>
+        <summary>What do I actually have to do?</summary>
+        <p>Jarvis finds businesses and builds the demo. You call the owner, show it to them and ask what they’d change. No coding needed.</p>
+      </details>
+      <details>
+        <summary>What if I get stuck?</summary>
+        <p>Drop your question in Discord. Blake, the team and other students are in there.</p>
+        <video controls playsinline preload="none" data-wistia="xhgytp8qdl" poster="/thank-you-new/media/support.jpg" src="/thank-you-new/media/support.mp4" aria-label="Blake on getting help in Discord">
+          <track kind="captions" srclang="en" label="English" src="/thank-you-new/media/support.vtt">
+        </video>
+      </details>
+    </section>
+  </main>
+  <footer>
+    <a href="https://discord.gg/4qpeDST4RN" target="_blank" rel="noopener noreferrer">Join the Discord <span aria-hidden="true">↗</span></a>
+    <h2>Pick up when we call.</h2>
+    <p>Turn off silent mode and Do Not Disturb. It might be a number you don’t recognise.</p>
+    <nav aria-label="Legal"><a href="/terms/">Terms</a><a href="/privacy/">Privacy</a></nav>
+  </footer>
 </body>
 </html>
