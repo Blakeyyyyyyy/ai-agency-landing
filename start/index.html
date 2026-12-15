@@ -87,9 +87,12 @@ footer a{color:var(--green)}
   // still send them on, so a signup is never blocked.
   var API='https://blake-discord-relay.vercel.app/api/start-submit';
   var q=new URLSearchParams(location.search), s=(q.get('s')||'').slice(0,60), l=(q.get('l')||'').slice(0,80);
-  // sharedid = the closer's name, which is how a sale is credited to them (Sarhan, 15 Dec 2026). No name in the link = no sharedid.
-  var who=s.replace(/[^A-Za-z]/g,'').slice(0,30).toLowerCase(); who=who.charAt(0).toUpperCase()+who.slice(1);
-  var NEXT='https://re.aistorebuilder.com/base44?subid=ai-agency-builder'+(who?'&sharedid='+who:'');
+  // Same link as the closers' own personal links (Sarhan, 15 Dec 2026): the incognito link + sharedid = the closer's roster
+  // name, which is how a sale is credited to them. ALIAS = people whose Close first name is not their roster name; keep in
+  // step with CLOSER_ALIAS in the relay's _start.js. No name in the link = no sharedid.
+  var ALIAS={arman:'Armaan',ashton:'Ash',samuel:'Sam'};
+  var who=s.replace(/[^A-Za-z]/g,'').slice(0,30).toLowerCase(); who=ALIAS[who]||(who.charAt(0).toUpperCase()+who.slice(1));
+  var NEXT='https://base44.affcon.io/?subid=ai-agency-builder'+(who?'&sharedid='+who:'');
   var f=document.getElementById('f'), btn=document.getElementById('go'), ferr=document.getElementById('formerr'), em=document.getElementById('email');
   function bad(on){ document.getElementById('e-email').classList.toggle('on',on); em.classList.toggle('bad',on); }
   var busy=false, gone=false;
