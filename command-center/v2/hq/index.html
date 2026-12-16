@@ -94,7 +94,7 @@ pre.txt{white-space:pre-wrap;font-family:ui-monospace,Menlo,monospace;font-size:
 'use strict';
 var API='https://blake-discord-relay.vercel.app/api/cc2';
 var K='cc2_session';
-var S={tab:localStorage.getItem('cc2_hq_tab')||'overview',d:{},which:'today',vf:{status:'',rep:''},timer:null};
+var S={tab:localStorage.getItem('cc2_hq_tab')||'overview',d:{},which:'today',vf:{status:'',rep:'',all:false},timer:null};
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function usd(n,dp){if(n==null||isNaN(n))return '-';n=Number(n);return '$'+n.toLocaleString('en-US',{minimumFractionDigits:dp||0,maximumFractionDigits:dp||0});}
@@ -230,7 +230,7 @@ function vVerification(d){
   var rows=d.rows.filter(function(r){return (!S.vf.status||r.status===S.vf.status)&&(!S.vf.rep||r.rep===S.vf.rep);}).sort(function(a,b){return a.date<b.date?1:-1;});
   h+='<div class="panel wrapx"><h3>Sales <span>'+['','Verified','Pending','Not verified'].map(function(s){return '<span class="chip '+(S.vf.status===s?'on':'')+'" data-vs="'+s+'">'+(s||'All')+'</span>';}).join('')+(S.vf.rep?'<span class="chip on" data-rep="">'+esc(S.vf.rep)+' x</span>':'')+'</span></h3>'+
     '<table><tr><th>Day</th><th>Closer</th><th>Lead</th><th>Plan</th><th>Status</th><th>Why / match</th><th class="num">Revenue</th><th class="num">Commission</th><th class="num">Payable</th></tr>'+
-    rows.slice(0,300).map(function(r){return '<tr><td>'+esc(sd(r.date))+'</td><td><b>'+esc(r.rep)+'</b></td><td>'+esc(r.lead)+'</td><td>'+esc(r.plan)+(r.planDiffers?' <span class="tag a">Base44: '+esc(r.verifiedPlan)+'</span>':'')+'</td><td><span class="tag '+(r.status==='Verified'?'g':r.status==='Pending'?'a':'r')+'">'+esc(r.status)+'</span></td><td class="sub">'+esc(r.why||r.confidence||'')+'</td><td class="num">'+usd(r.revenue)+'</td><td class="num">'+usd(r.commission,2)+'</td><td class="num">'+usd(r.payable,2)+'</td></tr>';}).join('')+'</table>'+(rows.length>300?'<div class="sub">Showing 300 of '+rows.length+'</div>':'')+'</div>';
+    rows.slice(0,S.vf.all?1000:60).map(function(r){return '<tr><td>'+esc(sd(r.date))+'</td><td><b>'+esc(r.rep)+'</b></td><td>'+esc(r.lead)+'</td><td>'+esc(r.plan)+(r.planDiffers?' <span class="tag a">Base44: '+esc(r.verifiedPlan)+'</span>':'')+'</td><td><span class="tag '+(r.status==='Verified'?'g':r.status==='Pending'?'a':'r')+'">'+esc(r.status)+'</span></td><td class="sub">'+esc(r.why||r.confidence||'')+'</td><td class="num">'+usd(r.revenue)+'</td><td class="num">'+usd(r.commission,2)+'</td><td class="num">'+usd(r.payable,2)+'</td></tr>';}).join('')+'</table>'+(rows.length>60?'<div style="margin-top:10px"><button class="btn" id="vall">'+(S.vf.all?'Show the latest 60':'Show all '+rows.length)+'</button></div>':'')+'</div>';
   var U=d.unattributed.filter(function(u){return !u.decided&&!u.reversed;});
   h+='<div class="panel wrapx"><h3>Unattributed purchases <span class="tag n">'+U.length+' open</span></h3>'+(U.length?'<table><tr><th>Day</th><th>Plan</th><th>Country</th><th>Link</th><th class="num">Revenue</th><th class="num">Possible matches</th></tr>'+U.slice(0,100).map(function(u){return '<tr><td>'+esc(sd(u.date))+'</td><td>'+esc(u.plan)+'</td><td>'+esc(u.country)+'</td><td>'+esc(u.shared||'none')+'</td><td class="num">'+usd(u.revenue)+'</td><td class="num">'+u.matches+'</td></tr>';}).join('')+'</table><div class="sub" style="margin-top:8px">Assign and credit still happen on the current Command Center until cutover.</div>':'<div class="sub">None open.</div>')+'</div>';
   return h;
@@ -253,6 +253,7 @@ function openCloser(name){
 $('drawer').addEventListener('click',function(e){if(e.target.id==='drawer')$('drawer').classList.add('hide');});
 function bind(){
   if($('rf'))$('rf').onclick=function(){load(S.tab);};
+  if($('vall'))$('vall').onclick=function(){S.vf.all=!S.vf.all;render();};
   Array.prototype.forEach.call(document.querySelectorAll('[data-closer]'),function(r){r.onclick=function(){openCloser(r.getAttribute('data-closer'));};});
   Array.prototype.forEach.call(document.querySelectorAll('[data-which]'),function(b){b.onclick=function(){S.which=b.getAttribute('data-which');render();load('constraints');};});
   Array.prototype.forEach.call(document.querySelectorAll('[data-vs]'),function(b){b.onclick=function(){S.vf.status=b.getAttribute('data-vs');render();};});
