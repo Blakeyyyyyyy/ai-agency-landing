@@ -12,8 +12,14 @@ const error = byId('error');
 const params = new URLSearchParams(location.search);
 const campaign = params.get('utm_campaign');
 const market = campaign === 'hiring-br' ? 'BR' : campaign === 'hiring-us' ? 'US' : '';
+const isPaidSocial = params.get('utm_source') === 'meta' && params.get('utm_medium') === 'paid_social';
+// Some Feed IDs also belong to editor ads. Only match the current coach link, never a saved click.
+const crackedCoachAd = /^H-US(18|19|20)-(feed|story)$/;
 let current = 0;
 if (role === 'coach') {
+  if (isPaidSocial && market === 'US' && params.get('role') === 'coach' && crackedCoachAd.test(params.get('utm_content'))) {
+    document.querySelector('h1').textContent = 'Are you cracked at AI?';
+  }
   byId('brazil').hidden = market !== 'BR';
   byId('growth').textContent = growth.from + ' to ' + growth.to + ' in ' + growth.period;
   byId('reps').textContent = growth.reps;
@@ -29,9 +35,9 @@ function attribution() {
     onboarding: /^H-US(1[456]-feed|14-story)$/,
     editor: /^H-US(1[789]-feed|17-story)$/
   };
-  const valid = value => typeof value === 'string' && ads[role].test(value);
-  if (params.get('utm_source') === 'meta' && params.get('utm_medium') === 'paid_social' &&
-      valid(ad) && market === ad.slice(2,4)) {
+  const valid = value => typeof value === 'string' &&
+    (ads[role].test(value) || (role === 'coach' && crackedCoachAd.test(value)));
+  if (isPaidSocial && valid(ad) && market === ad.slice(2,4)) {
     const click = {ad, time: Date.now()};
     try { localStorage.setItem(key, JSON.stringify(click)); } catch {}
     return click;
