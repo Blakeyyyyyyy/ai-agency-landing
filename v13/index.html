@@ -155,6 +155,14 @@ fetch('https://blake-discord-relay.vercel.app/api/pixel-config').then(function(r
 .tfeat blockquote{color:var(--dim);margin:10px 0 8px}
 .tgrid2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:22px}
 .tgrid2 .tcard.port{max-width:220px}
+.tgrid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:16px;margin-top:20px;align-items:stretch}
+.tbig{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column}
+.tbig .tcard{width:100%;max-width:270px;margin:0 auto}
+.tbig .who{margin-top:12px;padding:0 4px}.tbig .money{color:var(--green);font-size:1.45rem;font-weight:900;line-height:1.15}
+.tbig blockquote{color:var(--dim);margin:10px 0 0;font-size:.92rem}
+.tlist{display:grid;gap:12px;grid-auto-rows:1fr}
+.trow{display:grid;grid-template-columns:170px 1fr;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px}
+.trow .tname{margin:0}.trow .tname span{color:var(--green);font-weight:700;font-size:.84rem}
 .tname{margin-top:8px}.tname b{display:block}.tname span{color:var(--mute);font-size:.85rem}
 .req{list-style:none;margin-top:14px}.req li{display:flex;padding:6px 0;color:var(--dim)}
 .not3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
@@ -185,7 +193,9 @@ fetch('https://blake-discord-relay.vercel.app/api/pixel-config').then(function(r
   .top .wrap{padding-bottom:30px}
 }
 @media(max-width:640px){
-  .parts,.two,.findrow,.tfeat,.tgrid2,.not3,.instr,.endcard{grid-template-columns:1fr}
+  .parts,.two,.findrow,.tfeat,.tgrid2,.tgrid,.not3,.instr,.endcard{grid-template-columns:1fr}
+  .tlist{grid-auto-rows:auto}
+  .tbig .tcard{max-width:340px}
   .findrow .demo-video{max-width:300px;margin:0 auto}
   .instr img{max-width:260px}
   .tgrid2 .tcard.port{max-width:none}
@@ -274,11 +284,10 @@ fetch('https://blake-discord-relay.vercel.app/api/pixel-config').then(function(r
   <div class="block" id="students">
     <h2>Hear It From Them</h2>
     <p class="lead">Real people who started with nothing extra, just the course and their own Jarvis.</p>
-    <div class="tfeat">
-      <div class="tcard port " data-media="lift4pyhx1" data-aspect="0.5625"><div class="wbox" data-poster-media="lift4pyhx1" data-poster-size="720x1280" style="background:center/cover no-repeat #000"><span class="vt-dur">1:23</span><button class="vt-play" type="button" aria-label="Play video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="#04140f"/></svg></button></div></div>
-      <div><div class="tname" style="margin:0 0 8px"><b>Ash</b><span>On a call with Blake</span></div><div class="money">$7,700 USD in her first 8 days</div><div class="disclaim">Self reported student results. Individual results vary and are not typical.</div><blockquote>"So far, I&#x27;ve made $7,700 in a week. My day was done before 12 o&#x27;clock, my client invoices were sent, and I had the rest of the afternoon to spend with my kid."</blockquote></div>
+    <div class="tgrid">
+      <div class="tbig"><div class="tcard port" data-tmedia="lift4pyhx1" data-tcap="Ash: Blake (on camera) on a call with Ash, her camera off" role="button" tabindex="0" aria-label="Play video: Blake (on camera) on a call with Ash, her camera off" data-aspect="0.5625"><div class="wbox" data-poster-media="lift4pyhx1" data-poster-size="720x1280" style="background:center/cover no-repeat #000"><span class="vt-dur">1:23</span><span class="vt-play" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="#04140f"/></svg></span><span class="vt-label">Blake (on camera) on a call with Ash, her camera off</span></div></div><div class="who"><div class="tname" style="margin:0 0 6px"><b>Ash</b></div><div class="money">$7,700 USD in her first 8 days</div><div class="disclaim">Self reported student results. Individual results vary and are not typical.</div><blockquote>"So far, I&#x27;ve made $7,700 in a week. My day was done before 12 o&#x27;clock, my client invoices were sent, and I had the rest of the afternoon to spend with my kid."</blockquote></div></div>
+      <div class="tlist"><div class="trow"><div class="tcard land" data-tmedia="zxdmzn1j5o" data-tcap="Janardan: first client, closed at a cafe" role="button" tabindex="0" aria-label="Play video" data-aspect="1.7778"><div class="wbox" data-poster-media="zxdmzn1j5o" data-poster-size="1280x720" style="background:center/cover no-repeat #000"><span class="vt-dur">0:42</span><span class="vt-play" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="#04140f"/></svg></span></div></div><div class="tname"><b>Janardan</b><span>First client, closed at a cafe</span></div></div><div class="trow"><div class="tcard land" data-tmedia="8tlq1evctg" data-tcap="Vikram: building his agency around school" role="button" tabindex="0" aria-label="Play video" data-aspect="1.7778"><div class="wbox" data-poster-media="8tlq1evctg" data-poster-size="1280x720" style="background:center/cover no-repeat #000"><span class="vt-dur">0:39</span><span class="vt-play" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="#04140f"/></svg></span></div></div><div class="tname"><b>Vikram</b><span>Building his agency around school</span></div></div><div class="trow"><div class="tcard land" data-tmedia="grg0r2src2" data-tcap="Jordan: halfway in, with his own Jarvis" role="button" tabindex="0" aria-label="Play video" data-aspect="1.7778"><div class="wbox" data-poster-media="grg0r2src2" data-poster-size="1280x720" style="background:center/cover no-repeat #000"><span class="vt-dur">0:34</span><span class="vt-play" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="#04140f"/></svg></span></div></div><div class="tname"><b>Jordan</b><span>Halfway in, with his own Jarvis</span></div></div><div class="trow"><div class="tcard land timg" data-timg="/confirm/assets/ty.jpg" data-alt="Ty Ingleton&#x27;s original message: closed a $1,200 AI receptionist with a monthly retainer" data-tcap="Ty Ingleton: $1,200 AI receptionist + monthly retainer" role="button" tabindex="0" aria-label="Open Ty Ingleton&#x27;s message"><div class="wbox"><img src="/confirm/assets/ty.jpg" alt="Ty Ingleton&#x27;s original message: closed a $1,200 AI receptionist with a monthly retainer" loading="lazy"><span class="vt-dur">Message</span></div></div><div class="tname"><b>Ty Ingleton</b><span>$1,200 AI receptionist + monthly retainer</span></div></div></div>
     </div>
-    <div class="tgrid2"><div><div class="tcard land " data-media="zxdmzn1j5o" data-aspect="1.7778"><div class="wbox" data-poster-media="zxdmzn1j5o" data-poster-size="1280x720" style="background:center/cover no-repeat #000"><span class="vt-dur">0:42</span><button class="vt-play" type="button" aria-label="Play video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="#04140f"/></svg></button></div></div><div class="tname"><b>Janardan</b><span>First client, closed at a cafe</span></div></div><div><div class="tcard land " data-media="8tlq1evctg" data-aspect="1.7778"><div class="wbox" data-poster-media="8tlq1evctg" data-poster-size="1280x720" style="background:center/cover no-repeat #000"><span class="vt-dur">0:39</span><button class="vt-play" type="button" aria-label="Play video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="#04140f"/></svg></button></div></div><div class="tname"><b>Vikram</b><span>Building his agency around school</span></div></div><div><div class="tcard land " data-media="grg0r2src2" data-aspect="1.7778"><div class="wbox" data-poster-media="grg0r2src2" data-poster-size="1280x720" style="background:center/cover no-repeat #000"><span class="vt-dur">0:34</span><button class="vt-play" type="button" aria-label="Play video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="#04140f"/></svg></button></div></div><div class="tname"><b>Jordan</b><span>Halfway in, with his own Jarvis</span></div></div></div>
   </div>
 
   <div class="block">
@@ -500,5 +509,6 @@ fetch('https://blake-discord-relay.vercel.app/api/pixel-config').then(function(r
 </script>
 
 <script src="/lp-assets/claim.js"></script>
+<script src="/lp-assets/tmodal.js"></script>
 </body>
 </html>
