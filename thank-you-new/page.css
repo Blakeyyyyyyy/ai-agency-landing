@@ -15,7 +15,7 @@
   --space: clamp(48px, 6vw, 80px);
 }
 * { box-sizing: border-box; }
-[hidden] { display: none; }
+[hidden] { display: none !important; }
 body {
   margin: 0;
   -webkit-font-smoothing: antialiased;
