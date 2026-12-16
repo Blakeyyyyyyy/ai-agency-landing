@@ -1,6 +1,6 @@
 {
-  "coach": { "payLine": "Paid on performance. You earn a share of the program’s revenue.", "callTimes": "Live coaching calls during US hours" },
-  "sales": { "payLine": "" },
-  "onboarding": { "payLine": "" },
-  "editor": { "payLine": "" }
+  "coach": {
+    "payLine": "Paid on performance. You earn a share of the program’s revenue.",
+    "callTimes": "Live coaching calls during US hours"
+  }
 }

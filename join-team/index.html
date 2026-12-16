@@ -1,27 +1,67 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; form-action 'none'; base-uri 'none'; connect-src 'self'; img-src data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; form-action 'none'; base-uri 'none'; connect-src 'self'; img-src 'self' data:">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="data:,">
-<title>AI coach · The AI Agency Builder</title>
+<title>AI specialist · The AI Agency Builder</title>
 <link rel="stylesheet" href="/join-team/application.css">
 </head>
 <body>
 <div id="brazil" lang="pt-BR" hidden>Vaga remota. Mentorias em inglês no horário dos EUA. Candidate-se em inglês.</div>
-<header><div class="brand"><svg width="30" height="30" viewBox="0 0 48 48" aria-hidden="true"><path d="M1 42 20 6H30L11 42ZM17 42 33 12 38 22 28 42ZM34 42 41 28 48 42Z"/></svg>The AI Agency Builder</div><a href="/jobs/">All roles ↗</a></header>
+<header><img src="/masterclass/assets/blake-portrait-nov12.jpeg" width="40" height="40" alt="Blake">The AI Agency Builder</header>
 <main>
-<article>
-  <div class="market">AI coach　/　Remote　/　US calls</div>
-  <h1>Run coaching for our AI agency <span>community.<svg aria-hidden="true" viewBox="0 0 154 72" fill="none"><path d="M6 55C26 18 86 7 75 38S28 54 60 30C78 17 118 16 146 32M119 7L147 32L111 40" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></h1>
-  <p id="pay" hidden></p>
-  <p class="intro">I’m Blake. We went from <span id="growth"></span>. We’ve got <span id="reps"></span> sales reps. I’ll run the marketing. You run the coaching.</p>
-  <button id="apply" type="button" aria-controls="application" hidden>Apply now <span aria-hidden="true">↓</span></button>
-  <p>Say a member’s built an AI receptionist. It answers the phone but it won’t book a job. You jump on a call, pull it apart together and get that booking on the calendar.</p>
-  <p>Then you fix the lesson so the next person gets it right. You’ll lead live calls in English and shape the paid program with me.</p>
-</article>
+<div class="hero">
+  <article>
+    <h1>Are you <span class="line"><span class="accent">cracked</span> at AI?</span></h1>
+    <p class="intro">I’m looking for an AI specialist to run the AI side of The AI Agency Builder with me.</p>
+    <p>I bring the members, the marketing and the sales. You bring the brain, and take a share of the revenue.</p>
+    <button id="apply" type="button" aria-controls="application" hidden>Apply now <span aria-hidden="true">↓</span></button>
+    <p class="market">AI specialist · Remote · US hours · Revenue share</p>
+  </article>
+  <div>
+    <section class="deal">
+      <h2>The deal</h2>
+      <div class="split">
+        <div>
+          <h3>I bring</h3>
+          <ul><li>Paying members</li><li>The marketing</li><li><span id="reps"></span> sales reps</li></ul>
+        </div>
+        <div>
+          <h3>You bring</h3>
+          <ul><li>What’s new in AI</li><li>Systems that work in a real business</li><li>Live coaching</li></ul>
+        </div>
+      </div>
+      <h3>We split what it makes.</h3>
+      <p id="pay" hidden></p>
+    </section>
+    <p class="proof"><span id="growth"></span>.</p>
+  </div>
+</div>
+<div class="details">
+  <section>
+    <h2>This is you</h2>
+    <ul>
+      <li>You’ve run an AI agency, or worked inside one.</li>
+      <li>A new model drops and you already know which businesses need it.</li>
+      <li>You get marketing. Offers, leads, ads, follow-up.</li>
+      <li>You know how a business makes money, and what stops it growing.</li>
+      <li>You can explain it to a beginner on a live call.</li>
+    </ul>
+    <p>Not you if you’ve only watched the videos.</p>
+  </section>
+  <section>
+    <h2>What you’ll do</h2>
+    <ol>
+      <li><h3>Find it</h3>Test what’s new. Keep what’s useful for a business.</li>
+      <li><h3>Build it</h3>Turn it into something our members can sell.</li>
+      <li><h3>Teach it</h3>Run live calls, fix what’s broken and help them grow.</li>
+    </ol>
+  </section>
+</div>
 <div id="notice" role="status">Enable JavaScript to open the application.</div>
+<div class="application-area">
 <form id="application" hidden name="ai-coach-application" method="post" action="/join-team/done/"
       data-netlify="true" netlify-honeypot="bot-field" autocomplete="off" aria-label="Job application" novalidate>
 <label hidden>Leave blank<input name="bot-field" tabindex="-1" autocomplete="off"></label>
@@ -32,29 +72,27 @@
 <div class="progress" aria-live="polite">Your application <span id="count"></span></div>
 <div class="steps" aria-hidden="true"></div>
 <section>
-<h2>What have you built for a paying client?</h2>
-<p>Have a demo link ready. You’ll show us how it works next.</p>
-<fieldset aria-label="Client work">
-<label><input type="radio" name="shipped" value="agent" required>An AI agent</label>
-<label><input type="radio" name="shipped" value="automation" required>An automation</label>
-<label><input type="radio" name="shipped" value="both" required>Both</label>
-<label><input type="radio" name="shipped" value="none" required>No client projects yet</label>
+<h2>Have you run an AI agency?</h2>
+<fieldset aria-label="AI agency experience">
+<label><input type="radio" name="agency" value="owner" required>Ran one</label>
+<label><input type="radio" name="agency" value="team" required>Worked inside one</label>
+<label><input type="radio" name="agency" value="freelance" required>Freelanced</label>
+<label><input type="radio" name="agency" value="none" required>Not yet</label>
 </fieldset>
+<label><span id="experience">What did you do there?</span><textarea name="experience" maxlength="600" required></textarea></label>
 </section>
 <section hidden>
-<h2>Show me how it works.</h2>
-<p>Link to a demo or a screen recording. Use sample data and leave out client details. A personal build is fine too.</p>
+<h2>What’s the best thing you’ve built?</h2>
+<p>Personal builds are fine. Use sample data and leave out client details.</p>
 <label>Demo link anyone can open<input name="build" type="url" placeholder="https://" maxlength="2000" required></label>
-<label>Which tools did you use and how did you test it?<textarea name="tools" maxlength="600" required></textarea></label>
+<label>What did it change for the business?<textarea name="impact" maxlength="600" required></textarea></label>
 </section>
 <section hidden>
-<h2>Have you run an agency?</h2>
-<label>Your role<select name="agency" required><option value="">Choose one</option><option value="owner">I ran an AI or marketing agency</option><option value="team">I worked in an agency</option><option value="other">Other experience</option></select></label>
-<label>Tell me about a decision you made on a project and what happened next.<textarea name="decision" maxlength="600" required></textarea></label>
+<h2>What’s new in AI that a normal business should be using right now?</h2>
+<label>Pick one. Tell me who it’s for and what it does for them.<textarea name="recommendation" maxlength="600" required></textarea></label>
 </section>
 <section hidden>
-<h2>Talk a beginner through this.</h2>
-<p>They’ve connected the AI receptionist to a calendar. The test call ends and there’s no booking. What do you check first?</p>
+<h2>A member built a great AI receptionist. Nobody’s buying it. What do you tell them?</h2>
 <label>Write your reply to the member in English<textarea name="teaching" maxlength="600" required></textarea></label>
 </section>
 <section hidden>
@@ -79,6 +117,8 @@
 <button type="submit" id="next">Continue</button>
 </div>
 <p id="preview" hidden>Preview: nothing was sent</p>
-</form></main>
+</form>
+</div>
+</main>
 <script type="module" src="/join-team/application.js"></script>
 </body></html>

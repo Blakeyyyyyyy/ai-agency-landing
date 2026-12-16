@@ -13,30 +13,24 @@ const params = new URLSearchParams(location.search);
 const campaign = params.get('utm_campaign');
 const market = campaign === 'hiring-br' ? 'BR' : campaign === 'hiring-us' ? 'US' : '';
 const isPaidSocial = params.get('utm_source') === 'meta' && params.get('utm_medium') === 'paid_social';
-// Some Feed IDs also belong to editor ads. Only match the current coach link, never a saved click.
-const crackedCoachAd = /^H-US(18|19|20)-(feed|story)$/;
 let current = 0;
-if (role === 'coach') {
-  if (isPaidSocial && market === 'US' && params.get('role') === 'coach' && crackedCoachAd.test(params.get('utm_content'))) {
-    document.querySelector('h1').textContent = 'Are you cracked at AI?';
-  }
-  byId('brazil').hidden = market !== 'BR';
-  byId('growth').textContent = growth.from + ' to ' + growth.to + ' in ' + growth.period;
-  byId('reps').textContent = growth.reps;
-}
+byId('brazil').hidden = market !== 'BR';
+byId('growth').textContent = growth.from + ' to ' + growth.to + ' in ' + growth.period;
+byId('reps').textContent = growth.reps;
+form.querySelector('fieldset').addEventListener('change', () => {
+  byId('experience').textContent = form.elements.agency.value === 'none'
+    ? 'What have you worked on so far?' : 'What did you do there?';
+});
 
 // Keep only a recognised creative ID, placement and click time. Never save answers.
 function attribution() {
   const key = 'hiring.paidClick.' + role;
   const ad = params.get('utm_content');
-  const ads = {
-    coach: /^H-((US|BR)((0[1-9]|10|1[4-7])-feed|(0[1278]|1[46])-story|07-video)|BRR0[145]-feed)$/,
-    sales: /^(H-US(1[123]-feed|11-story)|S-US(1[4-7]-feed|1[46]-story))$/,
-    onboarding: /^H-US(1[456]-feed|14-story)$/,
-    editor: /^H-US(1[789]-feed|17-story)$/
-  };
-  const valid = value => typeof value === 'string' &&
-    (ads[role].test(value) || (role === 'coach' && crackedCoachAd.test(value)));
+  const specialist = /^H-(US|BR)(18|19|20)-(feed|story)$/;
+  const previous = /^H-((US|BR)((0[1-9]|10|1[4-7])-feed|(0[1278]|1[46])-story|07-video)|BRR0[145]-feed)$/;
+  const valid = value => typeof value === 'string' && (specialist.test(value) || previous.test(value));
+  // Earlier ads for other roles reused IDs. Ignore links explicitly tagged for them.
+  if (params.has('role') && params.get('role') !== role) return null;
   if (isPaidSocial && valid(ad) && market === ad.slice(2,4)) {
     const click = {ad, time: Date.now()};
     try { localStorage.setItem(key, JSON.stringify(click)); } catch {}
@@ -165,15 +159,10 @@ async function start() {
     const response = await fetch('/join-team/terms.json', {cache: 'no-store', credentials: 'omit'});
     if (!response.ok) throw Error();
     const {payLine, callTimes} = (await response.json())[role];
-    if (role === 'coach') {
-      if (!payLine.trim() || !callTimes.trim()) throw Error();
-      byId('schedule').textContent = callTimes + '. Tell us which times work for you.';
-    }
-    if (payLine.trim()) {
-      const pay = byId('pay');
-      pay.textContent = payLine;
-      pay.hidden = false;
-    }
+    if (!payLine.trim() || !callTimes.trim()) throw Error();
+    byId('schedule').textContent = callTimes + '. Tell us which times work for you.';
+    byId('pay').textContent = payLine;
+    byId('pay').hidden = false;
     // Netlify injects this on deploy. Fail closed if the form wasn't detected.
     if (production && form.elements.namedItem('form-name')?.value !== form.getAttribute('name')) {
       notice.textContent = 'The application form is unavailable. Please try again later.';
@@ -189,9 +178,4 @@ async function start() {
   }
 }
 
-// Paid links share /join-team/. Keep the original tags on the dedicated sales form.
-if (role === 'coach' && params.get('role') === 'sales') {
-  location.replace('/jobs/sales/' + location.search);
-} else {
-  start();
-}
+start();

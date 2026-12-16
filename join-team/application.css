@@ -1,79 +1,119 @@
-:root { --ink:#101010; --blue:#1744e8; --rule:#dadada; color:var(--ink); font:16px "Helvetica Neue", Arial, sans-serif }
+:root {
+  --ink:#10141d;
+  --muted:#465168;
+  --blue:#1f5eff;
+  --pale:#f3f6fc;
+  color:var(--ink);
+  font:16px/1.4 "Helvetica Neue",Arial,sans-serif;
+  letter-spacing:-.015em;
+}
 * { box-sizing:border-box }
 [hidden] { display:none!important }
-body,h1,h2,p,fieldset { margin:0 }
-a { color:inherit; text-underline-offset:.18em }
+body,h1,h2,h3,p,fieldset,ul,ol { margin:0 }
+fieldset,ul,ol { padding:0; border:0; list-style:none; min-width:0 }
+a { color:var(--blue); text-underline-offset:.18em }
 button,input,select,textarea { font:inherit }
 button,a,select,input[type=radio],input[type=checkbox] { cursor:pointer }
-:focus-visible { outline:3px solid currentColor; outline-offset:3px }
-#brazil { padding:12px 20px; background:var(--ink); color:white; text-align:center }
-header,.brand,.progress,.actions,button,nav a { display:flex; align-items:center; justify-content:space-between }
-header { padding:28px max(6vw,(100% - 1220px)/2); border-bottom:1px solid var(--rule) }
-header a,nav a { text-decoration:none }
-header a:hover,.return:hover,nav a:hover { color:var(--blue); text-decoration:underline }
-.brand { gap:10px; font-weight:700; font-size:20px; letter-spacing:-.04em }
-.brand svg { fill:var(--blue) }
-main { width:min(88%,1220px); margin:70px auto; display:grid; grid-template-columns:minmax(0,640fr) minmax(400px,490fr); gap:min(6.25vw,90px); align-items:start }
-.market,.progress { text-transform:uppercase; font-size:14px; font-weight:700; letter-spacing:.08em; line-height:20px }
-.market,.return,nav span { color:var(--blue) }
-h1 { font-size:clamp(46px,5.28vw,76px); line-height:1; letter-spacing:-.065em; margin:26px 0 0; text-wrap:balance }
-h1 span { position:relative; white-space:nowrap }
-h1 svg { width:1.9em; position:absolute; left:106%; top:.3em; color:var(--blue); transform:rotate(12deg) }
-article p { margin-top:18px; color:#555; font-size:19px; line-height:1.47; letter-spacing:-.012em }
-article .intro { margin-top:30px; font-size:22px; color:var(--ink); line-height:1.37; letter-spacing:-.02em }
-#pay { margin-top:22px; color:var(--blue); font-size:24px; font-weight:700; line-height:1.25; letter-spacing:-.03em; text-wrap:balance }
-#apply { display:none; background:var(--blue); color:white; margin:24px 0 30px; width:100% }
-form { background:var(--blue); color:white; padding:clamp(28px,2.78vw,40px); border-radius:18px; scroll-margin-top:18px; min-width:0 }
-.progress { letter-spacing:.06em }
-.steps { display:flex; margin:14px 0 34px }
-.steps i { background:#ffffff50; height:3px; flex:1 }
-.steps .filled { background:white }
-h2 { text-wrap:balance; font-size:32px; line-height:1.125; letter-spacing:-.04em; outline:none!important }
-form p { margin-top:12px; font-size:17px; line-height:1.42 }
-label { display:block; margin-top:20px; line-height:1.35 }
-fieldset { border:0; padding:0; min-width:0; margin-top:22px }
-fieldset label { display:flex; align-items:center; gap:14px; border:1px solid #ffffff95; border-radius:8px; padding:14px 18px; font-size:18px; margin-top:10px; cursor:pointer }
-fieldset label:hover { background:#ffffff16 }
-fieldset label:has(:checked) { background:white; color:var(--ink) }
-input,select,textarea { display:block; width:100%; border-radius:8px; border:0; padding:13px; margin-top:8px; background:white; color:var(--ink); min-width:0; font-size:16px }
-textarea { min-height:110px; resize:vertical }
-form :focus-visible { outline-color:white }
-fieldset label:focus-within { outline:2px solid white; outline-offset:3px }
-input[type=radio],input[type=checkbox] { width:19px; height:19px; flex:none; margin:0; accent-color:var(--ink) }
-.consent { display:flex; gap:12px }
-.consent,.fine,#preview { font-size:14px; line-height:1.45 }
-.actions { gap:16px; margin-top:26px }
-button { border:0; border-radius:8px; padding:18px 20px; font-size:18px; font-weight:700; color:var(--ink); background:white }
-button:hover { filter:brightness(.93) }
+:focus-visible { outline:3px solid var(--ink); outline-offset:3px }
+#brazil { padding:12px 20px; background:var(--pale); text-align:center }
+header,main { width:min(90%,1144px); margin:auto }
+header { display:flex; align-items:center; gap:10px; padding:44px 0 40px; font-size:19px; font-weight:700; letter-spacing:-.04em }
+header img { border-radius:50% }
+main { margin-bottom:80px }
+.hero,.details { display:grid; grid-template-columns:1fr 1.04fr; gap:6%; align-items:center }
+h1,h2,h3 { letter-spacing:-.05em; line-height:1.08; text-wrap:balance }
+h1 .line { display:inline-block }
+h1 { font-size:min(6.35vw,86px); letter-spacing:-.065em; line-height:.99 }
+h1 .accent,.details p,.details li::before,.progress { color:var(--blue) }
+article p { font-size:21px; color:var(--muted); margin-top:18px; text-wrap:pretty }
+article .intro { font-size:26px; font-weight:500; color:var(--ink); line-height:1.27; letter-spacing:-.025em; margin-top:24px }
+button,.return { display:flex; align-items:center; justify-content:center; gap:12px; min-height:56px; border:0; border-radius:14px; padding:14px 20px; font-size:18px; font-weight:700; background:var(--blue); color:white; text-decoration:none }
+button:hover,.return:hover { filter:brightness(.9) }
 button:disabled { cursor:wait }
+#apply,.return { margin-top:30px; width:235px; min-height:62px; font-size:21px }
+.market,.proof { font-size:16px; color:var(--muted); margin-top:16px }
+.deal,form { background:var(--pale); border-radius:32px }
+.deal { text-align:center; padding:34px 4% }
+h2 { font-size:40px }
+.deal h3 { font-size:clamp(29px,2.7vw,36px); letter-spacing:-.04em }
+.split { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:26px 0; text-align:left }
+.split > div { padding:24px 10%; background:white; border-radius:20px; display:grid; grid-template-rows:subgrid; grid-row:span 4; row-gap:22px }
+.split > div:last-child { background:var(--blue); color:white }
+.split h3 { font-size:28px }
+.split ul { display:contents }
+.split > div:first-child li { align-self:center }
+.split li { font-size:clamp(17px,1.52vw,20px); line-height:1.3; font-weight:500; letter-spacing:-.025em }
+#pay { max-width:360px; margin:16px auto 0; font-size:19px; color:var(--muted); text-wrap:balance }
+.proof { text-align:center }
+.details { margin:84px auto; align-items:start; font-size:20px; letter-spacing:-.02em }
+.details h2 { margin-bottom:26px }
+.details li { position:relative }
+.details ul li { padding-left:32px; margin-bottom:18px }
+.details li::before { position:absolute; left:0; content:'✓'; font-weight:700 }
+.details p { font-size:18px; font-weight:700; margin-top:26px }
+.details ol { counter-reset:step }
+.details ol li { padding:20px 22px 20px 76px; margin-bottom:12px; border-radius:18px; background:var(--pale); font-size:18px; color:var(--muted); counter-increment:step }
+.details ol li::before { content:counter(step,decimal-leading-zero); font-size:23px; left:22px; line-height:1.1 }
+.details h3 { font-size:23px; color:var(--ink); letter-spacing:-.03em; margin-bottom:5px }
+/* Reserve space below short steps so the progress bar stays in place. */
+.application-area:has(form:not([hidden])) { min-height:calc(100svh - 84px) }
+form,#notice { max-width:640px; margin:auto; scroll-margin-top:20px }
+form { padding:40px }
+.progress,.actions { display:flex; align-items:center; justify-content:space-between; gap:16px }
+.progress { font-weight:700 }
+.steps { display:flex; margin:14px 0 28px; border-radius:6px; overflow:hidden; gap:4px }
+.steps i { background:#d6deee; height:6px; flex:1 }
+.steps .filled { background:var(--blue) }
+form h2 { font-size:34px; outline:none; letter-spacing:-.04em }
+form p { margin-top:12px; font-size:17px; color:var(--muted) }
+label { display:block; margin-top:20px; font-size:17px; font-weight:500 }
+fieldset { margin-top:20px }
+fieldset label { display:flex; align-items:center; gap:14px; border:1px solid #c1cce0; border-radius:12px; padding:13px 16px; font-size:18px; min-height:54px; font-weight:400; margin-top:10px; cursor:pointer; background:white }
+fieldset label:hover,fieldset label:has(:checked) { border-color:var(--blue) }
+fieldset label:has(:checked) { box-shadow:inset 0 0 0 1px var(--blue) }
+input,select,textarea { display:block; width:100%; border-radius:12px; border:1px solid #c1cce0; padding:13px; margin-top:8px; background:white; color:var(--ink); min-width:0; min-height:52px; font-size:16px; font-weight:400 }
+textarea { min-height:105px; resize:vertical }
+input[type=radio],input[type=checkbox] { width:20px; min-height:20px; height:20px; flex:none; margin:0; accent-color:var(--blue) }
+.consent { display:flex; gap:12px; cursor:pointer }
+.consent,.fine,#preview { font-size:15px; font-weight:400; line-height:1.45 }
+.actions { margin-top:24px }
 #next { flex:1 }
 #next::after { content:'→' }
-.back { padding:12px 0; font-size:16px; background:none; color:white; text-decoration:underline }
+.back { font-size:16px; background:none; color:var(--ink); padding:12px 6px; text-decoration:underline }
 #error { background:white; padding:12px; color:#8b1c18 }
-.single { display:block; max-width:760px }
-.single h1 { margin-bottom:40px }
-.return { display:inline-block; margin-top:32px; font-weight:700 }
-nav a { padding:28px 0; border-top:1px solid var(--rule); font-size:clamp(24px,3vw,40px); letter-spacing:-.045em; font-weight:700 }
-@media (max-width:950px) {
-  main { display:block; width:min(100% - 40px,590px); margin:36px auto }
-  header { padding:18px max(20px,(100% - 590px)/2); font-size:14px }
-  .brand { font-size:17px; gap:8px }
-  .market,.progress { font-size:12px }
-  h1 { font-size:clamp(36px,11.28vw,62px); margin-top:16px }
-  h1 svg { display:none }
-  #pay { font-size:20px; margin-top:16px }
-  article p { font-size:17px; margin-top:16px }
-  article .intro { font-size:19px; margin-top:18px }
-  #apply { display:flex }
-  form,#notice { margin-top:32px }
-  form { padding:24px 20px }
-  .steps { margin-bottom:26px }
-  h2 { font-size:28px }
-  fieldset label { font-size:17px; padding:14px }
-}
-@media (max-width:365px) {
-  .brand { font-size:15px }
-  .market { letter-spacing:.025em }
+#preview { text-align:center }
+.single { max-width:760px; margin-top:60px }
+.single h1 { margin-top:18px; font-size:clamp(42px,6vw,76px) }
+@media (max-width:960px) {
+  main,header { width:min(100% - 32px,555px) }
+  header { justify-content:center; padding:24px 0 32px; font-size:18px }
+  .hero,.details { display:block }
+  article { text-align:center; padding:0 5px }
+  h1 { font-size:min(14.3vw,84px) }
+  article .intro { font-size:20px; margin-top:22px }
+  article p { font-size:18px; margin-top:12px }
+  #apply,.return { width:100%; margin-top:24px; font-size:20px; min-height:60px }
+  .market { margin:14px 0 36px; font-size:clamp(12px,3.6vw,16px); letter-spacing:-.02em }
+  .deal { border-radius:24px; padding:24px 14px }
+  h2 { font-size:34px }
+  .deal h3 { font-size:26px }
+  .split { gap:8px; margin:18px 0 }
+  .split > div { padding:18px 8%; border-radius:16px; row-gap:16px }
+  .split h3 { font-size:22px }
+  .split li { font-size:clamp(15px,4.1vw,19px) }
+  #pay { font-size:17px; margin-top:12px }
+  .proof { font-size:15px }
+  .details { margin:46px 6px; font-size:18px }
+  .details h2 { margin-bottom:20px }
+  .details ul li { margin-bottom:14px; padding-left:28px }
+  .details p { margin-top:20px; font-size:16px }
+  .details section + section { margin-top:42px }
+  .details ol li { font-size:17px; padding:16px 16px 16px 60px }
+  .details ol li::before { left:16px }
+  form { padding:26px 18px; border-radius:22px }
+  form h2 { font-size:29px }
   .actions { gap:10px }
-  button { font-size:16px; padding:16px 12px }
+  button { padding:14px 10px; font-size:17px }
+  main { margin-bottom:64px }
+  .application-area:has(form:not([hidden])) { min-height:calc(100svh - 60px) }
 }
