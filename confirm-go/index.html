@@ -37,7 +37,8 @@ s.parentNode.insertBefore(t,s)}(window, document,'script',
     } catch(e) {}
   }
   fetch('https://blake-discord-relay.vercel.app/api/pixel-config').then(function(r){return r.json()}).then(function(d){
-    if(!d.pixelId) return;
+    // Preview builds must never send events to the live ad account.
+    if(!d.pixelId || /--[a-z0-9-]+\.netlify\.app$/.test(location.hostname)) return;
     fbq('init', d.pixelId);
     fbq('track', 'PageView');
     if(token) fbq('track', 'Lead', {ab_test:'paid', ab_variant:'A'}, {eventID:'lead-'+token});
