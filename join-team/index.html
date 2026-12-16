@@ -1,7 +1,9 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; form-action 'none'; base-uri 'none'; connect-src 'self'; img-src 'self' data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; style-src-attr 'unsafe-hashes' 'sha256-dH+oOZOdDv+MWU0F8bCZOoFHX0jFM4+bwNqOKujbv90='; script-src 'self'; form-action 'none'; base-uri 'none'; connect-src 'self'; img-src 'self' data:">
+<!-- The sole allowed style attribute is Netlify’s injected "position:fixed". -->
+<script src="/join-team/preview.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="data:,">
@@ -93,3 +95,4 @@
 </div>
 </main>
 <script type="module" src="/join-team/application.js"></script>
+</body></html>
