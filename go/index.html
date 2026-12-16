@@ -30,7 +30,7 @@
 // ---- 3-way paid page split: /go, /v12, /v13 (Sarhan, 16 Dec 2026) ----
 // OFF by default. While SPLIT_ON is false this block returns straight away and /go behaves exactly as before.
 // To switch on: set SPLIT_ON = true below, merge, Netlify deploys. To switch off: set it back to false.
-// When on: each new visitor gets go / v12 / v13 at 1/3 each, kept for 30 days (cookie + localStorage
+// When on: each new visitor gets go / v12 / v13 at 50% / 25% / 25%, kept for 30 days (cookie + localStorage
 // 'lp_split'; /v12 and /v13 also set it). v12/v13 visitors are sent on before the page paints, with the
 // full query string (fbclid, utm_*) and hash kept. ?lp=go|v12|v13 forces a version (QA).
 // The version is sent with the form to Close "Page Version" and logged as test 'split3' in ab_events.
@@ -42,7 +42,7 @@
   try{ var f=(new URLSearchParams(location.search).get('lp')||'').toLowerCase(); if(OK[f]) v=f; }catch(e){}
   if(!v){ var c=cookie(KEY); if(c&&OK[c]) v=c; }
   if(!v){ try{ var l=localStorage.getItem(KEY); if(l&&OK[l]) v=l; }catch(e){} }
-  if(!v){ var r=Math.random(); v=r<1/3?'go':(r<2/3?'v12':'v13'); }
+  if(!v){ var r=Math.random(); v=r<0.5?'go':(r<0.75?'v12':'v13'); }
   document.cookie=KEY+'='+v+'; path=/; max-age='+(30*86400)+'; SameSite=Lax';
   try{ localStorage.setItem(KEY,v); }catch(e){}
   window.LP_VERSION=v;
