@@ -35,7 +35,6 @@ const businesses = [
   ]]
 ];
 const steps = [
-  ['Are you 18 or over?', [['👍','Yes, I’m 18 or over'],['👋','I’m under 18']]],
   ['What do you want to do first?', [
     ['🛠️','Learn to build with AI'],['🤝','Land my first client'],['💼','Sell more to my clients'],['👀','Just see how it works']
   ]],
@@ -46,12 +45,14 @@ const steps = [
   ['Which problem would you fix first?'],
   ['How would you reach out?', [
     ['💬','Send a text'],['📞','Give them a call'],['✉️','Send an email'],['👋','Walk in and say hi']
-  ]]
+  ]],
+  ['Last one. Are you 18 or over?', [['👍','Yes, I’m 18 or over'],['👋','I’m under 18']]]
 ];
+const AGE = steps.length-1;
 function options(index, answers) {
-  return index === 4 ? businesses[answers[3]][2] : steps[index][1];
+  return index === 3 ? businesses[answers[2]][2] : steps[index][1];
 }
-const key = 'jarvis-quiz-v5-' + angle + '-' + VIDEO + (paid.live ? '-live' : '-preview');
+const key = 'jarvis-quiz-v6-' + angle + '-' + VIDEO + (paid.live ? '-live' : '-preview');
 const main = document.querySelector('main');
 const find = selector => main.querySelector(selector);
 const fresh = () => ({answers:[], ranges:[], position:0, page:'intro'});
@@ -90,7 +91,7 @@ function intro() {
     <img src="media/landscape-phone.jpg" alt="Landscaping website demo">
     <img src="media/gym-phone.jpg" alt="Gym website demo">
     <img src="../masterclass/assets/blake-portrait-nov12.jpeg" alt="Blake Stephens">
-  </div>` : '<img class="portrait" src="media/vsl-desk-169-soft.jpg" alt="Blake Stephens at his desk">';
+  </div>` : '<img class="portrait" src="media/blake-desk.jpg" alt="Blake Stephens at his desk">';
   show('intro', `<div class="copy"><h1>${first} <mark>${focus}</mark> ${last}</h1>
     <p>Find out what to sell and who to pitch first.</p></div>
     ${art}
@@ -114,7 +115,7 @@ function quiz(index = state.answers.length) {
   main.querySelectorAll('.choices button').forEach((button,i) => {
     button.onclick = () => {
       state.answers.push(i);
-      if (!index && i===1) return underAge();
+      if (index===AGE && i===1) return underAge();
       if (state.answers.length === steps.length) return result();
       quiz();
     };
@@ -122,10 +123,10 @@ function quiz(index = state.answers.length) {
 }
 function underAge() {
   show('age', `<h1>Thanks for checking.</h1><p>You need to be 18 or over to apply. Come back when you’re 18.</p>${back('Back')}`, 'notice');
-  find('.back').onclick = () => quiz(0);
+  find('.back').onclick = () => quiz(AGE);
 }
 function match(answers = state.answers) {
-  const [,goal,time,buyer,issue,channel] = answers;
+  const [goal,time,buyer,issue,channel] = answers;
   const [emoji,owner,problems] = businesses[buyer];
   const [,,service,example,ask,demo] = problems[issue];
   const duration = ['15 minutes','30 minutes','an hour','two hours'][time];
@@ -265,7 +266,7 @@ function training() {
 }
 
 function eligible() {
-  return state.answers.length === steps.length && state.answers[0] === 0 && state.percent >= WATCH_FRACTION*100;
+  return state.answers.length === steps.length && state.answers[AGE] === 0 && state.percent >= WATCH_FRACTION*100;
 }
 function application() {
   if (!eligible()) return training();
@@ -313,8 +314,8 @@ function application() {
     const answers = state.answers.map((i,k) => options(k,state.answers)[i][1]);
     const quizData = {
       opening:angle, headline, look:dark?'dark':'light',
-      adult:answers[0], goal:answers[1], time:answers[2], channel:answers[5],
-      first:answers[3], followUp:steps[4][0], second:answers[4],
+      adult:answers[AGE], goal:answers[0], time:answers[1], channel:answers[4],
+      first:answers[2], followUp:steps[3][0], second:answers[3],
       service:m.service + ' for ' + m.owner.toLowerCase(), watched:state.percent
     };
     send.disabled = backButton.disabled = true;
@@ -333,7 +334,7 @@ function application() {
   };
 }
 
-if (state.answers[0] === 1) underAge();
+if (state.answers[AGE] === 1) underAge();
 else if (state.page === 'intro' || state.page === 'preview') intro();
 else if (state.answers.length < steps.length) quiz();
 else if (state.page === 'form' && eligible()) application();
