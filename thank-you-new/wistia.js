@@ -23,26 +23,31 @@ for (const video of clips) {
     await customElements.whenDefined('wistia-player');
     // Never interrupt someone who already started the local clip.
     if (!video.paused || video.played.length || video.currentTime) return;
-    const fallback = video.closest('.player') || video;
+    const poster = video.closest('.player')?.querySelector('.poster');
     const player = document.createElement('wistia-player');
     player.setAttribute('media-id', id);
     player.setAttribute('aspect', '1.7778');
-    player.setAttribute('player-color', '32d09f');
+    player.setAttribute('player-color', '1f5bff');
     player.setAttribute('preload', 'none');
     for (const attr of ['aria-label', 'aria-labelledby']) {
       if (video.hasAttribute(attr)) player.setAttribute(attr, video.getAttribute(attr));
     }
-    player.addEventListener('play', () => pauseOthers(player));
+    player.addEventListener('play', () => {
+      if (poster) poster.hidden = true;
+      pauseOthers(player);
+    });
     const faq = video.closest('details');
     function pauseHidden() { if (!faq.open) player.pause?.(); }
     faq?.addEventListener('toggle', pauseHidden);
     player.addEventListener('error', () => {
       faq?.removeEventListener('toggle', pauseHidden);
       players.delete(player);
-      player.replaceWith(fallback);
+      player.replaceWith(video);
+      if (poster) poster.hidden = false;
     }, {once:true});
     players.add(player);
-    fallback.replaceWith(player);
+    // Keep the same cover and play button on both players.
+    video.replaceWith(player);
   };
   document.head.appendChild(script);
 }

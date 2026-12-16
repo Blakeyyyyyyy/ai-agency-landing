@@ -72,6 +72,12 @@ function enhance(video) {
     prompt.textContent = 'Play with sound';
     button.append(prompt);
   }
+  if (video.dataset.wistia && video.poster) {
+    const cover = document.createElement('img');
+    cover.alt = '';
+    cover.src = video.poster;
+    button.prepend(cover);
+  }
   video.before(player);
   player.append(video, button);
   video.controls = false;
@@ -81,6 +87,19 @@ function enhance(video) {
     button.hidden = true;
   }
   button.addEventListener('click', () => {
+    const hosted = player.querySelector('wistia-player');
+    if (hosted) {
+      button.hidden = true;
+      hosted.focus({preventScroll: true});
+      // Fall back to the captioned clip if the hosted player cannot start.
+      const failed = () => hosted.dispatchEvent(new Event('error'));
+      try {
+        Promise.resolve(hosted.play()).catch(failed);
+      } catch {
+        failed();
+      }
+      return;
+    }
     showControls();
     video.muted = false;
     video.focus({preventScroll: true});
