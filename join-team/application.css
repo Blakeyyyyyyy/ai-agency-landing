@@ -23,14 +23,14 @@ article p { margin-top:18px; color:#555; font-size:19px; line-height:1.47; lette
 article .intro { margin-top:30px; font-size:22px; color:var(--ink); line-height:1.37; letter-spacing:-.02em }
 #pay { margin-top:22px; color:var(--blue); font-size:42px; font-weight:700; line-height:1.2; letter-spacing:-.055em }
 #pay small { font-size:16px; letter-spacing:normal; font-weight:500 }
-#pay.target { font-size:24px; letter-spacing:-.03em }
+#pay.target { text-wrap:balance; font-size:24px; letter-spacing:-.03em }
 #apply { display:none; background:var(--blue); color:white; margin:24px 0 30px; width:100% }
 form { background:var(--blue); color:white; padding:clamp(28px,2.78vw,40px); border-radius:18px; scroll-margin-top:18px; min-width:0 }
 .progress { letter-spacing:.06em }
 .steps { display:flex; margin:14px 0 34px }
 .steps i { background:#ffffff50; height:3px; flex:1 }
 .steps .filled { background:white }
-h2 { font-size:32px; line-height:1.125; letter-spacing:-.04em; outline:none!important }
+h2 { text-wrap:balance; font-size:32px; line-height:1.125; letter-spacing:-.04em; outline:none!important }
 form p { margin-top:12px; font-size:17px; line-height:1.42 }
 label { display:block; margin-top:20px; line-height:1.35 }
 fieldset { border:0; padding:0; min-width:0; margin-top:22px }

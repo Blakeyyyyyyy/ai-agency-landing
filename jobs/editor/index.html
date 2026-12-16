@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; form-action 'none'; base-uri 'none'; connect-src 'self'; img-src data:">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="data:,">
+<title>Video editor · The AI Agency Builder</title>
+<link rel="stylesheet" href="/join-team/application.css">
+</head>
+<body>
+<header><div class="brand"><svg width="30" height="30" viewBox="0 0 48 48" aria-hidden="true"><path d="M1 42 20 6H30L11 42ZM17 42 33 12 38 22 28 42ZM34 42 41 28 48 42Z"/></svg>The AI Agency Builder</div><a href="/jobs/">All roles ↗</a></header>
+<main>
+<article>
+  <div class="market">Video editor　/　Short form</div>
+  <h1>Cut the moment that makes people stop.</h1>
+  <p id="pay" class="target" hidden></p>
+  <p class="intro">An AI receptionist picks up the phone. A booking lands on the calendar. You decide which bit we see first and what to cut so the payoff hits.</p>
+  <button id="apply" type="button" aria-controls="application" hidden>Apply now <span aria-hidden="true">↓</span></button>
+  <p>You’ll edit vertical ads and Reels from talking heads, screen recordings and skits. Make the story work on mute. Keep the screen readable and use licensed audio.</p>
+</article>
+<div id="notice" role="status">Enable JavaScript to open the application.</div>
+<form id="application" hidden name="editor-application" method="post" action="/join-team/done/"
+      data-netlify="true" netlify-honeypot="bot-field" autocomplete="off" aria-label="Job application" novalidate>
+<label hidden>Leave blank<input name="bot-field" tabindex="-1" autocomplete="off"></label>
+<input type="hidden" name="role" value="editor">
+<input type="hidden" name="ad" value="untagged">
+<input type="hidden" name="placement">
+<input type="hidden" name="market">
+<div class="progress" aria-live="polite">Your application <span id="count"></span></div>
+<div class="steps" aria-hidden="true"></div>
+<section>
+<h2>What have you cut yourself?</h2>
+<p>Pick the closest match. Have one edit ready to share.</p>
+<fieldset aria-label="What have you cut yourself?">
+<label><input type="radio" name="format" value="both" required>Vertical ads and Reels</label>
+<label><input type="radio" name="format" value="ads" required>Vertical ads</label>
+<label><input type="radio" name="format" value="reels" required>Organic short videos</label>
+<label><input type="radio" name="format" value="other" required>Other formats</label>
+</fieldset>
+</section>
+<section hidden>
+<h2>Show us your best edit.</h2>
+<p>Link to a finished video you have permission to share. Skip private footage.</p>
+<label>Work sample anyone can open<input name="portfolio" type="url" placeholder="https://" maxlength="2000" required></label>
+<label>What did you personally edit? Which tools did you use?<textarea name="credit" required maxlength="500"></textarea></label>
+</section>
+<section hidden>
+<h2>Where’s the best cut?</h2>
+<label>Give us a timestamp in your sample. What did you leave out and why?<textarea name="cut" required maxlength="500"></textarea></label>
+<label>How would you check the edit works with sound off?<textarea name="mute" required maxlength="500"></textarea></label>
+<label>Weekly capacity and usual turnaround<input name="availability" required maxlength="160"></label>
+</section>
+<section hidden>
+<h2>Where can we reach you?</h2>
+<label>Earliest start date<input type="date" name="start_date" required></label>
+<label>Name<input name="name" maxlength="150" autocomplete="name" required></label>
+<label>Email<input name="email" maxlength="254" type="email" autocomplete="email" required></label>
+<label class="consent"><input type="checkbox" name="storage_consent" required value="agreed">
+<span>I agree to The AI Agency Builder storing my answers and links with Netlify to review my application and contact me about this job. <a href="/privacy/#hiring" target="_blank" rel="noopener noreferrer">Privacy policy</a></span></label>
+<p class="fine">We count completed applications with Meta. Your answers and contact details stay out of that event.</p>
+</section>
+<p role="alert" id="error" hidden></p>
+<div class="actions">
+<button type="button" class="back" hidden>Back</button>
+<button type="submit" id="next">Continue</button>
+</div>
+<p id="preview" hidden>Preview: nothing was sent</p>
+</form></main>
+<script type="module" src="/join-team/application.js"></script>
+</body></html>

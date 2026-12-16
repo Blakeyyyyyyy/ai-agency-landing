@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; form-action 'none'; base-uri 'none'; connect-src 'self'; img-src data:">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="data:,">
+<title>Sales rep · The AI Agency Builder</title>
+<link rel="stylesheet" href="/join-team/application.css">
+</head>
+<body>
+<header><div class="brand"><svg width="30" height="30" viewBox="0 0 48 48" aria-hidden="true"><path d="M1 42 20 6H30L11 42ZM17 42 33 12 38 22 28 42ZM34 42 41 28 48 42Z"/></svg>The AI Agency Builder</div><a href="/jobs/">All roles ↗</a></header>
+<main>
+<article>
+  <div class="market">Sales rep　/　Warm leads</div>
+  <h1>Get on the phones with our sales team.</h1>
+  <p id="pay" class="target" hidden></p>
+  <p class="intro">Someone’s just asked us to help them set up an AI tool. You’re the first person to call. Find out what they want to build and walk them through the sale.</p>
+  <button id="apply" type="button" aria-controls="application" hidden>Apply now <span aria-hidden="true">↓</span></button>
+  <p>Long days, six days a week. We huddle every morning, then dial together in Discord. New to sales? Show us how you take feedback. Shortlisted reps do a 15-minute roleplay.</p>
+</article>
+<div id="notice" role="status">Enable JavaScript to open the application.</div>
+<form id="application" hidden name="sales-application" method="post" action="/join-team/done/"
+      data-netlify="true" netlify-honeypot="bot-field" autocomplete="off" aria-label="Job application" novalidate>
+<label hidden>Leave blank<input name="bot-field" tabindex="-1" autocomplete="off"></label>
+<input type="hidden" name="role" value="sales">
+<input type="hidden" name="ad" value="untagged">
+<input type="hidden" name="placement">
+<input type="hidden" name="market">
+<div class="progress" aria-live="polite">Your application <span id="count"></span></div>
+<div class="steps" aria-hidden="true"></div>
+<section>
+<h2>Can you dial six days a week?</h2>
+<p>We’ll ask for a 60-second video next. You can apply without sales experience.</p>
+<fieldset aria-label="Can you dial six days a week?">
+<label><input type="radio" name="coverage" value="yes" required>Yes, I can do full shifts</label>
+<label><input type="radio" name="coverage" value="partial" required>I can cover part of the week</label>
+<label><input type="radio" name="coverage" value="no" required>I can’t do those hours</label>
+</fieldset>
+</section>
+<section hidden>
+<h2>Give us 60 seconds.</h2>
+<p>Record yourself in English. Tell us why you want the job and about a time you took feedback and changed what you did.</p>
+<label>60-second video link anyone can open<input name="video" type="url" placeholder="https://" maxlength="2000" required></label>
+</section>
+<section hidden>
+<h2>They’re busy. What’s your next move?</h2>
+<p>Someone asked for a call, picked up, then said they were walking into work. What would you say before they hang up?</p>
+<label>Your reply<textarea name="callback" required maxlength="500"></textarea></label>
+<label>What would you log after that call?<textarea name="followup" required maxlength="400"></textarea></label>
+<label>Your available shifts and time zone<input name="availability" required maxlength="160"></label>
+</section>
+<section hidden>
+<h2>Where can we reach you?</h2>
+<label>Earliest start date<input type="date" name="start_date" required></label>
+<label>Name<input name="name" maxlength="150" autocomplete="name" required></label>
+<label>Email<input name="email" maxlength="254" type="email" autocomplete="email" required></label>
+<label class="consent"><input type="checkbox" name="storage_consent" required value="agreed">
+<span>I agree to The AI Agency Builder storing my answers and links with Netlify to review my application and contact me about this job. <a href="/privacy/#hiring" target="_blank" rel="noopener noreferrer">Privacy policy</a></span></label>
+<p class="fine">We count completed applications with Meta. Your answers and contact details stay out of that event.</p>
+</section>
+<p role="alert" id="error" hidden></p>
+<div class="actions">
+<button type="button" class="back" hidden>Back</button>
+<button type="submit" id="next">Continue</button>
+</div>
+<p id="preview" hidden>Preview: nothing was sent</p>
+</form></main>
+<script type="module" src="/join-team/application.js"></script>
+</body></html>

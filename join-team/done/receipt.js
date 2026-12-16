@@ -10,13 +10,20 @@ async function countApplication() {
     return;
   }
   const key = 'hiring.submitted';
-  const submitted = Number(sessionStorage.getItem(key));
-  sessionStorage.removeItem(key);
+  let submitted;
+  try {
+    submitted = Number(sessionStorage.getItem(key));
+    sessionStorage.removeItem(key);
+  } catch { /* Storage may be disabled. */ }
   const age = Date.now() - submitted;
-  if (!submitted || age < 0 || age > 60000 || location.search || location.hash) return;
+  const fresh = submitted && age >= 0 && age <= 60000 && !location.search && !location.hash;
+  if (!fresh && !history.state?.sent && location.hash !== '#sent') return;
+  history.replaceState({sent: true}, '', location.pathname);
 
   result.textContent = 'Application sent.';
   message.textContent = 'Thanks for showing us your work. Keep your link available while we review it. If you make the shortlist, we’ll contact you about the next step.';
+
+  if (!fresh) return;
 
   // Honour the site's pixel switch. No application fields, URL tags or identity data.
   const config = await fetch('https://blake-discord-relay.vercel.app/api/pixel-config', {

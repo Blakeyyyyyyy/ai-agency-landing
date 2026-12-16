@@ -10,7 +10,8 @@ const next = byId('next');
 const notice = byId('notice');
 const error = byId('error');
 const params = new URLSearchParams(location.search);
-const market = {'hiring-br':'BR', 'hiring-us':'US'}[params.get('utm_campaign')];
+const campaign = params.get('utm_campaign');
+const market = campaign === 'hiring-br' ? 'BR' : campaign === 'hiring-us' ? 'US' : '';
 let current = 0;
 if (role === 'coach') {
   byId('brazil').hidden = market !== 'BR';
@@ -21,17 +22,21 @@ if (role === 'coach') {
 // Keep only a recognised creative ID, placement and click time. Never save answers.
 function attribution() {
   const key = 'hiring.paidClick.' + role;
-  const params = new URLSearchParams(location.search);
   const ad = params.get('utm_content');
-  const valid = value => typeof value === 'string' &&
-    /^H-((US|BR)0([1-6]-feed|[12]-story|7-video)|BRR0[145]-feed)$/.test(value);
+  const ads = {
+    coach: /^H-((US|BR)((0[1-9]|10)-feed|0[1278]-story|07-video)|BRR0[145]-feed)$/,
+    sales: /^H-US(1[123]-feed|11-story)$/,
+    onboarding: /^H-US(1[456]-feed|14-story)$/,
+    editor: /^H-US(1[789]-feed|17-story)$/
+  };
+  const valid = value => typeof value === 'string' && ads[role].test(value);
   if (params.get('utm_source') === 'meta' && params.get('utm_medium') === 'paid_social' &&
-      valid(ad) && params.get('utm_campaign') === 'hiring-' + ad.slice(2,4).toLowerCase()) {
+      valid(ad) && market === ad.slice(2,4)) {
     const click = {ad, time: Date.now()};
     try { localStorage.setItem(key, JSON.stringify(click)); } catch {}
     return click;
   }
-  if (params.has("utm_campaign")) return null;
+  if (params.has('utm_campaign')) return null;
   try {
     const click = JSON.parse(localStorage.getItem(key));
     if (valid(click?.ad) && Number.isFinite(click.time)) {
@@ -102,7 +107,7 @@ function enable(click) {
 
     const body = new URLSearchParams(new FormData(form));
     body.set('role', role);
-    if (market === 'US' || market === 'BR') body.set('market', market);
+    if (market) body.set('market', market);
     const age = click && Date.now() - click.time;
     if (click && age >= 0 && age < 7 * 86400000) {
       const [prefix, id, placement] = click.ad.split('-');
@@ -123,8 +128,14 @@ function enable(click) {
       if (!response.ok) throw Error();
       form.reset();
       // The receipt consumes this once. Never store form fields or block on tracking.
-      try { sessionStorage.setItem('hiring.submitted', String(Date.now())); } catch {}
-      location.replace(form.action);
+      let receipt = form.action;
+      try {
+        sessionStorage.setItem('hiring.submitted', String(Date.now()));
+      } catch {
+        // With storage blocked, still show confirmation. No tracking in this case.
+        receipt += '#sent';
+      }
+      location.replace(receipt);
     } catch {
       next.disabled = back.disabled = false;
       next.textContent = 'Try again';
