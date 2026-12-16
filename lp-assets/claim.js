@@ -200,22 +200,31 @@
     }
   }
   var players=[];
+  // Player sits on top of the poster box (box keeps its size); the play button stays until it plays.
   function mount(box){
     var p=box.querySelector('wistia-player'); if(p) return p;
     var id=box.getAttribute('data-media'); load(id);
     p=document.createElement('wistia-player');
     p.setAttribute('media-id',id); p.setAttribute('aspect',box.getAttribute('data-aspect')); p.setAttribute('player-color','32d09f');
+    p.setAttribute('big-play-button','false'); p.setAttribute('controls-visible-on-load','false');
+    if(!box.classList.contains('vsl')) p.setAttribute('autoplay','false');
     p.addEventListener('play',function(){ box.classList.add('playing'); players.forEach(function(o){ if(o!==p){ try{ o.pause(); }catch(e){} } }); });
-    var host=box.querySelector('.wbox')||box; host.innerHTML=''; host.style.paddingTop='0'; host.appendChild(p); players.push(p);
+    (box.querySelector('.wbox')||box).appendChild(p); players.push(p);
     return p;
   }
-  [].forEach.call(document.querySelectorAll('[data-media]'),function(box){
-    box.addEventListener('click',function(){
-      var p=mount(box); box.classList.add('playing');
-      var go=function(){ try{ var r=p.play(); if(r&&r.catch) r.catch(function(){}); }catch(e){} };
-      if(window.customElements) customElements.whenDefined('wistia-player').then(function(){ setTimeout(go,50); }); else go();
-    });
-  });
+  function play(box){
+    var p=mount(box), tries=0;
+    function go(){ try{ var r=p.play(); if(r&&r.catch) r.catch(function(){}); }catch(e){} }
+    function check(){ tries++; if(box.classList.contains('playing')||tries>8) return; go(); setTimeout(check,900); }
+    if(window.customElements) customElements.whenDefined('wistia-player').then(function(){ setTimeout(check,60); }); else check();
+  }
+  var boxes=[].slice.call(document.querySelectorAll('[data-media]'));
+  boxes.forEach(function(box){ box.addEventListener('click',function(){ play(box); }); });
+  // As /go: get the players ready shortly before they scroll into view, so a tap plays straight away.
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ mount(e.target); io.unobserve(e.target); } }); },{rootMargin:'300px'});
+    boxes.forEach(function(b){ if(!b.classList.contains('vsl')) io.observe(b); }); // VSL mounts on click only, as /go (its Wistia settings autoplay)
+  }
   // Posters follow the current Wistia thumbnail (as /go): read live from the media JSON.
   [].forEach.call(document.querySelectorAll('[data-poster-media]'),function(el){
     var id=el.getAttribute('data-poster-media'), size=el.getAttribute('data-poster-size')||'1280x720';
