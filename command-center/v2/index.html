@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b0820">
+<title>Command Center</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%23ff4fd8'/><text x='50' y='68' font-size='54' text-anchor='middle' font-family='Arial' font-weight='900' fill='white'>CC</text></svg>">
+<style>
+:root{--bg:#0b0820;--bg2:#15102e;--card:#1b1538;--line:rgba(255,255,255,.08);--txt:#fff;--dim:rgba(255,255,255,.62);--mut:rgba(255,255,255,.4);
+--pink:#ff4fd8;--violet:#8b5cf6;--lime:#b6ff3b;--amber:#ffb020;--cyan:#22d3ee;--red:#ff5470;--green:#2ee59d}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+body{min-height:100vh;background:radial-gradient(1200px 600px at 110% -10%,rgba(255,79,216,.22),transparent 60%),radial-gradient(900px 500px at -20% 10%,rgba(139,92,246,.25),transparent 60%),var(--bg);background-attachment:fixed}
+button{font:inherit;cursor:pointer}
+.hide{display:none!important}
+/* login */
+.door{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.door-box{width:100%;max-width:380px;text-align:center}
+.logo{width:64px;height:64px;border-radius:20px;margin:0 auto 18px;background:linear-gradient(135deg,var(--pink),var(--violet));display:flex;align-items:center;justify-content:center;font-weight:900;font-size:22px;letter-spacing:-.04em;box-shadow:0 12px 40px rgba(255,79,216,.35)}
+.door h1{font-size:30px;font-weight:900;letter-spacing:-.03em;margin-bottom:6px}
+.door p{color:var(--dim);font-size:15px;margin-bottom:26px}
+.pin{width:100%;padding:18px;border-radius:16px;border:2px solid var(--line);background:rgba(255,255,255,.05);color:#fff;font-size:24px;letter-spacing:.3em;text-align:center;font-weight:800;outline:none}
+.pin:focus{border-color:var(--pink);box-shadow:0 0 0 4px rgba(255,79,216,.18)}
+.go{width:100%;margin-top:14px;padding:17px;border:0;border-radius:16px;font-size:17px;font-weight:900;color:#160a2c;background:linear-gradient(90deg,var(--lime),#7dff9e);box-shadow:0 10px 30px rgba(182,255,59,.25)}
+.go:disabled{opacity:.6}
+.err{color:var(--red);font-weight:700;font-size:14px;min-height:20px;margin-top:12px}
+/* app */
+.app{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.top .who{font-size:13px;color:var(--dim);font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.top button{background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--dim);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700}
+.banner{background:rgba(34,211,238,.12);border:1px solid rgba(34,211,238,.35);color:#bff6ff;border-radius:14px;padding:10px 14px;font-size:13px;font-weight:600;margin-bottom:14px}
+.hero{border-radius:26px;padding:24px 22px;background:linear-gradient(135deg,#ff4fd8 0%,#8b5cf6 55%,#3b82f6 100%);box-shadow:0 20px 60px rgba(139,92,246,.35);margin-bottom:16px;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.12)}
+.hero .hi{font-size:14px;font-weight:800;opacity:.85;letter-spacing:.06em;text-transform:uppercase}
+.hero .line{font-size:30px;line-height:1.12;font-weight:900;letter-spacing:-.03em;margin-top:8px;position:relative;z-index:1}
+.hero .line b{color:var(--lime)}
+.grid{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:860px){.grid{grid-template-columns:1fr 1fr}.span2{grid-column:span 2}.hero .line{font-size:38px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px}
+.card h2{font-size:13px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}
+.card h2 .tag{font-size:11px;letter-spacing:.04em;text-transform:none;color:var(--mut);font-weight:700}
+.today{display:flex;align-items:center;gap:18px}
+.ring{position:relative;width:132px;height:132px;flex:none}
+.ring svg{transform:rotate(-90deg)}
+.ring .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .mid b{font-size:30px;font-weight:900;letter-spacing:-.03em}
+.ring .mid span{font-size:11px;color:var(--dim);font-weight:700}
+.stats{flex:1;display:grid;gap:10px}
+.stat{background:rgba(255,255,255,.04);border-radius:16px;padding:12px 14px}
+.stat .k{font-size:11px;color:var(--dim);font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.stat .v{font-size:28px;font-weight:900;letter-spacing:-.03em;margin-top:2px}
+.stat .v.money{color:var(--lime)}
+.stat .s{font-size:12px;color:var(--mut);font-weight:600;margin-top:2px}
+.pill{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800}
+.lead{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.lead:first-child{border-top:0}
+.lead .nm{flex:1;min-width:0}
+.lead .nm b{display:block;font-size:16px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lead .nm span{font-size:12px;color:var(--dim);font-weight:600}
+.age{font-size:12px;font-weight:900;padding:5px 9px;border-radius:10px;white-space:nowrap}
+.call{flex:none;text-decoration:none;color:#160a2c;background:var(--lime);font-weight:900;font-size:13px;padding:10px 14px;border-radius:12px}
+.seg{display:flex;gap:6px}
+.seg button{background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--dim);border-radius:999px;padding:5px 10px;font-size:11px;font-weight:800}
+.seg button.on{background:#fff;color:#160a2c}
+.more{width:100%;margin-top:10px;background:rgba(255,255,255,.05);border:1px solid var(--line);color:#fff;border-radius:14px;padding:12px;font-weight:800}
+.big{font-size:44px;font-weight:900;letter-spacing:-.04em}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--dim);font-weight:700;margin:8px 0 4px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:14px;font-weight:700}
+.row span{color:var(--dim);font-weight:600;font-size:13px}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:6px}
+.trio .stat .v{font-size:22px}
+.flame{font-size:64px;font-weight:900;letter-spacing:-.05em;line-height:1;background:linear-gradient(180deg,var(--amber),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+.bar{height:16px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:12px}
+.bar>div{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--cyan),var(--lime));transition:width .6s}
+.pulse{font-size:24px;font-weight:900;letter-spacing:-.02em}
+.foot{text-align:center;color:var(--mut);font-size:12px;font-weight:600;margin-top:20px}
+.skel{color:var(--mut);font-weight:700;padding:30px 0;text-align:center}
+.empty{color:var(--dim);font-weight:700;font-size:14px;padding:6px 0}
+</style>
+</head>
+<body>
+<div id="door" class="door hide">
+  <div class="door-box">
+    <div class="logo">CC</div>
+    <h1>Command Center</h1>
+    <p>Enter your personal PIN</p>
+    <form id="loginForm" autocomplete="off">
+      <input id="pin" class="pin" type="password" autocomplete="one-time-code" placeholder="PIN" aria-label="PIN" maxlength="32">
+      <button id="goBtn" class="go" type="submit">Let's go</button>
+    </form>
+    <div id="loginErr" class="err"></div>
+  </div>
+</div>
+
+<div id="app" class="app hide">
+  <div class="top"><div class="who" id="who"></div><button id="outBtn" type="button">Log out</button></div>
+  <div id="banner" class="banner hide"></div>
+  <div id="body"><div class="skel">Loading your numbers...</div></div>
+  <div class="foot" id="foot"></div>
+</div>
+
+<script>
+(function(){
+'use strict';
+var API='https://blake-discord-relay.vercel.app/api/cc2';
+var K='cc2_session';
+var S={view:null,me:null,sort:'old',showAll:false,lb:null,timer:null};
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function money(n){n=Number(n)||0;return '$'+(Math.round(n*100)/100).toLocaleString('en-US',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});}
+function sess(){try{var s=JSON.parse(sessionStorage.getItem(K)||'null');if(s&&s.exp>Date.now())return s;}catch(e){}return null;}
+function setSess(s){sessionStorage.setItem(K,JSON.stringify(s));}
+function logout(){sessionStorage.removeItem(K);if(S.timer)clearInterval(S.timer);location.replace(location.pathname);}
+function api(path){var s=sess();return fetch(API+path,{headers:{Authorization:'Bearer '+(s?s.token:'')}}).then(function(r){if(r.status===401){logout();throw new Error('401');}return r.json().then(function(d){d._status=r.status;return d;});});}
+function dayName(d){return new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',weekday:'short'});}
+function prettyDay(d){return new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',weekday:'short',month:'short',day:'numeric'});}
+function ago(iso){var m=Math.max(0,(Date.now()-Date.parse(iso))/60000);if(m<60)return Math.round(m)+'m';var h=m/60;if(h<48)return Math.round(h)+'h';return Math.round(h/24)+'d';}
+function ageColor(iso){var h=(Date.now()-Date.parse(iso))/3600000;return h<1?'background:rgba(46,229,157,.18);color:#7dffc8':h<24?'background:rgba(255,176,32,.18);color:#ffd27a':'background:rgba(255,84,112,.18);color:#ff9fb0';}
+
+// ---------- login ----------
+function showDoor(){$('door').classList.remove('hide');$('app').classList.add('hide');setTimeout(function(){$('pin').focus();},50);}
+$('loginForm').addEventListener('submit',function(e){
+  e.preventDefault();var pin=$('pin').value.trim();if(!pin)return;
+  $('goBtn').disabled=true;$('loginErr').textContent='';
+  fetch(API+'/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin:pin})})
+   .then(function(r){return r.json();}).then(function(d){
+     $('goBtn').disabled=false;$('pin').value='';
+     if(!d.ok){$('loginErr').textContent=d.error||'PIN not recognised';return;}
+     setSess({token:d.token,exp:d.exp,role:d.role,name:d.name,viewing:d.viewing||''});
+     route();
+   }).catch(function(){$('goBtn').disabled=false;$('loginErr').textContent='Could not reach the server. Try again.';});
+});
+$('outBtn').addEventListener('click',logout);
+
+function route(){
+  var s=sess();
+  if(!s)return showDoor();
+  if(s.role==='leadership'){location.replace('/command-center/v2/hq/');return;}
+  $('door').classList.add('hide');$('app').classList.remove('hide');
+  $('who').textContent=s.name==='Test Closer'?'Test Closer':s.name;
+  if(s.viewing){$('banner').textContent='Preview login: Test Closer, showing '+s.viewing+"'s real closer view, read only.";$('banner').classList.remove('hide');}
+  load();if(S.timer)clearInterval(S.timer);S.timer=setInterval(load,120000);
+}
+
+function load(){
+  api('/me').then(function(d){
+    if(!d.ok){$('body').innerHTML='<div class="skel">'+esc(d.error||'Could not load')+'</div>';return;}
+    S.view=d.view;S.me=d.me;render();
+    if(d.view.leaderboardOn)api('/leaderboard').then(function(l){S.lb=l.ok?l:null;render();}).catch(function(){});
+  }).catch(function(e){if(String(e.message)!=='401')$('body').innerHTML='<div class="skel">Could not reach the server. Retrying...</div>';});
+}
+
+// ---------- pieces ----------
+function ring(v,goal){
+  var r=56,c=2*Math.PI*r,p=Math.min(1,(v||0)/goal),done=(v||0)>=goal;
+  return '<div class="ring"><svg width="132" height="132" viewBox="0 0 132 132"><defs><linearGradient id="rg" x1="0" x2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#b6ff3b"/></linearGradient></defs>'+
+   '<circle cx="66" cy="66" r="'+r+'" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="14"/>'+
+   '<circle cx="66" cy="66" r="'+r+'" fill="none" stroke="'+(done?'#b6ff3b':'url(#rg)')+'" stroke-width="14" stroke-linecap="round" stroke-dasharray="'+(c*p).toFixed(1)+' '+c.toFixed(1)+'"/></svg>'+
+   '<div class="mid"><b>'+(v==null?'-':v)+'</b><span>of '+goal+' dials</span></div></div>';
+}
+function weekChart(days){
+  var W=320,H=150,pad=22,bw=28,max=Math.max(25,...days.map(function(d){return d.verified+d.pending+d.notVerified;}));
+  var gap=(W-pad*2-bw*7)/6,out='<svg viewBox="0 0 '+W+' '+(H+24)+'" width="100%" role="img" aria-label="Earnings this week">';
+  days.forEach(function(d,i){
+    var x=pad+i*(bw+gap),y=H,parts=[['verified','#2ee59d'],['pending','#ffb020'],['notVerified','#ff5470']];
+    var tot=d.verified+d.pending+d.notVerified;
+    out+='<rect x="'+x+'" y="10" width="'+bw+'" height="'+(H-10)+'" rx="8" fill="rgba(255,255,255,.04)"/>';
+    parts.forEach(function(p){var h=(d[p[0]]/max)*(H-14);if(h>0){y-=h;out+='<rect x="'+x+'" y="'+y.toFixed(1)+'" width="'+bw+'" height="'+h.toFixed(1)+'" rx="6" fill="'+p[1]+'"/>';}});
+    if(tot>0)out+='<text x="'+(x+bw/2)+'" y="'+Math.max(9,y-4).toFixed(1)+'" fill="#fff" font-size="9" font-weight="800" text-anchor="middle">'+Math.round(tot)+'</text>';
+    out+='<text x="'+(x+bw/2)+'" y="'+(H+16)+'" fill="rgba(255,255,255,.55)" font-size="10" font-weight="800" text-anchor="middle">'+dayName(d.date)+'</text>';
+  });
+  return out+'</svg>';
+}
+function dialBars(last14,goal){
+  var W=320,H=90,bw=16,gap=(W-bw*14)/13,max=Math.max(goal*1.2,...last14.map(function(d){return d.dials;}));
+  var gy=H-(goal/max)*H,out='<svg viewBox="0 0 '+W+' '+(H+18)+'" width="100%" role="img" aria-label="Dials, last 14 days">';
+  last14.forEach(function(d,i){var h=Math.max(2,(d.dials/max)*H),x=i*(bw+gap);out+='<rect x="'+x.toFixed(1)+'" y="'+(H-h).toFixed(1)+'" width="'+bw+'" height="'+h.toFixed(1)+'" rx="4" fill="'+(d.dials>=goal?'#b6ff3b':'rgba(139,92,246,.75)')+'"/>';});
+  out+='<line x1="0" x2="'+W+'" y1="'+gy.toFixed(1)+'" y2="'+gy.toFixed(1)+'" stroke="#ff4fd8" stroke-width="1.5" stroke-dasharray="4 4"/><text x="'+W+'" y="'+(gy-4).toFixed(1)+'" fill="#ff4fd8" font-size="10" font-weight="800" text-anchor="end">'+goal+'</text>';
+  out+='<text x="0" y="'+(H+14)+'" fill="rgba(255,255,255,.45)" font-size="10" font-weight="700">'+prettyDay(last14[0].date)+'</text><text x="'+W+'" y="'+(H+14)+'" fill="rgba(255,255,255,.45)" font-size="10" font-weight="700" text-anchor="end">Today</text>';
+  return out+'</svg>';
+}
+
+function render(){
+  var v=S.view;if(!v)return;var t=v.today,first=(S.me&&S.me.viewing)||v.name;
+  var name=esc(String(first).split(' ')[0]);
+  var line=t.sales===0?('No sales yet today, '+name+'. <b>'+esc(v.next.text)+'.</b>'):(t.sales+' sale'+(t.sales===1?'':'s')+' today, '+name+'. <b>'+esc(v.next.text)+'.</b>');
+  var h='';
+  h+='<div class="hero"><div class="hi">'+esc(prettyDay(v.shiftDay))+' shift</div><div class="line">'+line+'</div></div>';
+  h+='<div class="grid">';
+  // today
+  h+='<div class="card"><h2>Today <span class="tag">dials: Close, LA day</span></h2><div class="today">'+ring(t.dials,t.dialGoal)+'<div class="stats">'+
+     '<div class="stat"><div class="k">Sales</div><div class="v">'+t.sales+'</div><div class="s">'+(t.plans.length?esc(t.plans.join(', ')):'Shift runs 4am to 4am LA')+'</div></div>'+
+     '<div class="stat"><div class="k">You earned</div><div class="v money">'+money(t.earned+(t.bonus||0))+'</div><div class="s">'+(t.bonus?money(t.earned)+' commission + '+money(t.bonus)+' daily bonus':'Paid once Base44 verifies')+'</div></div>'+
+     '</div></div>'+
+     '<div class="trio" style="margin-top:14px"><div class="stat"><div class="k">To 150</div><div class="v">'+(t.dials==null?'-':Math.max(0,t.dialGoal-t.dials))+'</div></div><div class="stat"><div class="k">Convos</div><div class="v">'+(t.convos==null?'-':t.convos)+'</div></div><div class="stat"><div class="k">1st dial</div><div class="v">'+(t.firstDialMin==null?'-':t.firstDialMin+'m')+'</div></div></div></div>';
+  // pulse
+  var p=v.pulse,pp=Math.min(100,Math.round(100*p.sales/Math.max(1,p.goal)));
+  h+='<div class="card"><h2>Team pulse</h2><div class="pulse">Team: '+p.sales+' sale'+(p.sales===1?'':'s')+' today, goal '+p.goal+'.</div><div class="bar"><div style="width:'+pp+'%"></div></div>'+
+     (S.lb?'<div class="row" style="margin-top:14px"><span>Your rank today</span>#'+S.lb.rank+'</div>'+(S.lb.gapAbove!=null?'<div class="row"><span>Behind the closer above</span>'+S.lb.gapAbove+' sale'+(S.lb.gapAbove===1?'':'s')+'</div>':'<div class="row"><span>You are</span>out in front</div>')+(S.lb.gapBelow!=null?'<div class="row"><span>Ahead of the closer below</span>'+S.lb.gapBelow+' sale'+(S.lb.gapBelow===1?'':'s')+'</div>':''):'')+
+     '<div style="margin-top:18px"><div class="k" style="font-size:11px;color:var(--dim);font-weight:800;letter-spacing:.08em;text-transform:uppercase">Streak at 150 dials</div><div style="display:flex;align-items:flex-end;gap:12px;margin-top:6px"><div class="flame">'+v.streaks.current+'</div><div style="font-weight:800;color:var(--dim);padding-bottom:8px">day'+(v.streaks.current===1?'':'s')+' in a row<br><span style="color:var(--mut);font-size:12px">Best ever: '+v.streaks.best+'</span></div></div></div></div>';
+  // leads waiting
+  var w=v.waiting,list=(w.leads||[]).slice();
+  if(S.sort==='new')list.reverse();
+  var shown=S.showAll?list:list.slice(0,12);
+  h+='<div class="card span2"><h2>Leads waiting for you <span class="seg"><button data-sort="old" class="'+(S.sort==='old'?'on':'')+'">Oldest</button><button data-sort="new" class="'+(S.sort==='new'?'on':'')+'">Newest</button></span></h2>';
+  if(w.unavailable)h+='<div class="empty">Close is busy, your list will show on the next refresh.</div>';
+  else if(!list.length)h+='<div class="empty">Nothing waiting. Every lead you claimed has been called.</div>';
+  else{
+    h+='<div style="font-size:14px;color:var(--dim);font-weight:700;margin-bottom:6px"><b style="color:#fff;font-size:20px">'+w.total+'</b> claimed and never called'+(w.total>list.length?' (showing '+list.length+')':'')+'</div>';
+    shown.forEach(function(l){h+='<div class="lead"><div class="nm"><b>'+esc(l.name)+'</b><span>'+esc(l.status||'No status')+' · in Close since '+esc(prettyDay(l.created.slice(0,10)))+'</span></div><span class="age" style="'+ageColor(l.created)+'">'+ago(l.created)+'</span><a class="call" href="'+esc(l.url)+'" target="_blank" rel="noopener">Open in Close</a></div>';});
+    if(list.length>12)h+='<button class="more" id="moreBtn">'+(S.showAll?'Show less':'Show all '+list.length)+'</button>';
+  }
+  h+='</div>';
+  // money
+  var m=v.money,tw=m.thisWeek;
+  var bon=(m.bonuses||[]).reduce(function(a,b){return a+b.amount;},0);
+  h+='<div class="card"><h2>Your money this week <span class="tag">week of '+esc(prettyDay(m.week))+'</span></h2>'+
+     '<div class="big" style="color:var(--lime)">'+money(tw.verified)+'</div><div style="color:var(--dim);font-weight:700;font-size:13px">verified and payable'+(tw.pending?' · '+money(tw.pending)+' still pending':'')+'</div>'+
+     '<div class="legend"><span><i style="background:#2ee59d"></i>Verified</span><span><i style="background:#ffb020"></i>Pending</span><span><i style="background:#ff5470"></i>Not verified</span></div>'+weekChart(m.days)+
+     '<div class="row"><span>Sales logged this week</span>'+tw.sales+'</div>'+
+     (tw.notVerified?'<div class="row"><span>Not verified (not paid)</span><b style="color:var(--red)">'+money(tw.notVerified)+'</b></div>':'')+
+     (bon?'<div class="row"><span>Bonuses this week</span>'+money(bon)+'</div>':'')+
+     '<div class="row"><span>Last week verified</span>'+money(m.lastWeek.verified)+'</div></div>';
+  // awaiting
+  h+='<div class="card"><h2>Waiting on Base44 <span class="tag">'+(m.awaiting.length)+' sale'+(m.awaiting.length===1?'':'s')+'</span></h2>';
+  if(!m.awaiting.length)h+='<div class="empty">Nothing pending. Every sale is verified.</div>';
+  m.awaiting.forEach(function(a){h+='<div class="row"><div><b style="display:block">'+esc(a.lead)+'</b><span>'+esc(prettyDay(a.date))+' · '+esc(a.plan)+(a.deadline?' · checks until '+esc(prettyDay(a.deadline.slice(0,10))):'')+'</span></div><b style="color:var(--amber)">'+money(a.commission)+'</b></div>';});
+  if(m.notVerified.length){h+='<div style="margin-top:14px;font-size:12px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:var(--red)">Not verified</div>';m.notVerified.forEach(function(a){h+='<div class="row"><div><b style="display:block">'+esc(a.lead)+'</b><span>'+esc(prettyDay(a.date))+' · '+esc(a.why)+'</span></div><b style="color:var(--red)">'+money(a.commission)+'</b></div>';});}
+  h+='</div>';
+  // bests
+  var st=v.streaks;
+  h+='<div class="card span2"><h2>Streaks and bests</h2><div class="trio">'+
+     '<div class="stat"><div class="k">Best day</div><div class="v">'+(st.bestDay?st.bestDay.sales:'-')+'</div><div class="s">'+(st.bestDay?'sales · '+money(st.bestDay.earned)+' · '+esc(prettyDay(st.bestDay.date)):'')+'</div></div>'+
+     '<div class="stat"><div class="k">Best week</div><div class="v">'+(st.bestWeek?st.bestWeek.sales:'-')+'</div><div class="s">'+(st.bestWeek?'sales · '+money(st.bestWeek.earned)+' · wk of '+esc(prettyDay(st.bestWeek.week)):'')+'</div></div>'+
+     '<div class="stat"><div class="k">Most dials</div><div class="v">'+(st.bestDials?st.bestDials.dials:'-')+'</div><div class="s">'+(st.bestDials?esc(prettyDay(st.bestDials.date)):'')+'</div></div></div>'+
+     '<div style="margin-top:12px;font-size:12px;color:var(--dim);font-weight:800;letter-spacing:.08em;text-transform:uppercase">Your dials, last 14 days</div>'+dialBars(st.last14,t.dialGoal)+'</div>';
+  h+='</div>';
+  $('body').innerHTML=h;
+  $('foot').textContent='Updated '+new Date(v.at).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})+' · refreshes every 2 minutes · only your own numbers are shown';
+  Array.prototype.forEach.call(document.querySelectorAll('[data-sort]'),function(b){b.onclick=function(){S.sort=b.getAttribute('data-sort');render();};});
+  if($('moreBtn'))$('moreBtn').onclick=function(){S.showAll=!S.showAll;render();};
+}
+route();
+})();
+</script>
+</body>
+</html>
