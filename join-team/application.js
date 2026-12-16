@@ -1,4 +1,4 @@
-'use strict';
+import { growth } from './growth.js';
 
 const byId = id => document.getElementById(id);
 const form = document.querySelector('form');
@@ -12,13 +12,18 @@ const progress = form.querySelector('.steps');
 steps.forEach(() => progress.append(document.createElement('i')));
 byId('brazil').hidden = new URLSearchParams(location.search).get('utm_campaign') !== 'hiring-br';
 
+for (const el of document.querySelectorAll('[data-stat]')) {
+  el.textContent = growth[el.dataset.stat];
+}
+byId('growth').hidden = document.querySelector('.stats').hidden = false;
+
 // Keep only a recognised creative ID, placement and click time. Never save answers.
 function attribution() {
   const key = 'hiring.paidClick';
   const params = new URLSearchParams(location.search);
   const ad = params.get('utm_content');
   const valid = value => typeof value === 'string' &&
-    /^H-((US|BR)0([1-4]-feed|[12]-story)|BRR0[145]-feed)$/.test(value);
+    /^H-((US|BR)0([1-6]-feed|[12]-story)|BRR0[145]-feed)$/.test(value);
   if (params.get('utm_source') === 'meta' && params.get('utm_medium') === 'paid_social' &&
       valid(ad) && params.get('utm_campaign') === 'hiring-' + ad.slice(2,4).toLowerCase()) {
     const click = {ad, time: Date.now()};
@@ -44,12 +49,14 @@ function show(index, focus = true) {
   form.querySelectorAll('.steps i').forEach((el, i) => el.classList.toggle('filled', i <= index));
   back.hidden = index === 0;
   next.textContent = index === steps.length - 1 ? 'Submit application' : 'Continue →';
-  if (focus) {
-    const heading = steps[index].querySelector('h2');
-    heading.tabIndex = -1;
-    heading.focus({preventScroll: true});
-    form.scrollIntoView({block: 'start'});
-  }
+  if (focus) focusStep();
+}
+
+function focusStep() {
+  const heading = steps[current].querySelector('h2');
+  heading.tabIndex = -1;
+  heading.focus({preventScroll: true});
+  form.scrollIntoView({block: 'start'});
 }
 
 function validate(index) {
@@ -121,7 +128,8 @@ function enable(click) {
   show(0, false);
   notice.hidden = true;
   byId('state').textContent = 'Now hiring';
-  form.hidden = false;
+  byId('apply').onclick = focusStep;
+  byId('apply').hidden = form.hidden = false;
 }
 
 async function start() {
@@ -137,9 +145,9 @@ async function start() {
       notice.textContent = 'Not ready. The application form is not connected yet.';
       return;
     }
-    byId('terms').textContent = byId('pay').textContent = `Pay (${currency}) · ${payLine.trim()} High-ticket sales are paused, so the share could be zero.`;
+    byId('terms').textContent = byId('pay').textContent = `Pay (${currency}) · ${payLine.trim()}`;
     byId('schedule').textContent = byId('calls').textContent = 'Live calls · ' + callTimes.trim();
-    byId('pay').hidden = byId('calls').hidden = false;
+    byId('details').hidden = false;
     const today = new Date();
     today.setMinutes(today.getMinutes() - today.getTimezoneOffset());
     form.elements.start_date.min = today.toISOString().slice(0, 10);

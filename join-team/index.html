@@ -9,17 +9,40 @@
 <link rel="stylesheet" href="/join-team/application.css">
 </head>
 <body>
-<div id="brazil" lang="pt-BR" hidden>Esta vaga exige inglês fluente — a página é em inglês de propósito.</div>
+<div id="brazil" lang="pt-BR" hidden>Inglês fluente obrigatório. Inscrição em inglês.</div>
 <header><div class="brand"><svg width="34" height="34" viewBox="0 0 48 48" fill="none"><path d="M1 42 20 6H30L11 42ZM17 42 33 12 38 22 28 42ZM34 42 41 28 48 42Z" fill="#E3B95C"/></svg>The AI Agency Builder</div><small id="state">Not ready</small></header>
 <main>
-<article><div class="market">Remote · US market · Fluent English</div>
-<h1>AI Coach &amp;<br><span>Head of Product</span></h1>
-<p>I’m Blake. I’m looking for someone who’s run an AI or marketing agency, builds with AI every day and loves teaching beginners.</p>
-<p class="muted">You’ll coach our free and high-ticket members, run high-ticket delivery and decide what we fix or build next in our AI tool.</p>
-<p class="pay" id="pay" hidden></p>
-<p class="pay" id="calls" hidden></p></article>
+<article class="pitch">
+  <div class="market">Remote · US market · Fluent English</div>
+  <h1><span id="growth" hidden>We went from <em data-stat="from"></em><br><em>to <span data-stat="to"></span></em> a month<br>in <span data-stat="period"></span>.<br></span>Come run <span class="together">the product.</span></h1>
+  <p class="role">AI Coach &amp; Head of Product</p>
+  <p class="intro">I’m Blake. The ads work. The leads are coming in. <span data-stat="reps">Our</span> sales reps are on the phones. Now I need the person who makes what we deliver insane.</p>
+  <button id="apply" type="button" aria-controls="application" hidden>Apply now <span aria-hidden="true">→</span></button>
+  <ul class="stats" aria-label="The business" hidden>
+    <li><strong><span data-stat="from"></span> → <span data-stat="to"></span>/mo</strong> in <span data-stat="period"></span></li>
+    <li><strong data-stat="reps"></strong> sales reps</li>
+    <li><strong data-stat="dailyLeads"></strong> new leads a day</li>
+    <li><strong data-stat="signups"></strong> signups in <span data-stat="signupPeriod"></span></li>
+  </ul>
+  <h2>What you walk into</h2>
+  <p>You never have to find a client. I bring the leads. The sales team closes them.</p>
+  <p>Our content gets millions of views. People already know the AI you’ll be running.</p>
+  <p>Real people use it every day. What you fix today, they feel tomorrow.</p>
+  <h2>What you own</h2>
+  <p>The coaching. The high-ticket program. The product. You report straight to me. No layers.</p>
+  <p>I paused high-ticket sales on purpose. I’m not reopening them until the right person runs the program. You rebuild it. We relaunch it. You get a cut.</p>
+  <h2>This is you</h2>
+  <p>You’ve run an AI or marketing agency. You build with AI every day. You love getting a beginner their first win. You speak fluent English.</p>
+  <h2>This isn’t you</h2>
+  <p>You need a manager to tell you what to do. Or you talk about AI but you’ve never shipped it for a client.</p>
+  <div id="details" hidden>
+    <h2>Pay &amp; live calls</h2>
+    <p id="pay"></p>
+    <p id="calls"></p>
+  </div>
+</article>
 <div class="notice" id="notice" role="status">Not ready. Applications are closed. Enable JavaScript to check availability.</div>
-<form hidden name="ai-coach-application" method="post" action="/join-team/done/"
+<form id="application" hidden name="ai-coach-application" method="post" action="/join-team/done/"
       data-netlify="true" netlify-honeypot="bot-field" autocomplete="off" aria-label="Job application" novalidate>
 <label hidden>Leave blank<input name="bot-field" tabindex="-1" autocomplete="off"></label>
 <input type="hidden" name="ad" value="untagged">
@@ -72,7 +95,7 @@
 <label>Earliest start date<input type="date" name="start_date" required></label>
 </section>
 <section hidden data-step="Contact">
-<div><h2>Where can we reach you?</h2><p id="terms"></p></div>
+<div><h2>Where can we reach you?</h2><p id="terms"></p><p>Revenue share depends on high-ticket sales reopening and isn’t guaranteed.</p></div>
 <label>Name<input name="name" maxlength="254" required placeholder="Your name"></label>
 <label>Email<input name="email" maxlength="254" type="email" required placeholder="you@example.com"></label>
 <label class="consent"><input type="checkbox" name="storage_consent" required value="agreed">
@@ -85,5 +108,5 @@
 <button type="submit" id="next">Continue →</button>
 </div>
 </form></main>
-<script src="/join-team/application.js"></script>
+<script type="module" src="/join-team/application.js"></script>
 </body></html>
