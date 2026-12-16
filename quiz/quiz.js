@@ -128,7 +128,7 @@ function match(answers = state.answers) {
   ][blocker];
   const history = [
     'First time? Good. Nothing to unlearn.',
-    'Last time you did it alone. This time you’ve got Jarvis.',
+    'Last time didn’t stick. This time you’ve got Jarvis.',
     'You’ve made it work before. Do it again with one service.',
     'You’ve got clients already. Show one of them this first.'
   ][experience];
