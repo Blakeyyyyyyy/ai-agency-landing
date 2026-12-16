@@ -1,7 +1,7 @@
 export const growth = {
   from: '$0',
-  to: '$150k',
-  period: '3 months',
+  to: '$124k',
+  period: 'our first month',
   reps: '11',
   dailyLeads: '200+',
   signups: '200+',
