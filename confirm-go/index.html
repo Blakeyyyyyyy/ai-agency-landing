@@ -36,12 +36,19 @@ s.parentNode.insertBefore(t,s)}(window, document,'script',
       token=pending;
     } catch(e) {}
   }
+  // A quiz application leaves its own one-use token in this tab.
+  var quiz=null;
+  try {
+    quiz=JSON.parse(sessionStorage.getItem('quiz.pending'));
+    sessionStorage.removeItem('quiz.pending');
+  } catch(e) { quiz=null; }
   fetch('https://blake-discord-relay.vercel.app/api/pixel-config').then(function(r){return r.json()}).then(function(d){
     // Preview builds must never send events to the live ad account.
     if(!d.pixelId || /--[a-z0-9-]+\.netlify\.app$/.test(location.hostname)) return;
     fbq('init', d.pixelId);
     fbq('track', 'PageView');
-    if(token) fbq('track', 'Lead', {ab_test:'paid', ab_variant:'A'}, {eventID:'lead-'+token});
+    if(quiz && quiz.eventID && quiz.variant) fbq('track', 'Lead', {ab_test:'paid', ab_variant:quiz.variant}, {eventID:quiz.eventID});
+    else if(token) fbq('track', 'Lead', {ab_test:'paid', ab_variant:'A'}, {eventID:'lead-'+token});
   }).catch(function(){});
 })();
 </script>
