@@ -9,104 +9,76 @@
 <link rel="stylesheet" href="/join-team/application.css">
 </head>
 <body>
-<div id="brazil" lang="pt-BR" hidden>Vaga remota. Mentorias em inglês no horário dos EUA. Candidate-se em inglês.</div>
+<div id="brazil" lang="pt-BR" hidden>Vaga remota. Candidate-se em inglês.</div>
 <header><img src="/masterclass/assets/blake-portrait-nov12.jpeg" width="40" height="40" alt="Blake">The AI Agency Builder</header>
 <main>
 <div class="hero">
   <article>
     <h1>Are you <span class="line"><span class="accent">cracked</span> at AI?</span></h1>
-    <p class="intro">I’m looking for an AI specialist to run the AI side of The AI Agency Builder with me.</p>
-    <p>I bring the members, the marketing and the sales. You bring the brain, and take a share of the revenue.</p>
-    <button id="apply" type="button" aria-controls="application" hidden>Apply now <span aria-hidden="true">↓</span></button>
-    <p class="market">AI specialist · Remote · US hours · Revenue share</p>
+    <p class="intro">Join an AI offer that went from<br> <strong id="growth"></strong> in its first month.</p>
+    <p>We’re looking for AI specialists. Builders, coaches, automation people, marketers who live in this stuff.</p>
+    <p id="pay" hidden><strong></strong> <span></span></p>
+    <div class="apply-row">
+      <button id="apply" type="button" aria-controls="application" hidden>Apply now <span aria-hidden="true">↓</span></button>
+      <span>Remote</span>
+    </div>
   </article>
-  <div>
-    <section class="deal">
-      <h2>The deal</h2>
-      <div class="split">
-        <div>
-          <h3>I bring</h3>
-          <ul><li>Paying members</li><li>The marketing</li><li><span id="reps"></span> sales reps</li></ul>
-        </div>
-        <div>
-          <h3>You bring</h3>
-          <ul><li>What’s new in AI</li><li>Systems that work in a real business</li><li>Live coaching</li></ul>
-        </div>
-      </div>
-      <h3>We split what it makes.</h3>
-      <p id="pay" hidden></p>
-    </section>
-    <p class="proof"><span id="growth"></span>.</p>
-  </div>
-</div>
-<div class="details">
-  <section>
-    <h2>This is you</h2>
-    <ul>
-      <li>You’ve run an AI agency, or worked inside one.</li>
-      <li>A new model drops and you already know which businesses need it.</li>
-      <li>You get marketing. Offers, leads, ads, follow-up.</li>
-      <li>You know how a business makes money, and what stops it growing.</li>
-      <li>You can explain it to a beginner on a live call.</li>
-    </ul>
-    <p>Not you if you’ve only watched the videos.</p>
-  </section>
-  <section>
-    <h2>What you’ll do</h2>
+  <aside aria-label="Who we’re looking for">
     <ol>
-      <li><h3>Find it</h3>Test what’s new. Keep what’s useful for a business.</li>
-      <li><h3>Build it</h3>Turn it into something our members can sell.</li>
-      <li><h3>Teach it</h3>Run live calls, fix what’s broken and help them grow.</li>
+      <li><h2>Builders</h2>Build AI tools our members can sell.</li>
+      <li><h2>Coaches</h2>Fix builds with members on live calls.</li>
+      <li><h2>Automation people</h2>Automate follow-up for new leads.</li>
+      <li><h2>Marketers</h2>Turn demos into ads that bring in leads.</li>
     </ol>
-  </section>
+    <p><strong>We’re not filling one seat.</strong> We’re finding the best AI people now and building roles around them. Show us what you’ve built. If you’re a fit, we’ll talk.</p>
+  </aside>
 </div>
 <div id="notice" role="status">Enable JavaScript to open the application.</div>
 <div class="application-area">
 <form id="application" hidden name="ai-coach-application" method="post" action="/join-team/done/"
       data-netlify="true" netlify-honeypot="bot-field" autocomplete="off" aria-label="Job application" novalidate>
 <label hidden>Leave blank<input name="bot-field" tabindex="-1" autocomplete="off"></label>
-<input type="hidden" name="role" value="coach">
+<input type="hidden" name="role" value="specialist">
 <input type="hidden" name="ad" value="untagged">
 <input type="hidden" name="placement">
 <input type="hidden" name="market">
 <div class="progress" aria-live="polite">Your application <span id="count"></span></div>
 <div class="steps" aria-hidden="true"></div>
 <section>
-<h2>Have you run an AI agency?</h2>
-<fieldset aria-label="AI agency experience">
-<label><input type="radio" name="agency" value="owner" required>Ran one</label>
-<label><input type="radio" name="agency" value="team" required>Worked inside one</label>
-<label><input type="radio" name="agency" value="freelance" required>Freelanced</label>
-<label><input type="radio" name="agency" value="none" required>Not yet</label>
-</fieldset>
-<label><span id="experience">What did you do there?</span><textarea name="experience" maxlength="600" required></textarea></label>
-</section>
-<section hidden>
 <h2>What’s the best thing you’ve built?</h2>
 <p>Personal builds are fine. Use sample data and leave out client details.</p>
 <label>Demo link anyone can open<input name="build" type="url" placeholder="https://" maxlength="2000" required></label>
-<label>What did it change for the business?<textarea name="impact" maxlength="600" required></textarea></label>
+<label>What does it do? One or two lines.<textarea name="impact" maxlength="600" required></textarea></label>
 </section>
 <section hidden>
-<h2>What’s new in AI that a normal business should be using right now?</h2>
-<label>Pick one. Tell me who it’s for and what it does for them.<textarea name="recommendation" maxlength="600" required></textarea></label>
+<h2>What are you best at?</h2>
+<p id="limit">Pick up to two.</p>
+<fieldset aria-label="Skills" aria-describedby="limit">
+<label><input type="checkbox" name="skills" value="Building">Building</label>
+<label><input type="checkbox" name="skills" value="Coaching">Coaching</label>
+<label><input type="checkbox" name="skills" value="Automations">Automations</label>
+<label><input type="checkbox" name="skills" value="Marketing">Marketing</label>
+</fieldset>
 </section>
 <section hidden>
-<h2>A member built a great AI receptionist. Nobody’s buying it. What do you tell them?</h2>
-<label>Write your reply to the member in English<textarea name="teaching" maxlength="600" required></textarea></label>
+<h2>Have you run or worked in an AI agency?</h2>
+<fieldset aria-label="AI agency experience">
+<label><input type="radio" name="agency" value="owner" required>Ran one</label>
+<label><input type="radio" name="agency" value="team" required>Worked in one</label>
+<label><input type="radio" name="agency" value="freelance" required>Freelanced</label>
+<label><input type="radio" name="agency" value="none" required>Not yet</label>
+</fieldset>
 </section>
 <section hidden>
-<h2>When can you coach?</h2>
-<p id="schedule"></p>
-<label>US hours each week<select name="overlap" required><option value="">Choose one</option><option value="yes">I can cover US calls regularly</option><option value="some">Occasionally</option><option value="none">I can’t cover US calls</option></select></label>
-<label>Spoken English<select name="english" required><option value="">Choose one</option><option>Fluent</option><option>Advanced</option><option>Intermediate</option><option>Beginner</option></select></label>
-<label>Days, times and time zone<input name="availability" maxlength="160" required></label>
+<h2>When can you start, and how many hours a week?</h2>
+<label>Earliest start date<input type="date" name="start_date" required></label>
+<label>Hours per week<input type="number" name="hours" inputmode="numeric" min="1" max="168" required></label>
 </section>
 <section hidden>
 <h2>Where can we reach you?</h2>
-<label>Earliest start date<input type="date" name="start_date" required></label>
 <label>Name<input name="name" maxlength="150" autocomplete="name" required></label>
 <label>Email<input name="email" maxlength="254" type="email" autocomplete="email" required></label>
+<label>Country and time zone<input name="location" placeholder="e.g. Brazil, UTC−3" maxlength="160" required></label>
 <label class="consent"><input type="checkbox" name="storage_consent" required value="agreed">
 <span>I agree to The AI Agency Builder storing my answers and links with Netlify to review my application and contact me about this job. <a href="/privacy/#hiring" target="_blank" rel="noopener noreferrer">Privacy policy</a></span></label>
 <p class="fine">We count completed applications with Meta. Your answers and contact details stay out of that event.</p>

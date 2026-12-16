@@ -6,7 +6,7 @@ async function countApplication() {
   const message = document.getElementById('message');
   if (!production) {
     result.textContent = 'Preview: nothing was sent';
-    message.textContent = 'This is the end of the practice application.';
+    message.textContent = 'You’ve finished the preview. No application was submitted.';
     return;
   }
   const key = 'hiring.submitted';
@@ -21,7 +21,7 @@ async function countApplication() {
   history.replaceState({sent: true}, '', location.pathname);
 
   result.textContent = 'Application sent.';
-  message.textContent = 'Thanks for showing us your work. Keep your link available while we review it. If you make the shortlist, we’ll contact you about the next step.';
+  message.textContent = 'Thanks for showing us what you’ve built. Keep your demo link open so we can take a look. If you’re a fit, we’ll get in touch.';
 
   if (!fresh) return;
 

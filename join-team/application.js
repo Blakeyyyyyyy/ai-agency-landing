@@ -15,22 +15,34 @@ const market = campaign === 'hiring-br' ? 'BR' : campaign === 'hiring-us' ? 'US'
 const isPaidSocial = params.get('utm_source') === 'meta' && params.get('utm_medium') === 'paid_social';
 let current = 0;
 byId('brazil').hidden = market !== 'BR';
-byId('growth').textContent = growth.from + ' to ' + growth.to + ' in ' + growth.period;
-byId('reps').textContent = growth.reps;
-form.querySelector('fieldset').addEventListener('change', () => {
-  byId('experience').textContent = form.elements.agency.value === 'none'
-    ? 'What have you worked on so far?' : 'What did you do there?';
-});
+byId('growth').textContent = growth.from + ' to ' + growth.to;
+const skills = [...form.querySelectorAll('input[name="skills"]')];
+const selectedSkills = () => skills.filter(field => field.checked);
+for (const skill of skills) {
+  skill.addEventListener('change', () => {
+    skills[0].setCustomValidity('');
+    if (selectedSkills().length > 2) {
+      skill.checked = false;
+      error.textContent = 'Pick up to two. Deselect one to change your picks.';
+      error.hidden = false;
+    } else {
+      error.hidden = true;
+    }
+  });
+}
 
 // Keep only a recognised creative ID, placement and click time. Never save answers.
 function attribution() {
   const key = 'hiring.paidClick.' + role;
   const ad = params.get('utm_content');
-  const specialist = /^H-(US|BR)(18|19|20)-(feed|story)$/;
+  const specialist = /^H-(US|BR)(18|19|2[0-3])-(feed|story)$/;
   const previous = /^H-((US|BR)((0[1-9]|10|1[4-7])-feed|(0[1278]|1[46])-story|07-video)|BRR0[145]-feed)$/;
   const valid = value => typeof value === 'string' && (specialist.test(value) || previous.test(value));
   // Earlier ads for other roles reused IDs. Ignore links explicitly tagged for them.
-  if (params.has('role') && params.get('role') !== role) return null;
+  if (params.has('role') && params.get('role') !== role) {
+    // Pre-open-call specialist links used the original coach tag.
+    if (params.get('role') !== 'coach' || /^H-(US|BR)2[1-3]-/.test(ad)) return null;
+  }
   if (isPaidSocial && valid(ad) && market === ad.slice(2,4)) {
     const click = {ad, time: Date.now()};
     try { localStorage.setItem(key, JSON.stringify(click)); } catch {}
@@ -67,6 +79,15 @@ function show(index, focus = true) {
 }
 
 function validate(index) {
+  if (steps[index].contains(skills[0])) {
+    const count = selectedSkills().length;
+    if (count < 1 || count > 2) {
+      if (current !== index) show(index);
+      skills[0].setCustomValidity('Pick one or two skills.');
+      skills[0].reportValidity();
+      return false;
+    }
+  }
   for (const field of steps[index].querySelectorAll('[required]')) {
     field.setCustomValidity('');
     if (!field.value.trim() && field.type !== 'radio') field.setCustomValidity('Please add an answer.');
@@ -107,6 +128,8 @@ function enable(click) {
 
     const body = new URLSearchParams(new FormData(form));
     body.set('role', role);
+    // Preserve both choices in a single Netlify CSV column.
+    body.set('skills', body.getAll('skills').join(', '));
     if (market) body.set('market', market);
     const age = click && Date.now() - click.time;
     if (click && age >= 0 && age < 7 * 86400000) {
@@ -158,10 +181,10 @@ async function start() {
   try {
     const response = await fetch('/join-team/terms.json', {cache: 'no-store', credentials: 'omit'});
     if (!response.ok) throw Error();
-    const {payLine, callTimes} = (await response.json())[role];
-    if (!payLine.trim() || !callTimes.trim()) throw Error();
-    byId('schedule').textContent = callTimes + '. Tell us which times work for you.';
-    byId('pay').textContent = payLine;
+    const {ote, qualification} = (await response.json())[role];
+    if (!ote.trim() || !qualification.trim()) throw Error();
+    byId('pay').querySelector('strong').textContent = ote;
+    byId('pay').querySelector('span').textContent = qualification;
     byId('pay').hidden = false;
     // Netlify injects this on deploy. Fail closed if the form wasn't detected.
     if (production && form.elements.namedItem('form-name')?.value !== form.getAttribute('name')) {
