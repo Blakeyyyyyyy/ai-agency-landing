@@ -237,7 +237,7 @@ function render(){
      '<div class="stat"><div class="k">Best day</div><div class="v">'+(st.bestDay?st.bestDay.sales:'-')+'</div><div class="s">'+(st.bestDay?'sales · '+money(st.bestDay.earned)+' · '+esc(prettyDay(st.bestDay.date)):'')+'</div></div>'+
      '<div class="stat"><div class="k">Best week</div><div class="v">'+(st.bestWeek?st.bestWeek.sales:'-')+'</div><div class="s">'+(st.bestWeek?'sales · '+money(st.bestWeek.earned)+' · wk of '+esc(prettyDay(st.bestWeek.week)):'')+'</div></div>'+
      '<div class="stat"><div class="k">Most dials</div><div class="v">'+(st.bestDials?st.bestDials.dials:'-')+'</div><div class="s">'+(st.bestDials?esc(prettyDay(st.bestDials.date)):'')+'</div></div></div>'+
-     '<div style="margin-top:12px;font-size:12px;color:var(--dim);font-weight:800;letter-spacing:.08em;text-transform:uppercase">Your dials, last 14 days</div>'+dialBars(st.last14,t.dialGoal)+'</div>';
+     '<div style="margin-top:12px;font-size:12px;color:var(--dim);font-weight:800;letter-spacing:.08em;text-transform:uppercase">Your dials, last 14 days</div>'+'<div style="max-width:640px">'+dialBars(st.last14,t.dialGoal)+'</div></div>';
   h+='</div>';
   $('body').innerHTML=h;
   $('foot').textContent='Updated '+new Date(v.at).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})+' · refreshes every 2 minutes · only your own numbers are shown';

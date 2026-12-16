@@ -13,7 +13,7 @@
 html,body{background:var(--bg);color:var(--ink);font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif}
 .sans,table,.kpi .k,.nav a,.btn,.tag,.chip,.sub{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 .hide{display:none!important}
-.shell{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+.shell{display:grid;grid-template-columns:240px 1fr;min-height:100vh;background:linear-gradient(90deg,var(--ink) 240px,var(--bg) 240px)}
 .side{background:var(--ink);color:#e2e8f0;padding:26px 18px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column}
 .mark{font-size:26px;font-weight:700;color:var(--gold2);letter-spacing:-.01em}
 .mark small{display:block;font-family:-apple-system,Segoe UI,Arial,sans-serif;font-size:10px;letter-spacing:.24em;color:#94a3b8;font-weight:700;margin-top:4px}
@@ -25,7 +25,7 @@ html,body{background:var(--bg);color:var(--ink);font-family:"Iowan Old Style","P
 .side .me{margin-top:auto;font-size:12px;color:#94a3b8;line-height:1.6}
 .side .me b{color:#fff}
 .side button{margin-top:10px;background:transparent;border:1px solid #334155;color:#cbd5e1;border-radius:8px;padding:8px 12px;font-size:12px;cursor:pointer;width:100%}
-.main{padding:28px 34px 60px;max-width:1360px}
+.main{padding:28px 34px 60px;max-width:1360px;min-width:0}
 .head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:22px;gap:12px;flex-wrap:wrap}
 .head h1{font-size:34px;font-weight:700;letter-spacing:-.02em}
 .sub{color:var(--mut);font-size:13px;margin-top:4px}
@@ -71,7 +71,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:#faf6ea}
 .chip{display:inline-block;font-size:12px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:#fff;margin:0 6px 6px 0;cursor:pointer;font-weight:700;color:var(--ink2)}
 .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 pre.txt{white-space:pre-wrap;font-family:ui-monospace,Menlo,monospace;font-size:12px;background:#f8f5ee;border:1px solid var(--line);border-radius:10px;padding:14px;color:var(--ink2)}
-@media(max-width:980px){.shell{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;align-items:center;flex-wrap:wrap;gap:10px;padding:14px}.nav{flex-direction:row;margin:0;overflow-x:auto}.side .me{margin:0 0 0 auto}.side button{width:auto;margin:0}.main{padding:18px}.goal,.two{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}.goalbox .v{font-size:44px}}
+@media(max-width:980px){.shell{grid-template-columns:1fr;background:var(--bg)}.side{position:static;height:auto;flex-direction:row;align-items:center;flex-wrap:wrap;gap:10px;padding:14px}.nav{flex-direction:row;margin:0;overflow-x:auto}.side .me{margin:0 0 0 auto}.side button{width:auto;margin:0}.main{padding:18px}.goal,.two{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}.goalbox .v{font-size:44px}}
 </style>
 </head>
 <body>
@@ -141,7 +141,7 @@ function seriesChart(rows){
 }
 function leadsChart(rows){
   var W=900,H=220,pl=40,pb=26,max=Math.max(1,...rows.map(function(r){return r.leads;}));
-  var n=rows.length,gw=(W-pl)/n,bw=Math.min(34,gw*.6),y=function(v){return H-pb-(v/max)*(H-pb-10);};
+  var n=rows.length,gw=(W-pl)/n,bw=Math.min(34,gw*.6),y=function(v){return H-pb-(v/max)*(H-pb-22);};
   var o='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Leads per day, claimed and unclaimed">';
   [0,.5,1].forEach(function(f){var v=max*f;o+='<line x1="'+pl+'" x2="'+W+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="#e2e8f0"/><text x="'+(pl-6)+'" y="'+(y(v)+4)+'" font-size="11" fill="#64748b" text-anchor="end" font-family="Arial">'+Math.round(v)+'</text>';});
   var pts=[];
