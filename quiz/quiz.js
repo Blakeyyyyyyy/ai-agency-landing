@@ -88,9 +88,11 @@ const arrow = '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24
 function intro() {
   const [first, focus, last] = headlines[headline-1];
   const art = dark ? `<div class="fan">
-    <img src="media/landscape-phone.jpg" alt="Landscaping website demo">
-    <img src="media/gym-phone.jpg" alt="Gym website demo">
-    <img src="../masterclass/assets/blake-portrait-nov12.jpeg" alt="Blake Stephens">
+    <img src="media/blake-car.jpg" alt="">
+    <img src="media/blake-studio.jpg" alt="">
+    <img src="media/jarvis-core.jpg" alt="The Jarvis AI system">
+    <img src="media/blake-apartment.jpg" alt="Blake Stephens working with Jarvis at night">
+    <img src="media/jarvis-wall.jpg" alt="Blake Stephens in front of the Jarvis wall">
   </div>` : '<img class="portrait" src="media/blake-desk.jpg" alt="Blake Stephens at his desk">';
   show('intro', `<div class="copy"><h1>${first} <mark>${focus}</mark> ${last}</h1>
     <p>Find out what to sell and who to pitch first.</p></div>

@@ -39,10 +39,12 @@ mark { display:table; margin:auto; background:var(--accent); color:var(--on-acce
 .portrait,.fan { display:block; width:100%; margin:24px auto 20px }
 .portrait { object-fit:cover; object-position:66% center; border-radius:20px; height:clamp(155px,min(44svh,100vw),460px) }
 .fan { position:relative; aspect-ratio:1.25; filter:drop-shadow(0 0 32px #70ffd612) }
-.fan img { position:absolute; width:30%; height:80%; top:10%; border:1px solid #ffffff56; border-radius:8% / 5%; object-fit:cover }
-.fan img:first-child { left:3%; transform:rotate(-8deg) }
-.fan img:nth-child(2) { right:3%; transform:rotate(8deg) }
-.fan img:last-child { width:43%; left:28.5%; top:3%; height:94%; border:1.5px solid var(--accent); box-shadow:0 0 26px #78e5b94d }
+.fan img { position:absolute; width:27%; height:74%; top:12%; border:1px solid #ffffff56; border-radius:8% / 5%; object-fit:cover }
+.fan img:nth-child(1) { left:0; top:17%; width:24%; height:66%; transform:rotate(-9deg) }
+.fan img:nth-child(2) { right:0; top:17%; width:24%; height:66%; transform:rotate(9deg) }
+.fan img:nth-child(3) { left:13%; transform:rotate(-4deg) }
+.fan img:nth-child(4) { right:13%; transform:rotate(4deg) }
+.fan img:last-child { width:40%; left:30%; top:3%; height:94%; border:1.5px solid var(--accent); box-shadow:0 0 26px #78e5b94d }
 footer { color:var(--muted); font-size:13px; font-weight:400; margin-top:23px; text-wrap:pretty }
 footer a { display:inline-flex; align-items:center; justify-content:center; min-width:64px; min-height:52px; padding:0 10px; color:inherit; text-underline-offset:3px }
 @media(max-height:780px) and (max-width:919px) {
