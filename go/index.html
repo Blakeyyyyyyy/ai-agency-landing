@@ -26,6 +26,29 @@
   // if(v==='B'){ window.AB_REDIRECT=true; location.replace(B_PATH+location.search+location.hash); }
 })();
 </script>
+<script>
+// ---- 3-way paid page split: /go, /v12, /v13 (Sarhan, 16 Dec 2026) ----
+// OFF by default. While SPLIT_ON is false this block returns straight away and /go behaves exactly as before.
+// To switch on: set SPLIT_ON = true below, merge, Netlify deploys. To switch off: set it back to false.
+// When on: each new visitor gets go / v12 / v13 at 50% / 25% / 25%, kept for 30 days (cookie + localStorage
+// 'lp_split'; /v12 and /v13 also set it). v12/v13 visitors are sent on before the page paints, with the
+// full query string (fbclid, utm_*) and hash kept. ?lp=go|v12|v13 forces a version (QA).
+// The version is sent with the form to Close "Page Version" and logged as test 'split3' in ab_events.
+(function(){
+  var SPLIT_ON = false;
+  if(!SPLIT_ON) return;
+  var KEY='lp_split', OK={go:1,v12:1,v13:1}, v=null;
+  function cookie(n){ var m=document.cookie.match(new RegExp('(?:^|; )'+n+'=([^;]*)')); return m?m[1]:null; }
+  try{ var f=(new URLSearchParams(location.search).get('lp')||'').toLowerCase(); if(OK[f]) v=f; }catch(e){}
+  if(!v){ var c=cookie(KEY); if(c&&OK[c]) v=c; }
+  if(!v){ try{ var l=localStorage.getItem(KEY); if(l&&OK[l]) v=l; }catch(e){} }
+  if(!v){ var r=Math.random(); v=r<0.5?'go':(r<0.75?'v12':'v13'); }
+  document.cookie=KEY+'='+v+'; path=/; max-age='+(30*86400)+'; SameSite=Lax';
+  try{ localStorage.setItem(KEY,v); }catch(e){}
+  window.LP_VERSION=v;
+  if(v!=='go'){ window.AB_REDIRECT=true; location.replace('/'+v+'/'+location.search+location.hash); }
+})();
+</script>
 
 <!-- Meta Pixel 188764379886784 - fetches enable/disable + id from pixel-config.js so the
      ID never has to be hardcoded into two places and can be flipped off org-wide from
@@ -278,6 +301,8 @@ footer{border-top:1px solid var(--line);padding:34px 0;text-align:center;font-fa
     var ab=window.AB; if(!ab||window.AB_REDIRECT) return;
     try{ fetch('https://blake-discord-relay.vercel.app/api/ab-event',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({event:event,test:ab.test,variant:ab.variant,visitor:vid,path:location.pathname}),keepalive:true}).catch(function(){}); }catch(e){}
     try{ fetch(U+'/rest/v1/waitlist_events',{method:'POST',headers:{'Content-Type':'application/json','apikey':K,'Authorization':'Bearer '+K,'Prefer':'return=minimal'},body:JSON.stringify({email:'ab-'+vid,name:'',question:'ab_'+event,answer:ab.test+':'+ab.variant}),keepalive:true}).catch(function(){}); }catch(e){}
+    // page split (only set while SPLIT_ON): same event, logged as test 'split3', variant GO
+    if(window.LP_VERSION){ try{ fetch('https://blake-discord-relay.vercel.app/api/ab-event',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({event:event,test:'split3',variant:String(window.LP_VERSION).toUpperCase(),visitor:vid,path:location.pathname}),keepalive:true}).catch(function(){}); }catch(e){} }
   };
   window.abLog('page_view');
 })();
@@ -777,7 +802,7 @@ if(VSL_URL){
           var isoMatch = mccOpt && /([A-Z]{2})\s*\+\d/.exec(mccOpt.textContent);
           var ccName = isoMatch ? isoMatch[1] : cc;
           fetch('https://blake-discord-relay.vercel.app/api/create-lead',{method:'POST',headers:{'Content-Type':'application/json'},
-            body:JSON.stringify({name:name,email:email,phone:cc+' '+ph,country:ccName,source:src(),income:income,variant:(window.AB&&AB.variant)||'',visitor:window.AB_VISITOR||''}),keepalive:true}).catch(function(){});
+            body:JSON.stringify({name:name,email:email,phone:cc+' '+ph,country:ccName,source:src(),income:income,variant:(window.AB&&AB.variant)||'',visitor:window.AB_VISITOR||'',page_version:window.LP_VERSION||undefined,cost_ack:window.LP_VERSION?'yes':undefined}),keepalive:true}).catch(function(){});
         }catch(e){}
         ev(email,name,'phone',cc+' '+ph);
         ev(email,name,'sms_consent',sms?'yes':'no');
