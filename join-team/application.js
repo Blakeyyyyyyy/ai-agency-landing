@@ -158,19 +158,14 @@ async function start() {
   try {
     const response = await fetch('/join-team/terms.json', {cache: 'no-store', credentials: 'omit'});
     if (!response.ok) throw Error();
-    const {payLine, currency, callTimes} = (await response.json())[role];
+    const {payLine, callTimes} = (await response.json())[role];
     if (role === 'coach') {
-      if (!payLine.trim() || !/^[A-Z]{3}$/.test(currency) || !callTimes.trim()) throw Error();
+      if (!payLine.trim() || !callTimes.trim()) throw Error();
       byId('schedule').textContent = callTimes + '. Tell us which times work for you.';
     }
     if (payLine.trim()) {
       const pay = byId('pay');
       pay.textContent = payLine;
-      if (currency) {
-        const unit = document.createElement('small');
-        unit.textContent = currency;
-        pay.append(' ', unit);
-      }
       pay.hidden = false;
     }
     // Netlify injects this on deploy. Fail closed if the form wasn't detected.

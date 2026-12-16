@@ -1,6 +1,6 @@
 {
-  "coach": { "payLine": "$10K/month", "currency": "USD", "callTimes": "Live coaching calls during US hours" },
-  "sales": { "payLine": "$6,750 a month is a target at 5 sales a day." },
+  "coach": { "payLine": "Paid on performance. You earn a share of the program’s revenue.", "callTimes": "Live coaching calls during US hours" },
+  "sales": { "payLine": "" },
   "onboarding": { "payLine": "" },
   "editor": { "payLine": "" }
 }
