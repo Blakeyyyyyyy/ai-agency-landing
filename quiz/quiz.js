@@ -10,49 +10,34 @@ const params = new URLSearchParams(location.search);
 // Keep those links replayable, including dark variants 5 through 8.
 const source = /^[1-8]$/.test(params.get('o')) ? Number(params.get('o')) : 1;
 const headline = /^[1-4]$/.test(params.get('h')) ? Number(params.get('h')) : (source-1)%4 + 1;
-const dark = params.has('look') ? params.get('look') === 'dark' : source > 4;
-document.documentElement.classList.toggle('dark', dark);
-const angle = headline + (dark ? 4 : 0);
+// Legacy light links resolve to the same headline in the dark set.
+const angle = headline + 4;
 const sample = params.get('sample') === '1' || window.top !== window;
 const paid = paidTraffic(angle, sample);
 const businesses = [
-  ['🔧','A plumber',[
-    ['📞','Missed calls on jobs','An AI receptionist','a call about a burst pipe','when you’re on a job, who picks up the phone?', 'hear how an AI receptionist could take the next call'],
-    ['📷','Chasing photos for quotes','A quote request site','a photo quote request','how do you see a leak before you drive out?', 'see a quote page that lets customers send you photos']
-  ]],
-  ['💪','A gym owner',[
-    ['📞','Missed calls during classes','An AI receptionist','a call about a beginner class','who answers the phone while you’re coaching?', 'hear how AI could handle a call about a trial class'],
-    ['📅','Booking trials by hand','A trial booking site','a trial class booking','do people have to DM you to try a class?', 'see how they could book a trial straight from your timetable']
-  ]],
-  ['🍕','A restaurant owner',[
-    ['📞','Missed calls at dinner','An AI receptionist','a call to book a table','who answers the phone in the middle of dinner service?', 'hear how AI could take a booking request for you'],
-    ['🍽️','Table requests lost in DMs','A table booking site','a Friday night booking','are you still taking bookings through DMs?', 'see a page that puts every table request in one place']
-  ]],
-  ['🏡','A real estate agent',[
-    ['📞','Missed calls at open homes','An AI receptionist','a call about a listing','who answers the next buyer’s call while you’re showing a house?', 'hear how AI could take their details for you'],
-    ['🎥','Photos don’t show the layout','An AI video walkthrough','a kitchen walkthrough','can buyers tell how the rooms connect from your listing photos?', 'see how I’d turn those photos into a walkthrough'],
-    ['📅','Chasing viewing times','A property listing site','a viewing request','how do buyers ask for a viewing after hours?', 'see how they could pick a time right under your listing photos']
-  ]]
+  ['🔧','A plumber','Missed calls on jobs','when you’re on a job, who picks up the phone?', 'hear how an AI receptionist could take the next call'],
+  ['💪','A gym owner','Missed calls during classes','who answers the phone while you’re coaching?', 'hear how AI could handle a call about a trial class'],
+  ['🍕','A restaurant owner','Missed calls at dinner','who answers the phone in the middle of dinner service?', 'hear how AI could take a booking request for you'],
+  ['🏡','A real estate agent','Missed calls at open homes','who answers the next buyer’s call while you’re showing a house?', 'hear how AI could take their details for you']
 ];
 const steps = [
-  ['What do you want to do first?', [
-    ['🛠️','Learn to build with AI'],['🤝','Land my first client'],['💼','Sell more to my clients'],['👀','Just see how it works']
+  ['Which sounds most like you?', [
+    ['🛠️','I like making things'],['🗣️','I can talk to anyone'],['💡','I’m full of ideas'],['✅','I get things done']
   ]],
+  ['What’s stopping you right now?', [
+    ['🤷','I don’t know what to sell'],['💻','I’m not technical'],['😬','I hate pitching'],['🔁','I start things and stop']
+  ]],
+  ['Have you tried to make money online before?', [
+    ['🌱','Never'],['🔄','Tried, it didn’t stick'],['📈','Had a few wins'],['💼','I already have clients']
+  ]],
+  ['Who’d you be most comfortable talking to?', businesses],
   ['How much time can you give it today?', [
     ['⏱️','15 minutes'],['☕','Half an hour'],['🕐','An hour'],['🚀','Two hours or more']
-  ]],
-  ['Who would you rather sell to?', businesses],
-  ['Which problem would you fix first?'],
-  ['How would you reach out?', [
-    ['💬','Send a text'],['📞','Give them a call'],['✉️','Send an email'],['👋','Walk in and say hi']
   ]],
   ['Last one. Are you 18 or over?', [['👍','Yes, I’m 18 or over'],['👋','I’m under 18']]]
 ];
 const AGE = steps.length-1;
-function options(index, answers) {
-  return index === 3 ? businesses[answers[2]][2] : steps[index][1];
-}
-const key = 'jarvis-quiz-v6-' + angle + '-' + VIDEO + (paid.live ? '-live' : '-preview');
+const key = 'jarvis-quiz-v7-' + angle + '-' + VIDEO + (paid.live ? '-live' : '-preview');
 const main = document.querySelector('main');
 const find = selector => main.querySelector(selector);
 const fresh = () => ({answers:[], ranges:[], position:0, page:'intro'});
@@ -86,26 +71,24 @@ function show(page, html, css = '') {
 const back = label => `<button type="button" class="back">← ${label}</button>`;
 const arrow = '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function intro() {
-  const [first, focus, last] = headlines[headline-1];
-  const art = dark ? `<div class="fan">
-    <img src="media/blake-car.jpg" alt="">
-    <img src="media/blake-studio.jpg" alt="">
-    <img src="media/jarvis-core.jpg" alt="The Jarvis AI system">
-    <img src="media/blake-apartment.jpg" alt="Blake Stephens working with Jarvis at night">
-    <img src="media/jarvis-wall.jpg" alt="Blake Stephens in front of the Jarvis wall">
-  </div>` : '<img class="portrait" src="media/blake-desk.jpg" alt="Blake Stephens at his desk">';
+  const [first, focus, last = ''] = headlines[headline-1];
+  const howTo = headline === 4;
   show('intro', `<div class="copy"><h1>${first} <mark>${focus}</mark> ${last}</h1>
-    <p>Find out what to sell and who to pitch first.</p></div>
-    ${art}
-    <div class="actions"><button class="primary">START NOW ${arrow}</button>
-    <footer>18+ only. No income is guaranteed. Course and setup are free. You pay the platform about US$50 a month. We may earn a commission.
+    <p>${howTo ? 'Find out what to sell and who to pitch first.' : 'Take the 60-second test. Find out your type and your first move.'}</p></div>
+    <div class="fan">
+      <figure><img src="media/landscape-phone.jpg" alt="Fern & Stone landscaping website"><figcaption>Build it</figcaption></figure>
+      <figure><img src="media/jarvis-wall.jpg" alt="Blake Stephens in front of the Jarvis wall"><figcaption>With Jarvis</figcaption></figure>
+      <figure><img src="media/payments.png" alt="Successful client payments in Australian dollars"><figcaption>Get paid</figcaption></figure>
+    </div>
+    <div class="actions"><button class="primary">${howTo ? 'START NOW' : 'TAKE THE TEST'} ${arrow}</button>
+    <footer>Payments shown are from Blake’s own clients. Your results will vary. 18+ only. No income is guaranteed. Course and setup are free. You pay the platform about US$50 a month. We may earn a commission.
     <div><a href="/privacy/" target="_blank" rel="noopener">Privacy Policy</a><a href="/terms/" target="_blank" rel="noopener">Terms</a></div></footer></div>`, 'intro');
   find('.primary').onclick = () => { paid.log('quiz_start'); quiz(0); };
 }
 function quiz(index = state.answers.length) {
   const previous = state.answers[index];
   state.answers.length = index;
-  const choices = options(index, state.answers);
+  const choices = steps[index][1];
   show('quiz', `<div class="progress"><button class="back" aria-label="Back">${arrow}</button>
     <progress value="${index+1}" max="${steps.length}" aria-label="Question"></progress>
     <span id="step">${index+1}/${steps.length}</span></div>
@@ -128,32 +111,47 @@ function underAge() {
   find('.back').onclick = () => quiz(AGE);
 }
 function match(answers = state.answers) {
-  const [goal,time,buyer,issue,channel] = answers;
-  const [emoji,owner,problems] = businesses[buyer];
-  const [,,service,example,ask,demo] = problems[issue];
-  const duration = ['15 minutes','30 minutes','an hour','two hours'][time];
-  const plan = [
-    `Practise with Jarvis for ${duration}. Test ${example}.`,
-    `Prep your first pitch in Jarvis. Spend ${duration} on ${example}.`,
-    `Pick a client. Spend ${duration} testing ${example} in Jarvis.`,
-    `Got ${duration}? Ask Jarvis to show you ${example}.`
-  ][goal];
+  const [trait,blocker,experience,buyer,time] = answers;
+  const [,owner,problem,ask,demo] = businesses[buyer];
+  const service = 'An AI receptionist for ' + owner.toLowerCase();
+  const [type,edge] = [
+    ['a Builder','You like making things. That’s the part clients pay to see.'],
+    ['a Closer','You can talk to people. That’s the half Jarvis can’t do for you.'],
+    ['an Ideas Person','You spot what a business is missing. That’s your pitch.'],
+    ['a Finisher','You follow through. That’s why clients stay.']
+  ][trait];
+  const obstacle = [
+    `You haven’t picked one thing. Start with this: an AI receptionist for ${owner.toLowerCase()}.`,
+    'You think you need to code. Tell Jarvis what you want in plain English.',
+    'You hate pitching. Send one text. It’s written for you below.',
+    'You start too big. Do the first move today and nothing else.'
+  ][blocker];
+  const history = [
+    'First time? Good. Nothing to unlearn.',
+    'Last time you did it alone. This time you’ve got Jarvis.',
+    'You’ve made it work before. Do it again with one service.',
+    'You’ve got clients already. Show one of them this first.'
+  ][experience];
+  const duration = ['15 minutes','30 minutes','1 hour','2+ hours'][time];
   const invitation = 'Want to ' + demo + '?';
   const question = ask[0].toUpperCase()+ask.slice(1);
-  const [label,message] = [
-    ['Text this', 'Hey, ' + ask + ' ' + invitation],
-    ['Open the call with', 'Hi, have you got a sec? ' + question + ' ' + invitation],
-    ['Email this', 'Hi, quick question. ' + question + ' ' + invitation],
-    ['Say this in person', 'Hey, while I’m here, ' + ask + ' ' + invitation]
-  ][channel];
-  return {emoji, service, owner, plan, label, message};
+  const channel = blocker === 2 ? 'text' : ['text','call','visit','text'][trait];
+  const [method,label,message] = {
+    text: ['Send a text','Text this', 'Hey, ' + ask + ' ' + invitation],
+    call: ['Give them a call','Open the call with', 'Hi, have you got a sec? ' + question + ' ' + invitation],
+    visit: ['Walk in and say hi','Say this in person', 'Hey, while I’m here, ' + ask + ' ' + invitation]
+  }[channel];
+  return {type, edge, obstacle, history, duration, method, label, message, service, problem};
 }
 function result() {
   const m = match();
   paid.log('quiz_finish');
-  show('result', `<div class="symbol" aria-hidden="true">${m.emoji}</div>
-    <h1>${m.service}<br>for ${m.owner.toLowerCase()}</h1><p>${m.plan}</p>
-    <section><h2>${m.label}</h2><blockquote>“${m.message}”</blockquote></section>
+  show('result', `<div class="eyebrow">Your result</div>
+    <h1>You’re ${m.type}.</h1>
+    <section><h2>Your edge</h2><p>${m.edge}</p></section>
+    <section><h2>What’s stopping you</h2><p>${m.obstacle}</p><p class="history">${m.history}</p></section>
+    <section class="move"><h2>Your first move · ${m.duration} today</h2>
+      <blockquote><strong>${m.label}</strong> “${m.message}”</blockquote></section>
     <button class="primary">Watch the free training ${arrow}</button>${back('Edit answers')}`, 'result');
   find('.primary').onclick = training;
   find('.back').onclick = () => quiz(steps.length-1);
@@ -313,12 +311,13 @@ function application() {
       country:cc.selectedOptions[0].textContent.match(/([A-Z]{2})\s*\+/)?.[1] || cc.value,
       income:find('#mincome').value, source:'paid'
     };
-    const answers = state.answers.map((i,k) => options(k,state.answers)[i][1]);
+    const [strength,blocker,experience,first,time,adult] = state.answers.map((i,k) => steps[k][1][i][1]);
+    // Keep buyer, problem and channel in their existing reporting fields.
+    // The last two are now recommendations, not additional questions.
     const quizData = {
-      opening:angle, headline, look:dark?'dark':'light',
-      adult:answers[AGE], goal:answers[0], time:answers[1], channel:answers[4],
-      first:answers[2], followUp:steps[3][0], second:answers[3],
-      service:m.service + ' for ' + m.owner.toLowerCase(), watched:state.percent
+      opening:angle, headline, look:'dark', adult, strength, blocker, experience, time,
+      first, followUp:'Recommended problem', second:m.problem,
+      type:m.type, channel:m.method, service:m.service, watched:state.percent
     };
     send.disabled = backButton.disabled = true;
     send.textContent = 'One moment…';

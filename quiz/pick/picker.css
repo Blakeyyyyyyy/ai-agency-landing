@@ -1,11 +1,11 @@
-body { background:#f4f6fa; padding:36px 16px 60px }
+body { padding:36px 16px 60px }
 header,main { width:min(100%,1344px); margin:auto }
 header { display:flex; flex-wrap:wrap; align-items:center; gap:12px 28px; justify-content:space-between }
 header span { color:var(--muted); font-weight:500 }
 main { min-height:0; padding:0; display:grid; grid-template-columns:repeat(4,1fr); gap:34px 22px; margin-top:30px }
 a { text-decoration:none; color:inherit; min-width:0; container-type:inline-size }
 h2 { font-size:19px; margin:0 0 10px }
-a div { width:100%; aspect-ratio:390/844; border-radius:18px; overflow:hidden; background:white; box-shadow:0 6px 22px #1c345011 }
+a div { width:100%; aspect-ratio:390/844; border-radius:18px; overflow:hidden; background:var(--surface);border:1px solid var(--line); box-shadow:0 6px 22px #1c345011 }
 iframe { display:block; width:390px; height:844px; border:0; pointer-events:none; transform-origin:top left; transform:scale(calc(100cqw / 390px)) }
 a:is(:hover,:focus-visible) div { outline:3px solid var(--accent) }
 @media(max-width:1050px) { main { grid-template-columns:repeat(2,1fr) } header,main { max-width:810px } }
