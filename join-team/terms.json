@@ -1,5 +1,6 @@
 {
-  "payLine": "",
-  "callTimes": "",
-  "currency": ""
+  "coach": { "payLine": "$10K/month", "currency": "USD", "callTimes": "Live coaching calls during US hours" },
+  "sales": { "payLine": "$6,750 a month is a target at 5 sales a day." },
+  "onboarding": { "payLine": "" },
+  "editor": { "payLine": "" }
 }

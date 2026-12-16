@@ -1,12 +1,22 @@
-'use strict';
+import { production } from '../domain.js';
 
 // Only the clean receipt loads the pixel. Consume the flag before any async work.
 async function countApplication() {
+  const result = document.getElementById('result');
+  const message = document.getElementById('message');
+  if (!production) {
+    result.textContent = 'Preview: nothing was sent';
+    message.textContent = 'This is the end of the practice application.';
+    return;
+  }
   const key = 'hiring.submitted';
   const submitted = Number(sessionStorage.getItem(key));
   sessionStorage.removeItem(key);
   const age = Date.now() - submitted;
   if (!submitted || age < 0 || age > 60000 || location.search || location.hash) return;
+
+  result.textContent = 'Application sent.';
+  message.textContent = 'Thanks for showing us your work. Keep your link available while we review it. If you make the shortlist, we’ll contact you about the next step.';
 
   // Honour the site's pixel switch. No application fields, URL tags or identity data.
   const config = await fetch('https://blake-discord-relay.vercel.app/api/pixel-config', {

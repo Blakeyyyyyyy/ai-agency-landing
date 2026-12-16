@@ -1,112 +1,84 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; form-action 'self'; base-uri 'none'; connect-src 'self'; img-src data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; form-action 'none'; base-uri 'none'; connect-src 'self'; img-src data:">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="data:,">
-<title>AI Coach &amp; Head of Product · The AI Agency Builder</title>
+<title>AI coach · The AI Agency Builder</title>
 <link rel="stylesheet" href="/join-team/application.css">
 </head>
 <body>
-<div id="brazil" lang="pt-BR" hidden>Inglês fluente obrigatório. Inscrição em inglês.</div>
-<header><div class="brand"><svg width="34" height="34" viewBox="0 0 48 48" fill="none"><path d="M1 42 20 6H30L11 42ZM17 42 33 12 38 22 28 42ZM34 42 41 28 48 42Z" fill="#E3B95C"/></svg>The AI Agency Builder</div><small id="state">Not ready</small></header>
+<div id="brazil" lang="pt-BR" hidden>Vaga remota. Mentorias em inglês no horário dos EUA. Candidate-se em inglês.</div>
+<header><div class="brand"><svg width="30" height="30" viewBox="0 0 48 48" aria-hidden="true"><path d="M1 42 20 6H30L11 42ZM17 42 33 12 38 22 28 42ZM34 42 41 28 48 42Z"/></svg>The AI Agency Builder</div><a href="/jobs/">All roles ↗</a></header>
 <main>
-<article class="pitch">
-  <div class="market">Remote · US market · Fluent English</div>
-  <h1><span id="growth" hidden>We went from <em data-stat="from"></em><br><em>to <span data-stat="to"></span></em><br>in <span data-stat="period"></span>.<br></span>Come run <span class="together">the product.</span></h1>
-  <p class="role">AI Coach &amp; Head of Product</p>
-  <p class="intro">I’m Blake. The ads work. The leads are coming in. <span data-stat="reps">Our</span> sales reps are on the phones. Now I need the person who makes what we deliver insane.</p>
-  <button id="apply" type="button" aria-controls="application" hidden>Apply now <span aria-hidden="true">→</span></button>
-  <ul class="stats" aria-label="The business" hidden>
-    <li><strong><span data-stat="from"></span> → <span data-stat="to"></span></strong> in <span data-stat="period"></span></li>
-    <li><strong data-stat="reps"></strong> sales reps</li>
-    <li><strong data-stat="dailyLeads"></strong> new leads a day</li>
-    <li><strong data-stat="signups"></strong> signups in <span data-stat="signupPeriod"></span></li>
-  </ul>
-  <h2>What you walk into</h2>
-  <p>You never have to find a client. I bring the leads. The sales team closes them.</p>
-  <p>Our content gets millions of views. People already know the AI you’ll be running.</p>
-  <p>Real people use it every day. What you fix today, they feel tomorrow.</p>
-  <h2>What you own</h2>
-  <p>The coaching. The high-ticket program. The product. You report straight to me. No layers.</p>
-  <p>I paused high-ticket sales on purpose. I’m not reopening them until the right person runs the program. You rebuild it. We relaunch it. You get a cut.</p>
-  <h2>This is you</h2>
-  <p>You’ve run an AI or marketing agency. You build with AI every day. You love getting a beginner their first win. You speak fluent English.</p>
-  <h2>This isn’t you</h2>
-  <p>You need a manager to tell you what to do. Or you talk about AI but you’ve never shipped it for a client.</p>
-  <div id="details" hidden>
-    <h2>Pay &amp; live calls</h2>
-    <p id="pay"></p>
-    <p id="calls"></p>
-  </div>
+<article>
+  <div class="market">AI coach　/　Remote　/　US calls</div>
+  <h1>Run coaching for our AI agency <span>community.<svg aria-hidden="true" viewBox="0 0 154 72" fill="none"><path d="M6 55C26 18 86 7 75 38S28 54 60 30C78 17 118 16 146 32M119 7L147 32L111 40" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></h1>
+  <p id="pay" hidden></p>
+  <p class="intro">I’m Blake. We went from <span id="growth"></span>. We’ve got <span id="reps"></span> sales reps. I’ll run the marketing. You run the coaching.</p>
+  <button id="apply" type="button" aria-controls="application" hidden>Apply now <span aria-hidden="true">↓</span></button>
+  <p>Say a member’s built an AI receptionist. It answers the phone but it won’t book a job. You jump on a call, pull it apart together and get that booking on the calendar.</p>
+  <p>Then you fix the lesson so the next person gets it right. You’ll lead live calls in English and shape the paid program with me.</p>
 </article>
-<div class="notice" id="notice" role="status">Not ready. Applications are closed. Enable JavaScript to check availability.</div>
+<div id="notice" role="status">Enable JavaScript to open the application.</div>
 <form id="application" hidden name="ai-coach-application" method="post" action="/join-team/done/"
       data-netlify="true" netlify-honeypot="bot-field" autocomplete="off" aria-label="Job application" novalidate>
 <label hidden>Leave blank<input name="bot-field" tabindex="-1" autocomplete="off"></label>
+<input type="hidden" name="role" value="coach">
 <input type="hidden" name="ad" value="untagged">
-<input type="hidden" name="placement" value="">
-<input type="hidden" name="market" value="">
-<div id="status" aria-live="polite"><div class="step"></div><div class="steps" aria-hidden="true"></div></div>
-<section data-step="Client work">
-<div><h2>What have you shipped for a client?</h2>
-<p>Count work you built that a client actually used. Have a demo or Loom link ready.</p></div>
-<label>AI work delivered<select name="shipped" required>
-<option value="">Select one</option>
-<option value="agent">AI agent</option><option value="automation">AI automation</option>
-<option value="both">Both</option><option value="none">No client projects yet</option>
-</select></label>
+<input type="hidden" name="placement">
+<input type="hidden" name="market">
+<div class="progress" aria-live="polite">Your application <span id="count"></span></div>
+<div class="steps" aria-hidden="true"></div>
+<section>
+<h2>What have you built for a paying client?</h2>
+<p>Have a demo link ready. You’ll show us how it works next.</p>
+<fieldset aria-label="Client work">
+<label><input type="radio" name="shipped" value="agent" required>An AI agent</label>
+<label><input type="radio" name="shipped" value="automation" required>An automation</label>
+<label><input type="radio" name="shipped" value="both" required>Both</label>
+<label><input type="radio" name="shipped" value="none" required>No client projects yet</label>
+</fieldset>
 </section>
-<section hidden data-step="Proof">
-<div><h2>Can I see it in action?</h2>
-<p>Share a demo or a two-minute Loom. Show what you built, what it does and how you checked it worked. A personal build is fine if you’re just starting out.</p></div>
-<label>Link anyone can open without signing in<input name="build" maxlength="2000" type="url" placeholder="https://" required></label>
-<p>Use sample data. Leave out client names, private information and access keys.</p>
+<section hidden>
+<h2>Show me how it works.</h2>
+<p>Link to a demo or a screen recording. Use sample data and leave out client details. A personal build is fine too.</p>
+<label>Demo link anyone can open<input name="build" type="url" placeholder="https://" maxlength="2000" required></label>
+<label>Which tools did you use and how did you test it?<textarea name="tools" maxlength="600" required></textarea></label>
 </section>
-<section hidden data-step="Tools">
-<h2>Which tools did you use to build it?</h2>
-<label>Tools and what each one did<textarea name="tools" maxlength="400" required placeholder="I used…"></textarea></label>
+<section hidden>
+<h2>Have you run an agency?</h2>
+<label>Your role<select name="agency" required><option value="">Choose one</option><option value="owner">I ran an AI or marketing agency</option><option value="team">I worked in an agency</option><option value="other">Other experience</option></select></label>
+<label>Tell me about a decision you made on a project and what happened next.<textarea name="decision" maxlength="600" required></textarea></label>
 </section>
-<section hidden data-step="Your agency">
-<div><h2>What happened at the agency you ran?</h2><p>Give me one example of a decision you made and the result. If you haven’t run an agency, describe your role on a project.</p></div>
-<label>Agency, role and outcome<textarea name="agency" maxlength="600" required></textarea></label>
+<section hidden>
+<h2>Talk a beginner through this.</h2>
+<p>They’ve connected the AI receptionist to a calendar. The test call ends and there’s no booking. What do you check first?</p>
+<label>Write your reply to the member in English<textarea name="teaching" maxlength="600" required></textarea></label>
 </section>
-<section hidden data-step="English">
-<div><h2>How’s your spoken English?</h2><p>You’ll lead live coaching calls in English.</p></div>
-<label>English level<select name="english" required><option value="">Select one</option><option>Fluent</option><option>Advanced</option><option>Intermediate</option><option>Beginner</option></select></label>
+<section hidden>
+<h2>When can you coach?</h2>
+<p id="schedule"></p>
+<label>US hours each week<select name="overlap" required><option value="">Choose one</option><option value="yes">I can cover US calls regularly</option><option value="some">Occasionally</option><option value="none">I can’t cover US calls</option></select></label>
+<label>Spoken English<select name="english" required><option value="">Choose one</option><option>Fluent</option><option>Advanced</option><option>Intermediate</option><option>Beginner</option></select></label>
+<label>Days, times and time zone<input name="availability" maxlength="160" required></label>
 </section>
-<section hidden data-step="Coaching">
-<div><h2>How would you coach this beginner?</h2>
-<p>“My automation says it sent the email, but my test inbox is empty.”</p></div>
-<label>Reply in 2–3 sentences in English<textarea name="teaching" maxlength="600" required placeholder="Give them a first step and a way to check it worked."></textarea></label>
-</section>
-<section hidden data-step="Hours">
-<h2>How many hours can you commit each week?</h2>
-<label>Hours for calls, coaching and product work<input name="hours" type="number" min="0.5" max="168" step="0.5" required></label>
-</section>
-<section hidden data-step="US calls">
-<div><h2>Can you cover these US call times every week?</h2><p id="schedule"></p></div>
-<label>Call availability<select name="overlap" required><option value="">Select one</option>
-<option value="all">Yes, all calls</option><option value="some">Some calls</option><option value="none">None of these times</option></select></label>
-</section>
-<section hidden data-step="Start date">
-<h2>When can you start?</h2>
+<section hidden>
+<h2>Where can we reach you?</h2>
 <label>Earliest start date<input type="date" name="start_date" required></label>
-</section>
-<section hidden data-step="Contact">
-<div><h2>Where can we reach you?</h2><p id="terms"></p><p>Revenue share depends on high-ticket sales reopening and isn’t guaranteed.</p></div>
-<label>Name<input name="name" maxlength="254" required placeholder="Your name"></label>
-<label>Email<input name="email" maxlength="254" type="email" required placeholder="you@example.com"></label>
+<label>Name<input name="name" maxlength="150" autocomplete="name" required></label>
+<label>Email<input name="email" maxlength="254" type="email" autocomplete="email" required></label>
 <label class="consent"><input type="checkbox" name="storage_consent" required value="agreed">
-<span>I agree that The AI Agency Builder can store my answers and links with Netlify to assess my application and contact me about this role. <a href="/privacy/" target="_blank" rel="noopener noreferrer">Privacy policy</a></span></label>
-<p>We use Meta to count completed applications. We don’t send your answers, links or contact details to Meta.</p>
+<span>I agree to The AI Agency Builder storing my answers and links with Netlify to review my application and contact me about this job. <a href="/privacy/#hiring" target="_blank" rel="noopener noreferrer">Privacy policy</a></span></label>
+<p class="fine">We count completed applications with Meta. Your answers and contact details stay out of that event.</p>
 </section>
 <p role="alert" id="error" hidden></p>
 <div class="actions">
 <button type="button" class="back" hidden>Back</button>
-<button type="submit" id="next">Continue →</button>
+<button type="submit" id="next">Continue</button>
 </div>
+<p id="preview" hidden>Preview: nothing was sent</p>
 </form></main>
 <script type="module" src="/join-team/application.js"></script>
 </body></html>
