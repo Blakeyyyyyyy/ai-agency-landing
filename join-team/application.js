@@ -24,8 +24,8 @@ function attribution() {
   const key = 'hiring.paidClick.' + role;
   const ad = params.get('utm_content');
   const ads = {
-    coach: /^H-((US|BR)((0[1-9]|10)-feed|0[1278]-story|07-video)|BRR0[145]-feed)$/,
-    sales: /^H-US(1[123]-feed|11-story)$/,
+    coach: /^H-((US|BR)((0[1-9]|10|1[4-7])-feed|(0[1278]|1[46])-story|07-video)|BRR0[145]-feed)$/,
+    sales: /^(H-US(1[123]-feed|11-story)|S-US(1[4-7]-feed|1[46]-story))$/,
     onboarding: /^H-US(1[456]-feed|14-story)$/,
     editor: /^H-US(1[789]-feed|17-story)$/
   };
@@ -188,4 +188,9 @@ async function start() {
   }
 }
 
-start();
+// Paid links share /join-team/. Keep the original tags on the dedicated sales form.
+if (role === 'coach' && params.get('role') === 'sales') {
+  location.replace('/jobs/sales/' + location.search);
+} else {
+  start();
+}
