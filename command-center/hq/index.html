@@ -112,6 +112,8 @@ background-color:var(--bg);background-image:url("data:image/svg+xml,%3Csvg xmlns
 .hero .num.txt{font-size:40px;letter-spacing:-.03em;line-height:1.05}
 .hero .sub{font-size:15px;color:var(--dim);font-weight:500;margin-top:10px;line-height:1.35}
 .hero .sub b{color:#fff;font-weight:700}
+.hero .wd{margin-top:14px;display:grid;gap:12px;font-size:15px;line-height:1.4;color:#fff}.hero .wd span{display:block;font-family:var(--mono);font-size:12px;color:var(--acc);letter-spacing:.04em;margin-bottom:3px}
+@media(min-width:860px){.hero .wd{font-size:16px;max-width:760px}}
 .hero .side{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;align-content:end}
 @media(min-width:860px){.hero{grid-template-columns:1.3fr 1fr;align-items:end}.hero .num{font-size:84px}.hero .num.txt{font-size:52px}}
 .mile{margin-top:16px}
@@ -975,7 +977,8 @@ function vConstraints(d){
   if(R){
     var L=R.levers,top=L&&L.top,ro=d.roas||{};
     h+='<div class="hero"><div><div class="hi">Biggest constraint</div><div class="num txt'+(top?' acc':'')+'">'+(top?esc(top.label):L?'None that matters':'Not available')+'</div>'+
-      '<div class="sub">'+(L?esc(L.why)+(top?' That is about <b>'+money(top.lost*L.usdPerSale,0)+'</b>.':''):'The levers could not be read right now. They load again within 10 minutes.')+'</div></div>'+
+      '<div class="sub">'+(L?esc(L.why)+(top?' That is about <b>'+money(top.lost*L.usdPerSale,0)+'</b>.':''):'The levers could not be read right now. They load again within 10 minutes.')+'</div>'+
+      (L&&L.where&&L.action?'<div class="wd"><div><span>Where it\'s coming from</span>'+esc(L.where)+'</div><div><span>What to do today</span>'+esc(L.action)+'</div></div>':'')+'</div>'+
       '<div class="side"><div class="stat"><div class="k">ROAS</div><div class="v'+(ro.bench!=null&&ro.today!=null&&ro.today>=ro.bench?' acc':'')+'">'+cu('k_roas',ro.today,'x')+'</div><div class="s">7-day avg '+xr(ro.bench)+delta(ro.today,ro.bench,true)+'</div></div>'+
       '<div class="stat"><div class="k">Cash / spend</div><div class="v" style="font-size:20px;margin-top:6px">'+money(ro.cash)+'</div><div class="s">'+money(ro.spend)+' spend</div></div></div></div>';
     if(L)h+='<div class="quad">'+[['dials','Dials'],['convos','Conversations'],['logged','Logged sales'],['verified','Verified sales']].map(function(x){var t=L.totals[x[0]];
