@@ -57,8 +57,13 @@ background-color:var(--bg);background-image:url("data:image/svg+xml,%3Csvg xmlns
 .slots.full .slot{border-color:var(--acc)}
 .slots.sm .slot{font-size:16px}.slots.sm .slot.dot::after{width:7px;height:7px}
 .slots .more{flex:0 0 auto;align-self:center;font-family:var(--mono);font-size:12px;color:var(--mut);padding-left:2px}
-.door .pin{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;background:transparent;color:transparent;caret-color:transparent;font-size:16px;cursor:text;outline:none;z-index:2}
-.door .pin:disabled{cursor:progress}
+.door .pin,.door .uname{position:absolute;inset:0;width:100%;height:100%;border:0;padding:0;margin:0;background:transparent;color:transparent;-webkit-text-fill-color:transparent;caret-color:transparent;font-size:16px;outline:none;box-shadow:none;border-radius:0}
+.door .pin{cursor:text;z-index:2}.door .uname{z-index:0;pointer-events:none}
+.door .pin::selection,.door .uname::selection{background:transparent}.door .pin::-ms-reveal{display:none}
+/* the browser's autofill colour would cover the boxes; the animation tells the script a saved PIN was filled in */
+.door .pin:-webkit-autofill,.door .uname:-webkit-autofill{-webkit-text-fill-color:transparent;transition:background-color 999999s,color 999999s;animation:pinfill 1ms}
+@keyframes pinfill{from{outline-color:transparent}to{outline-color:transparent}}
+.door .pin:read-only{cursor:progress}
 .pinwrap.bad .slot{border-color:#ff5d5d}
 .pinwrap.shake .slots{animation:shake .42s cubic-bezier(.36,.07,.19,.97) both}
 @keyframes shake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-7px)}40%,60%{transform:translateX(7px)}}
@@ -314,11 +319,12 @@ body.typing .tabs{display:none}
     <h1>Closer login</h1>
     <p class="sub">Enter your personal PIN to open your Command Center.</p>
     <div id="doorNote" class="note hide"></div>
-    <form id="loginForm" autocomplete="off" novalidate>
+    <form id="loginForm" method="post" autocomplete="on" novalidate>
       <div class="pinlbl"><span id="pinLbl">Your PIN</span><div class="tg"><button id="pinAbc" type="button" aria-pressed="false" title="Use a letters keyboard">ABC</button><button id="pinEye" type="button" aria-pressed="false">Show</button></div></div>
       <div id="pinWrap" class="pinwrap">
         <div id="slots" class="slots" aria-hidden="true"></div>
-        <input id="pin" class="pin" type="text" inputmode="numeric" autocomplete="one-time-code" autocapitalize="off" autocorrect="off" spellcheck="false" aria-labelledby="pinLbl" maxlength="32">
+        <input id="uname" class="uname" name="username" type="text" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" tabindex="-1" aria-hidden="true">
+        <input id="pin" class="pin" name="password" type="password" inputmode="numeric" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" aria-labelledby="pinLbl" maxlength="32">
       </div>
       <div id="pinHint" class="pinhint"></div>
       <button id="goBtn" class="go" type="submit"><span class="sp" aria-hidden="true"></span><span id="goTxt">Let's go</span><span class="ar" aria-hidden="true">&rarr;</span></button>
@@ -357,12 +363,17 @@ function $(id){return document.getElementById(id);}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function money(n){n=Number(n)||0;return '$'+(Math.round(n*100)/100).toLocaleString('en-US',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});}
 function slugOf(s){return String(s||'').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');}
-function sess(){try{var s=JSON.parse(sessionStorage.getItem(K)||'null');if(s&&s.exp>Date.now())return s;}catch(e){}return null;}
-function setSess(s){sessionStorage.setItem(K,JSON.stringify(s));}
+// The login lives in localStorage (30 days, or until Log out / a PIN change; the server checks both). Numbers stay in sessionStorage.
+function sRaw(){var v=null;try{v=localStorage.getItem(K);}catch(e){}if(!v)try{v=sessionStorage.getItem(K);}catch(e){}return v;}
+function sess(){try{var s=JSON.parse(sRaw()||'null');if(s&&s.exp>Date.now())return s;}catch(e){}return null;}
+function setSess(s){var v=JSON.stringify(s);try{sessionStorage.removeItem(K);localStorage.setItem(K,v);}catch(e){try{sessionStorage.setItem(K,v);}catch(e2){}}}
+function dropSess(){try{localStorage.removeItem(K);}catch(e){}try{sessionStorage.removeItem(K);}catch(e){}}
+// logged out, or logged in as someone else, in another tab of this browser: this tab follows
+window.addEventListener('storage',function(e){if(e.key!==K&&e.key!==null)return;var who=function(v){try{return JSON.parse(v||'null').name;}catch(x){return '';}};if(who(e.newValue)!==who(e.oldValue)){clearCache();location.reload();}});
 function mySlug(s){return s.slug||slugOf(s.viewing||s.name);}
 function urlSlug(){var p=location.pathname;if(p.indexOf(BASE)!==0)return '';return (p.slice(BASE.length).split('/')[0]||'').toLowerCase();}
 function clearCache(){try{Object.keys(sessionStorage).forEach(function(k){if(k.indexOf('cc2_tab_')===0)sessionStorage.removeItem(k);});}catch(e){}}
-function logout(){sessionStorage.removeItem(K);clearCache();if(S.timer)clearInterval(S.timer);location.replace(BASE);}
+function logout(){dropSess();clearCache();if(S.timer)clearInterval(S.timer);location.replace(BASE);}
 function dayName(d){return new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',weekday:'short'});}
 function prettyDay(d){return new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',weekday:'short',month:'short',day:'numeric'});}
 function shortDay(d){return new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',month:'short',day:'numeric'});}
@@ -383,18 +394,21 @@ function showDoor(note){
 // ---------- PIN slots (front end only: the real value lives in #pin, the submit handler below is unchanged) ----------
 var DOOR={min:8,busy:false,auto:null,show:false};
 function pinVal(){return $('pin').value;}
+// a PIN the browser filled in on its own: scripts cannot read it until the person clicks or types, so show the boxes as filled
+function autoFilled(){try{return $('pin').matches(':-webkit-autofill');}catch(e){return false;}}
 function drawSlots(){
-  var v=pinVal(),n=Math.max(DOOR.min,v.length),cap=14,show=Math.min(n,cap),cur=document.activeElement===$('pin')&&!DOOR.busy,h='';
+  var v=pinVal(),af=!v&&autoFilled();if(af)v='********';
+  var n=Math.max(DOOR.min,v.length),cap=14,show=Math.min(n,cap),cur=document.activeElement===$('pin')&&!DOOR.busy,h='';
   var off=v.length>cap?v.length-cap:0; // very long PIN: show the tail
   var ci=Math.min(v.length-off,show-1);
   for(var i=0;i<show;i++){var c=v.charAt(i+off),on=!!c;
-    h+='<div class="slot'+(on?' on':'')+(on&&!DOOR.show?' dot':'')+(cur&&i===ci?' cur':'')+'">'+(on&&DOOR.show?esc(c):'')+'</div>';}
+    h+='<div class="slot'+(on?' on':'')+(on&&(af||!DOOR.show)?' dot':'')+(cur&&i===ci?' cur':'')+'">'+(on&&DOOR.show&&!af?esc(c):'')+'</div>';}
   if(off)h+='<span class="more">+'+off+'</span>';
   var s=$('slots');s.innerHTML=h;s.classList.toggle('sm',show>10);s.classList.toggle('full',v.length>=DOOR.min&&/^\d+$/.test(v)&&v.length===DOOR.min);
-  $('pinHint').textContent=v.length&&v.length<6?(6-v.length)+' more to go':(v.length>=6?pl(v.length,'character')+' entered':'');
+  $('pinHint').textContent=af?'Saved PIN filled in':v.length&&v.length<6?(6-v.length)+' more to go':(v.length>=6?pl(v.length,'character')+' entered':'');
 }
 function doorBusy(b){
-  DOOR.busy=b;$('goBtn').classList.toggle('busy',b);$('goTxt').textContent=b?'Checking':"Let's go";$('pin').disabled=b;drawSlots();
+  DOOR.busy=b;$('goBtn').classList.toggle('busy',b);$('goTxt').textContent=b?'Checking':"Let's go";$('pin').readOnly=b;drawSlots();
 }
 function doorFail(msg){
   doorBusy(false);
@@ -407,13 +421,15 @@ function doorFail(msg){
   drawSlots();setTimeout(function(){$('pin').focus();},30);
 }
 function doorClear(){var w=$('pinWrap');w.classList.remove('bad');}
-$('pin').addEventListener('input',function(){
+$('pin').addEventListener('animationstart',drawSlots);
+$('pin').addEventListener('input',function(e){
   var p=$('pin'),v=p.value.replace(/\s+/g,'');if(v!==p.value)p.value=v; // pasted PINs often carry spaces or a newline
   doorClear();if(v.length)$('loginErr').textContent='';
   drawSlots();
   clearTimeout(DOOR.auto);
   // issued PINs are 8 digits: auto-submit once 8 digits are in and typing stops (letters / longer PINs use Enter or the button)
-  if(/^\d{8}$/.test(v))DOOR.auto=setTimeout(function(){if(pinVal()===v&&!DOOR.busy){var f=$('loginForm');if(f.requestSubmit)f.requestSubmit();else $('goBtn').click();}},650);
+  // a PIN the browser filled in waits for the button, or Log out would log straight back in
+  if(/^\d{8}$/.test(v)&&/^insert(Text|FromPaste|CompositionText)$/.test(e.inputType||''))DOOR.auto=setTimeout(function(){if(pinVal()===v&&!DOOR.busy){var f=$('loginForm');if(f.requestSubmit)f.requestSubmit();else $('goBtn').click();}},650);
 });
 $('pin').addEventListener('focus',drawSlots);$('pin').addEventListener('blur',drawSlots);
 $('pinEye').addEventListener('click',function(){DOOR.show=!DOOR.show;this.textContent=DOOR.show?'Hide':'Show';this.setAttribute('aria-pressed',DOOR.show?'true':'false');drawSlots();$('pin').focus();});
@@ -421,16 +437,29 @@ $('pinAbc').addEventListener('click',function(){var p=$('pin'),abc=p.getAttribut
 // watch the unchanged submit handler: button disabled = request in flight; error text = failed attempt; value cleared = reset
 new MutationObserver(function(){var b=$('goBtn').disabled;if(b!==DOOR.busy){if(b){clearTimeout(DOOR.auto);$('lockBox').classList.add('hide');doorBusy(true);}else{var m=$('loginErr').textContent;if(m)doorFail(m);else doorBusy(false);}}}).observe($('goBtn'),{attributes:true,attributeFilter:['disabled']});
 drawSlots();
+// Offer the PIN to the browser's password manager, with the person's name as the username. Only after the server accepted it.
+function offerSave(name,pin){
+  $('uname').value=name;$('pin').value=pin;
+  if(window.PasswordCredential&&navigator.credentials&&navigator.credentials.store){
+    try{return Promise.race([navigator.credentials.store(new PasswordCredential({id:name,name:name,password:pin})).catch(function(){}),new Promise(function(r){setTimeout(r,400);})]);}catch(e){}
+    return Promise.resolve();
+  }
+  // Safari and Firefox notice a login when a form is really submitted: send it to a blank hidden frame, nothing leaves the page
+  try{var f=$('loginForm'),i=document.createElement('iframe');i.name='cc2_save';i.style.display='none';document.body.appendChild(i);
+    f.target='cc2_save';f.action='about:blank';f.method='post';HTMLFormElement.prototype.submit.call(f);f.removeAttribute('target');f.removeAttribute('action');}catch(e){}
+  return new Promise(function(r){setTimeout(r,300);});
+}
+function wipePin(){setTimeout(function(){if(!DOOR.busy&&$('door').classList.contains('hide'))$('pin').value='';},3000);}
 $('loginForm').addEventListener('submit',function(e){
-  e.preventDefault();var pin=$('pin').value.trim();if(!pin)return;
+  e.preventDefault();var pin=$('pin').value.trim();if(!pin||DOOR.busy)return;
   $('goBtn').disabled=true;$('loginErr').textContent='';
   fetch(API+'/login',{method:'POST',body:JSON.stringify({pin:pin})})
    .then(function(r){return r.json();}).then(function(d){
-     $('goBtn').disabled=false;$('pin').value='';
-     if(!d.ok){$('loginErr').textContent=d.error||'PIN not recognised';return;}
+     $('goBtn').disabled=false;
+     if(!d.ok){$('pin').value='';$('loginErr').textContent=d.error||'PIN not recognised';return;}
      clearCache();S.data={};S.at={};S.atLocal={};S.pay=null;S.warmed=false;S.dr=null;S.g=null;S.edRow=null;S.msg={};
-     var s={token:d.token,exp:d.exp,role:d.role,name:d.name,viewing:d.viewing||''};s.slug=slugOf(s.viewing||s.name);setSess(s);
-     if(s.role==='leadership'){if(d.boot)try{sessionStorage.setItem('cc2_boot',JSON.stringify(d.boot));}catch(e){}location.replace(BASE+'hq/'+s.slug+'/'+(location.hash||''));return;}
+     var s={token:d.token,exp:d.exp,role:d.role,name:d.name,viewing:d.viewing||''};s.slug=slugOf(s.viewing||s.name);setSess(s);var saved=offerSave(s.name,pin);wipePin();
+     if(s.role==='leadership'){if(d.boot)try{sessionStorage.setItem('cc2_boot',JSON.stringify(d.boot));}catch(e){}saved.then(function(){location.replace(BASE+'hq/'+s.slug+'/'+(location.hash||''));});return;}
      history.replaceState(null,'',BASE+s.slug+'/'+(location.hash||''));
      if(d.boot)apply(d.boot);
      route();
