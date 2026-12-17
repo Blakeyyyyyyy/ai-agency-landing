@@ -147,7 +147,7 @@ V.eod=function(){
   return h;
 };
 // old renderHT, renderAgrList, renderHtReports
-const HT_TARGET=500000,HT_RATES={Noah:0.10};   // Saad offboarded, removed 17 Dec 2026 (his past deals stay in the tables); Angelo has no rate set on purpose
+const HT_TARGET=500000;   // commission = % of cash collected, lines and rates come from the relay (_htcomm.js), Sarhan 17 Dec 2026
 const shiftOf=iso=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles',hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit'}).formatToParts(new Date(iso)).map(x=>[x.type,x.value])),d=p.year+'-'+p.month+'-'+p.day;return Number(p.hour)>=4?d:addDay(d,-1);};
 function htCalc(D){
   const all=((D.stats||{}).rows||[]).map(r=>Object.assign({},r,{cd:r.created?shiftOf(r.created):'',wd:r.won?shiftOf(r.won):''})),ir=all.filter(r=>inR(r.cd)),st=(D.stats||{}).stages||[];
@@ -155,6 +155,7 @@ function htCalc(D){
   const idx=l=>order.indexOf(l),reached=l=>ir.filter(r=>{const i=idx(r.stage);return r.type!=='active'?(i>=0&&idx(l)<=idx('Showed - Pitched')):i>=idx(l);}).length;
   const won=all.filter(r=>r.stage==='Won - High Ticket'&&r.wd&&inR(r.wd)),down=all.filter(r=>r.stage==='Downsell - Base44'&&r.wd&&inR(r.wd)),ym=sd().slice(0,7),month=all.filter(r=>r.stage==='Won - High Ticket'&&(r.wd||'').startsWith(ym)).reduce((t,r)=>t+(r.value||0),0);
   const showed=reached('Showed - Pitched'),booked=reached('Call Booked'),regs=ir.length,owners={};won.forEach(r=>{const o=r.owner||'Unassigned',x=owners[o]||(owners[o]={o,n:0,v:0});x.n++;x.v+=r.value||0;});
+  (D.paid||[]).filter(p=>inR(p.day)).forEach(p=>{const x=owners[p.rep]||(owners[p.rep]={o:p.rep,n:0,v:0});x.c=(x.c||0)+p.amount;});
   return {all,order,cnt,won,down,month,rev:won.reduce((t,r)=>t+(r.value||0),0),pipe:all.filter(r=>r.type==='active'&&idx(r.stage)>=idx('Call Booked')).reduce((t,r)=>t+(r.value||0),0),regs,booked,showed,closeRate:showed?won.length/showed:0,showRate:booked?showed/booked:0,bookRate:regs?booked/regs:0,paid:ir.filter(r=>r.source==='Paid').length,org:ir.filter(r=>r.source!=='Paid').length,prior:ir.filter(r=>r.prior).length,owners:Object.values(owners)};}
 V.ht=function(){
   const D=M.d.ht,sub=M.sub.ht||'pipe',p0=x=>(x*100).toFixed(0)+'%';
@@ -168,7 +169,7 @@ V.ht=function(){
     h+=card('This month against '+money(HT_TARGET),'<div class="row" style="border:0;padding-top:0"><b>'+money(x.month)+'</b><span>'+pc.toFixed(1)+'%</span></div><div class="bar" style="margin-top:4px"><div data-w="'+pc+'"></div></div>');
     h+=quad([stat('Registered',num(x.regs),x.paid+' paid · '+x.org+' organic'),stat('Register to booked',p0(x.bookRate)),stat('Show rate',p0(x.showRate)),stat('Base44 before',num(x.prior),'contacted before in Base44')]);
     h+=card('Where they are now',hbars(x.order.map(l=>({name:l.replace('Webinar ','').replace('Won - ','Won ').replace('Downsell - ','Downsell ').replace('Showed - ',''),parts:[[x.cnt[l]||0,l==='Won - High Ticket'?ACC:'#9a9a9a']],value:num(x.cnt[l]||0),tip:{t:l,rows:[[ACC,x.cnt[l]||0,'created in these dates']]}}))),'created in these dates');
-    h+=card('High ticket closers',x.owners.length?table('mho',[{k:'o',l:'Closer',f:r=>'<b>'+esc(r.o)+'</b>'},{k:'n',l:'Closes',num:true},{k:'v',l:'Revenue',num:true,f:r=>money(r.v)},{k:'c',l:'Commission',num:true,v:r=>r.v*(HT_RATES[r.o]||0),f:r=>HT_RATES[r.o]!=null?money(r.v*HT_RATES[r.o])+' <span class="dim">'+Math.round(HT_RATES[r.o]*100)+'%</span>':(B().cfg.closers||[]).includes(r.o)?'<span class="dim">rate not set</span>':dash}],x.owners,{def:{k:'v',d:-1}}):empty('No high ticket closes in these dates.'));
+    h+=card('High ticket closers',x.owners.length?table('mho',[{k:'o',l:'Closer',f:r=>'<b>'+esc(r.o)+'</b>'},{k:'n',l:'Closes',num:true},{k:'v',l:'Deal value',num:true,f:r=>money(r.v)},{k:'c',l:'Commission on cash',num:true,v:r=>r.c||0,f:r=>money(r.c||0)+((D.rates||{})[r.o]!=null?' <span class="dim">'+Math.round(D.rates[r.o]*100)+'%</span>':'')}],x.owners,{def:{k:'v',d:-1}}):empty('No high ticket closes in these dates.'));
     const li=x.all.slice().sort((a,c)=>(c.updated||'').localeCompare(a.updated||'')).slice(0,150);
     return h+card('All opportunities',li.length?table('mhl',[{k:'cd',l:'Created',f:r=>esc(r.cd?shortDay(r.cd):'-')},{k:'name',l:'Name',f:r=>'<a href="https://app.close.com/lead/'+esc(r.lead_id)+'/" target="_blank" rel="noopener"><b>'+esc(r.name)+'</b></a>'},{k:'stage',l:'Stage'},{k:'owner',l:'Owner',hm:true},{k:'source',l:'Source',hm:true,f:r=>esc(r.source||'-')},{k:'prior',l:'Base44 history',hm:true,f:r=>r.prior?esc(r.prior):dash},{k:'value',l:'Value',num:true,f:r=>money(r.value||0)}],li,Object.assign({tight:true},lim('hl',40)))+more('hl',li.length,40):empty('None yet.'),'latest activity first');
   }
@@ -184,7 +185,7 @@ V.ht=function(){
 const shortD=d=>/^\d{4}-\d{2}-\d{2}/.test(d||'')?shortDay(d):String(d||'-');
 V.forms=function(){
   if(window.CC_FORM){M.sub.forms=window.CC_FORM;window.CC_FORM='';}   // #eoc / #eod / #agreement links from the old page
-  const c=B().cfg,cl=(c.closers||[]).filter(x=>x&&x!=='Saad'&&x!=='Closer 1'),sub=M.sub.forms||'call',cut=new Date(Date.now()-21*864e5).toISOString().slice(0,10);
+  const c=B().cfg,cl=(c.closers||[]).filter(x=>x&&x!=='Closer 1'),sub=M.sub.forms||'call',cut=new Date(Date.now()-21*864e5).toISOString().slice(0,10);
   const by=['Self-booked (no Base44 closer)'].concat([...new Set(B().signups.filter(r=>(r.date||'')>=cut).map(r=>(r.repName||'').trim()).filter(x=>x&&!/^(blake|setter leads)/i.test(x)))].sort(),['Other']);   // old htrSetters
   const h=subs('forms',[['call','End of call report'],['eod','Closer EOD'],['agr','Send an agreement']]);
   if(sub==='eod')return h+form('hteod','Closer EOD',F('Date','date','date',td())+F('Closer','closerName','',cl[0]||'',{opts:cl})+[['Calls on calendar','booked'],['Calls showed','showed'],['No-shows','noShows'],['Rescheduled','rescheduled'],['Offers made','offers'],['Closes','closes'],['Deposits','deposits'],['Follow-ups booked','followUps'],['Cash collected (USD)','cash'],['Contract value (USD)','contract']].map(x=>F(x[0],x[1],'num','0')).join('')+F('Wins, what went well','wins','area','')+F('Blockers, what to fix','blockers','area',''),'Check and submit','one per closer at the end of each day');
@@ -349,7 +350,7 @@ const DO={
   active(i){const r=row('enrollments',i),on=r.active==='TRUE'||r.active===true;ask({title:'Set '+r.name+' to '+(on?'inactive':'active')+'?',yes:'Yes',body:{action:'enroll_set',row:r._rowIndex,sig:r._sig,field:'active',value:on?'FALSE':'TRUE'}});},
   pay(i,f){const r=row('enrollments',i),c=r[f]||'Unpaid',nx=c==='Unpaid'?'Paid':c==='Paid'?'Defaulted':'Unpaid';ask({title:r.name+': payment '+f.charAt(1),lines:[['Now',c],['Change to',nx]],yes:'Yes, set to '+nx,body:{action:'enroll_set',row:r._rowIndex,sig:r._sig,field:f,value:nx}});},
   link(k,s){const u=M.d.ver.unattributed.find(x=>x.key===k),m=u.matches.find(x=>x.key===s);ask({title:'Credit this purchase to '+m.lead+'?',lines:[['Base44 Closer',m.rep],['Plan',u.plan],['Bought',laT(u.at)]],warn:'The sale becomes Verified and its commission becomes payable.',yes:'Yes, credit it',reload:['ver','base'],body:{action:'link',key:k,saleKey:s}});},
-  approve(k){const u=M.d.ver.unattributed.find(x=>x.key===k);ask({title:'Credit a closer',lines:[['Plan',u.plan],['Bought',laT(u.at)]],extra:F('Base44 Closer','assignTo','','',{opts:M.d.ver.team.filter(n=>n!=='Saad'),blank:'Pick a name'})+F('Reason','reason','text',''),warn:'That closer is paid the commission for this purchase.',yes:'Yes, credit them',check:v=>!v.assignTo?'Pick the Base44 Closer.':!v.reason?'A reason is required.':'',reload:['ver','base'],body:{action:'approve',key:k}});},
+  approve(k){const u=M.d.ver.unattributed.find(x=>x.key===k);ask({title:'Credit a closer',lines:[['Plan',u.plan],['Bought',laT(u.at)]],extra:F('Base44 Closer','assignTo','','',{opts:M.d.ver.team,blank:'Pick a name'})+F('Reason','reason','text',''),warn:'That closer is paid the commission for this purchase.',yes:'Yes, credit them',check:v=>!v.assignTo?'Pick the Base44 Closer.':!v.reason?'A reason is required.':'',reload:['ver','base'],body:{action:'approve',key:k}});},
   reject(k){const u=M.d.ver.unattributed.find(x=>x.key===k);ask({title:'Reject this purchase?',lines:[['Plan',u.plan],['Bought',laT(u.at)]],extra:F('Reason','reason','text',''),warn:'Nobody is paid for it.',yes:'Yes, reject it',check:v=>!v.reason?'A reason is required.':'',reload:['ver','base'],body:{action:'reject',key:k}});}
 };
 // old updateB44Auto / toggleNoWork

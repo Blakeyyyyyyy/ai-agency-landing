@@ -546,7 +546,7 @@ function openMore(p){
 function moreJs(cb){
   if(window.HQMore){if(cb)cb();return;}
   if(S.moreJs)return;S.moreJs=true;
-  var x=document.createElement('script');x.src=HQ+'more.js?v=ui1';
+  var x=document.createElement('script');x.src=HQ+'more.js?v=ht1';
   x.onload=function(){boot('more');if(S.tab==='more')openTab();if(cb)cb();};
   x.onerror=function(){S.moreJs=false;x.remove();if(S.tab==='more')$('body').innerHTML='<div class="skel">Could not load this part. Tap More to try again.</div>';};
   document.head.appendChild(x);
