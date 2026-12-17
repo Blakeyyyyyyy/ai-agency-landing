@@ -1557,7 +1557,7 @@ function renderSetterTracker(){
   ${sub==='team'?`
   ${setterToggles}
   ${sel.length===0?noSel:`
-  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px">
+  <div style="display:grid;grid-template-columns:repeat(${isLead()?4:2},1fr);gap:12px;margin-bottom:16px">
     <div class="hero-c hl"><div class="lbl">TOTAL CLOSES</div><div class="val" style="color:var(--gb)">${tCloses}</div></div>
     ${isLead()?`<div class="hero-c"><div class="lbl">REVENUE</div><div class="val" style="color:var(--gb)">${fmt(tRev)}</div></div>
     <div class="hero-c"><div class="lbl">COMMISSION</div><div class="val" style="color:var(--gb)">${fmt(tComm)}</div></div>`:''}
