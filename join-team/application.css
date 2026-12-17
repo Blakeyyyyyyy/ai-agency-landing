@@ -104,13 +104,9 @@ nav a { padding:32px; border-radius:24px; color:var(--muted); background:var(--p
 nav a:hover { box-shadow:inset 0 0 0 2px var(--blue) }
 nav strong { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; color:var(--ink); font-size:34px; line-height:1.15; letter-spacing:-.04em }
 nav strong::after { content:'→'; color:var(--blue) }
-[data-role=developer] h1 { font-size:min(5.8vw,80px) }
-[data-role=creative] h1 { font-size:min(5.05vw,70px) }
 [data-role] .intro { text-wrap:balance }
 @media (max-width:960px) {
   nav { margin-top:36px; gap:20px }
   nav a { padding:24px; font-size:18px }
   nav strong { font-size:clamp(22px,6.9vw,32px) }
-  [data-role=developer] h1 { font-size:min(13.3vw,80px) }
-  [data-role=creative] h1 { font-size:min(11.8vw,70px) }
 }
