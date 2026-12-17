@@ -284,7 +284,7 @@ function call(u,body){const s=H.sess();if(!s){H.logout();return Promise.reject(n
 function load(d,quiet){const k=key(d);if(M.fly[k])return M.fly[k];delete M.err[k];
   return M.fly[k]=call(url(d)).then(x=>{if(!x.ok)throw new Error(x.error||'Could not load');
     const v=x.data;if(d==='base'){v.signups.forEach(r=>{r.date=normDate(r.date);});v.setter_reports.forEach(r=>{r.date=normDate(r.date);});}
-    M.d[k]=v;M.at[k]=Date.now();M.tries[k]=0;}).catch(e=>{if(e.message==='login')return;if(!M.d[k]&&(M.tries[k]=(M.tries[k]||0)+1)<3){delete M.fly[k];return new Promise(ok=>setTimeout(ok,4000)).then(()=>load(d,quiet));}M.tries[k]=0;if(!quiet||!M.d[k])M.err[k]=e.message==='Failed to fetch'?'Could not reach the server.':e.message;}).then(()=>{delete M.fly[k];const P=page();if(P&&P[3].some(x=>key(x)===k)&&!(M.dirty||S.pay))render();});}
+    M.d[k]=v;M.at[k]=Date.now();M.tries[k]=0;}).catch(e=>{if(e.message==='login')return;if(!M.d[k]&&(M.tries[k]=(M.tries[k]||0)+1)<3){delete M.fly[k];return new Promise(ok=>setTimeout(ok,4000)).then(()=>load(d,quiet));}M.tries[k]=0;if(!quiet||!M.d[k])M.err[k]=e.message==='Failed to fetch'?'Could not reach the server.':e.message;}).then(()=>{delete M.fly[k];const P=page();if(S.tab==='more'&&P&&P[3].some(x=>key(x)===k)&&!(M.dirty||S.pay))render();});}
 const page=()=>PAGES.find(p=>p[0]===M.page);
 function ensure(force){const P=page();if(P)P[3].forEach(d=>{const k=key(d),old=Date.now()-(M.at[k]||0);if(!M.d[k]||force||old>(d==='src'?600000:60000))load(d,!!M.d[k]);});}
 
@@ -381,5 +381,7 @@ body.addEventListener('click',e=>{if(S.tab!=='more')return;const t=e.target;let 
   if((el=on(t,'data-sdel'))){a=el.getAttribute('data-sdel').split('|');M.set[a[0]].splice(+a[1],1);M.dirty=true;render();return;}
   if((el=on(t,'data-mact'))){const s=el.getAttribute('data-mact'),i=s.indexOf('|'),k=s.slice(0,i);a=s.slice(i+1);if(k==='link'){const j=a.indexOf('|',a.indexOf('|')+1);DO.link(a.slice(0,j),a.slice(j+1));}else if(k==='approve'||k==='reject')DO[k](a);else DO[k].apply(null,a.split('|'));return;}
 });
-window.HQMore={open,render:()=>{if(!M.dirty)render();},tick:()=>{if(!M.dirty&&!S.pay&&page()&&M.page!=='src')ensure(true);},_m:M,_v:{signupMetrics:r=>signupMetrics(r),trackerData,htCalc,db,netPayable,vOnlyRows,callStats,vTot,key}};
+// background preload after the HQ tabs: the one set most More pages read. The others (Close, Google heavy) load when opened.
+const warm=()=>{if(!M.d.base&&H.sess())load('base',true);};
+window.HQMore={open,warm,render:()=>{if(!M.dirty)render();},tick:()=>{if(!M.dirty&&!S.pay&&page()&&M.page!=='src')ensure(true);},_m:M,_v:{signupMetrics:r=>signupMetrics(r),trackerData,htCalc,db,netPayable,vOnlyRows,callStats,vTot,key}};
 })();

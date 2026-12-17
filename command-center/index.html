@@ -314,7 +314,7 @@ var BASE='/command-center/';
 var K='cc2_session';
 var TABS=['today','leads','eod','stats','commission','verification'];
 var WORK={eod:1,stats:1,ht:1,pipeline:1}; // answered by /api/cc2/work, the rest by /api/cc2/tab
-var S={tab:'today',data:{},at:{},inflight:{},vf:'',vAll:false,lAll:false,lb:null,timer:null,seen:{},prev:{},lastTab:'',g:null,rg:{stats:'month',verification:'all',ht:'all'},cs:'',ce:'',msg:{},dr:null,edRow:null,eAll:false,sAll:false,dAll:false,vq:'',hs:'call',hf:'mine',hq:'',hAll:false,busy:false};
+var S={tab:'today',data:{},at:{},inflight:{},old:{},vf:'',vAll:false,lAll:false,lb:null,timer:null,seen:{},prev:{},lastTab:'',g:null,rg:{stats:'month',verification:'all',ht:'all'},cs:'',ce:'',msg:{},dr:null,edRow:null,eAll:false,sAll:false,dAll:false,vq:'',hs:'call',hf:'mine',hq:'',hAll:false,busy:false};
 var TT={};          // tooltip registry for the current render: id -> {t, rows:[[color,value,label]], n}
 var XH={};          // crosshair charts: id -> {xs:[], tips:[], ys:[]}
 var RM=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -394,7 +394,7 @@ $('loginForm').addEventListener('submit',function(e){
    .then(function(r){return r.json();}).then(function(d){
      $('goBtn').disabled=false;$('pin').value='';
      if(!d.ok){$('loginErr').textContent=d.error||'PIN not recognised';return;}
-     clearCache();S.data={};S.at={};S.dr=null;S.g=null;S.edRow=null;S.msg={};
+     clearCache();S.data={};S.at={};S.warmed=false;S.dr=null;S.g=null;S.edRow=null;S.msg={};
      var s={token:d.token,exp:d.exp,role:d.role,name:d.name,viewing:d.viewing||''};s.slug=slugOf(s.viewing||s.name);setSess(s);
      if(s.role==='leadership'){location.replace(BASE+'hq/'+s.slug+'/'+(location.hash||''));return;}
      history.replaceState(null,'',BASE+s.slug+'/'+(location.hash||''));
@@ -431,10 +431,10 @@ function openTab(){
   if(!S.data[t]||age>60000)load(t,!!S.data[t]);
   aux();
 }
+// one request per tab at a time: a click while the background preload is fetching the same tab waits for that request
 function load(t,quiet){
-  if(S.inflight[t])return;var s=sess();if(!s)return logout();
-  S.inflight[t]=true;
-  fetch(API+(WORK[t]?'/work?part=':'/tab?tab=')+t+'&as='+encodeURIComponent(urlSlug()),{headers:{Authorization:'Bearer '+s.token}})
+  if(S.inflight[t])return S.inflight[t];var s=sess();if(!s)return logout();
+  return S.inflight[t]=fetch(API+(WORK[t]?'/work?part=':'/tab?tab=')+t+'&as='+encodeURIComponent(urlSlug()),{headers:{Authorization:'Bearer '+s.token}})
    .then(function(r){
      if(r.status===401){S.inflight[t]=false;logout();return null;}
      if(r.status===403){S.inflight[t]=false;showDoor('This page belongs to another closer. Log in with your own PIN.');return null;}
@@ -444,11 +444,28 @@ function load(t,quiet){
      if(!d.ok){if(!S.data[t]&&S.tab===t)$('body').innerHTML='<div class="skel">'+esc(d.error||'Could not load')+'</div>';return;}
      S.data[t]=d.view;S.at[t]=d.at;(S.atLocal||(S.atLocal={}))[t]=Date.now();
      try{sessionStorage.setItem(cacheKey(t),JSON.stringify({view:d.view,at:d.at}));}catch(e){}
+     // the server hands out its last copy at once and rebuilds it behind it: when that copy is old, go back for the new one
+     var old=Date.now()-Date.parse(d.at)>15*60000,n=S.old[t]=old?(S.old[t]||0)+1:0;if(old&&n<4)setTimeout(function(){if(sess()&&!document.hidden)load(t,true);},n*5000);
      if(t==='today'&&d.view.leaderboardOn)fetch(API+'/leaderboard',{headers:{Authorization:'Bearer '+s.token}}).then(function(r){return r.json();}).then(function(l){S.lb=l.ok?l:null;if(S.tab==='today')render();}).catch(function(){});
      if(t==='commission')loadPay();
      if(S.tab===t){if(!(S.lastTab===t&&S.shown===t&&typing(t)))render();document.body.setAttribute('data-loaded',t);}
      else if((t==='stats'&&S.tab==='verification')||(t==='pipeline'&&S.tab==='ht'&&S.hs==='pipe')){render();document.body.setAttribute('data-aux',t);}
    }).catch(function(){S.inflight[t]=false;if(!S.data[t]&&S.tab===t)$('body').innerHTML='<div class="skel">Could not reach the server. Retrying...</div>';});
+}
+
+// after the first tab is on screen: the other tabs load quietly, two at a time
+function preload(){
+  if(S.warmed)return;S.warmed=true;
+  setTimeout(function(){
+    var q=TABS.slice();
+    function next(){
+      if(!sess())return;var t=q.shift();if(!t)return;
+      if(!S.data[t])fromCache(t);
+      if(S.inflight[t]||(S.data[t]&&Date.now()-Date.parse(S.at[t])<120000))return next();
+      var p=load(t,true);if(p)p.then(next);
+    }
+    next();next();
+  },300);
 }
 
 // pay per week: Base44-verified commission + bonuses - paid (same maths as the old Payouts page)
@@ -883,7 +900,7 @@ function loadGroups(){
   applyGroups(had||{b44:true,ht:false});
   fetch(API+'/work?part=me&as='+encodeURIComponent(urlSlug()),{headers:{Authorization:'Bearer '+s.token}}).then(function(r){return r.json();}).then(function(d){
     if(!d||!d.ok)return;try{sessionStorage.setItem(k,JSON.stringify(d.view));}catch(e){}
-    if(!S.g||S.g.b44!==d.view.b44||S.g.ht!==d.view.ht){var a=S.tab;applyGroups(d.view);if(wantTab()!==a)openTab();else moveInd();}
+    if(!S.g||S.g.b44!==d.view.b44||S.g.ht!==d.view.ht){var a=S.tab;applyGroups(d.view);S.warmed=false;preload();if(wantTab()!==a)openTab();else moveInd();}
   }).catch(function(){});
 }
 function wantTab(){
@@ -974,7 +991,7 @@ function render(){
   S.seen[t]=true;S.lastTab=t;S.shown=t;
   $('foot').textContent='Updated '+new Date(S.at[t]).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})+' · refreshes every 2 minutes · only your own numbers are shown';
   Array.prototype.forEach.call(document.querySelectorAll('[data-vf]'),function(b){b.onclick=function(){S.vf=b.getAttribute('data-vf');render();};});
-  bindNew(t);
+  bindNew(t);preload();
   if($('vMore'))$('vMore').onclick=function(){S.vAll=!S.vAll;render();};
   if($('lMore'))$('lMore').onclick=function(){S.lAll=!S.lAll;render();};
 }

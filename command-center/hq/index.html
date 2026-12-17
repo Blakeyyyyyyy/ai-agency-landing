@@ -354,7 +354,7 @@ var K='cc2_session';
 var TABS=['overview','closers','payouts','constraints','verification','more'];
 var OLD={eoc:'more/forms',eod:'more/forms',agreement:'more/forms'};   // links from the old Command Center
 var PERS=[['today','Today'],['week','This week'],['lastweek','Last week'],['month','This month'],['lastmonth','Last month']];
-var S={tab:'overview',per:(function(){try{return sessionStorage.getItem('cc2_hq_per')||'week';}catch(e){return 'week';}})(),which:'today',data:{},at:{},atLocal:{},inflight:{},sort:{},cm:'dials',vf:{status:'',rep:'',all:false},timer:null,seen:{},prev:{},lastTab:'',drawer:null,dcache:{},pf:{st:'',from:'',to:'',all:false},pay:null};
+var S={tab:'overview',per:(function(){try{return sessionStorage.getItem('cc2_hq_per')||'week';}catch(e){return 'week';}})(),which:'today',data:{},at:{},atLocal:{},inflight:{},fail:{},tries:{},gen:0,sort:{},cm:'dials',vf:{status:'',rep:'',all:false},timer:null,seen:{},prev:{},lastTab:'',drawer:null,dcache:{},pf:{st:'',from:'',to:'',all:false},pay:null};
 var TT={},XH={},TTN=0;
 var RM=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 var C_VER='#32d09f',C_PEN='#e2e2e2',C_NO='#707070',C_TRACK='#262626',C_LOW='#4d4d4d';
@@ -442,7 +442,7 @@ $('loginForm').addEventListener('submit',function(e){
      if(!d.ok){$('loginErr').textContent=d.error||'PIN not recognised';return;}
      // a closer PIN never opens HQ: nothing is stored, the door stays shut
      if(d.role!=='leadership'){$('loginErr').textContent='That is not a leadership PIN. HQ is for leadership only.';return;}
-     clearCache();S.data={};S.at={};S.atLocal={};S.seen={};S.prev={};
+     clearCache();S.data={};S.at={};S.atLocal={};S.seen={};S.prev={};S.warmed=false;S.gen++;
      var s={token:d.token,exp:d.exp,role:d.role,name:d.name,viewing:''};s.slug=slugOf(s.name);setSess(s);
      history.replaceState(null,'',HQ+s.slug+'/'+(location.hash||''));
      route();
@@ -467,13 +467,13 @@ function route(){
 }
 
 // ---------- data: one tab at a time, cached in this browser tab, refreshed in the background ----------
-function dkey(t){return t==='constraints'?'constraints_'+S.which:t==='overview'?'period_'+S.per:t==='closers'&&S.per!=='today'?'closersp_'+S.per:t;}
-function urlFor(t,per){
+function dkey(t,per,which){per=per||S.per;return t==='constraints'?'constraints_'+(which||S.which):t==='overview'?'period_'+per:t==='closers'&&per!=='today'?'closersp_'+per:t;}
+function urlFor(t,per,which){
   var as='&as='+encodeURIComponent(urlSlug());
   if(t==='overview')return API+'/lead/period?p='+per+as;
   if(t==='payouts')return API+'/lead/payouts?v=1'+as;
   if(t==='closers'&&per!=='today')return API+'/lead/cperiod?p='+per+as;
-  return API+'/lead/tab?tab='+t+as+(t==='constraints'?'&which='+S.which:'');
+  return API+'/lead/tab?tab='+t+as+(t==='constraints'?'&which='+which:'');
 }
 function moveInd(){var b=document.querySelector('#tabs button.on');if(b&&b.offsetWidth){$('ind').style.width=b.offsetWidth+'px';$('ind').style.transform='translateX('+b.offsetLeft+'px)';}}
 function cacheKey(k){var s=sess();return 'cc2_hq_'+(s?mySlug(s):'')+'_'+k;}
@@ -483,7 +483,7 @@ function openTab(){
   var t=h[0];if(TABS.indexOf(t)<0)t='overview';S.tab=t;
   Array.prototype.forEach.call(document.querySelectorAll('#tabs button'),function(b){b.classList.toggle('on',b.getAttribute('data-tab')===t);});
   moveInd();
-  if(t==='more'){S.lastTab='more';openMore(h[1]||'');return;}
+  if(t==='more'){S.lastTab='more';openMore(h[1]||'');preload();return;}
   var k=dkey(t);
   if(!S.data[k])fromCache(k);
   render();
@@ -494,39 +494,60 @@ function openTab(){
 function openMore(p){
   if(window.HQMore){window.HQMore.open(p);return;}
   $('body').className='';$('body').innerHTML='<div class="skg"><div class="sk" style="height:90px"></div><div class="sk" style="height:220px"></div></div>';$('foot').textContent='';
+  moreJs();
+}
+function moreJs(cb){
+  if(window.HQMore){if(cb)cb();return;}
   if(S.moreJs)return;S.moreJs=true;
-  var x=document.createElement('script');x.src=HQ+'more.js?v=3';
-  x.onload=function(){if(S.tab==='more')openTab();};
+  var x=document.createElement('script');x.src=HQ+'more.js?v=fu1';
+  x.onload=function(){if(S.tab==='more')openTab();if(cb)cb();};
   x.onerror=function(){S.moreJs=false;x.remove();if(S.tab==='more')$('body').innerHTML='<div class="skel">Could not load this part. Tap More to try again.</div>';};
   document.head.appendChild(x);
 }
 function dropData(k){Object.keys(S.data).forEach(function(x){if(x.indexOf(k)===0){delete S.data[x];delete S.atLocal[x];try{sessionStorage.removeItem(cacheKey(x));}catch(e){}}});}
-function load(t,quiet){
+// one request per tab at a time: a click while the background preload is fetching the same tab waits for that request
+function load(t,quiet,per,which){
   if(t==='more'){if(window.HQMore)window.HQMore.tick();return;}
-  var k=dkey(t);
-  if(S.inflight[k])return;var s=sess();if(!s)return logout();
-  S.inflight[k]=true;
-  fetch(urlFor(t,S.per),{headers:{Authorization:'Bearer '+s.token}})
+  per=per||S.per;which=which||S.which;var k=dkey(t,per,which),gen=S.gen;
+  if(S.inflight[k])return S.inflight[k];var s=sess();if(!s)return logout();
+  return S.inflight[k]=fetch(urlFor(t,per,which),{headers:{Authorization:'Bearer '+s.token}})
    .then(function(r){
      if(r.status===401){S.inflight[k]=false;sessionStorage.removeItem(K);clearCache();showDoor('Your session ended. Log in again.');return null;}
      if(r.status===403){S.inflight[k]=false;showDoor('This HQ page belongs to someone else. Log in with your own PIN.');return null;}
      return r.json();
    }).then(function(d){
      S.inflight[k]=false;if(!d)return;
-     if(!d.ok){if(!S.data[k]&&dkey(S.tab)===k)$('body').innerHTML='<div class="skel">'+esc(d.error||'Could not load')+'</div>';return;}
-     var at=d.at||(d.data&&d.data.at);S.data[k]=d.data;S.at[k]=at;S.atLocal[k]=Date.now();
+     if(gen!==S.gen)return load(t,quiet,per,which);   // a payment was saved meanwhile, this copy is from before it
+     if(!d.ok){S.fail[k]=true;if(S.data[k]&&dkey(S.tab)===k)foot(k);if(!S.data[k]&&dkey(S.tab)===k)$('body').innerHTML='<div class="skel">'+esc(d.error||'Could not load')+'</div>';return;}
+     var at=d.at||(d.data&&d.data.at);S.data[k]=d.data;S.at[k]=at;S.atLocal[k]=Date.now();S.fail[k]=false;
+     // the server hands out its last copy at once and rebuilds it behind it: when that copy is old, go back for the new one
+     var old=isOld(k),n=S.tries[k]=old?(S.tries[k]||0)+1:0;
+     if(old&&n<4)setTimeout(function(){if(sess()&&!document.hidden)load(t,true,per,which);},n*10000);
      try{sessionStorage.setItem(cacheKey(k),JSON.stringify({data:d.data,at:at}));}catch(e){}
      if(dkey(S.tab)===k){render();document.body.setAttribute('data-loaded',k);}
-     if(t==='overview'&&!S.warmed){S.warmed=true;prefetchPeriods(s);}
-   }).catch(function(){S.inflight[k]=false;if(!S.data[k]&&dkey(S.tab)===k)$('body').innerHTML='<div class="skel">Could not reach the server. Retrying...</div>';});
+   }).catch(function(){S.inflight[k]=false;S.fail[k]=true;if(S.data[k]&&dkey(S.tab)===k)foot(k);if(!S.data[k]&&dkey(S.tab)===k)$('body').innerHTML='<div class="skel">Could not reach the server. Retrying...</div>';});
 }
 
-// the other periods load quietly in the background so switching the filter is instant
-function prefetchPeriods(s){
-  PERS.forEach(function(x,i){var k='period_'+x[0];if(S.data[k]||fromCache(k))return;
-    setTimeout(function(){fetch(API+'/lead/period?p='+x[0]+'&as='+encodeURIComponent(urlSlug()),{headers:{Authorization:'Bearer '+s.token}}).then(function(r){return r.ok?r.json():null;}).then(function(d){
-      if(!d||!d.ok||S.data[k])return;S.data[k]=d.data;S.at[k]=d.data.at;S.atLocal[k]=Date.now();try{sessionStorage.setItem(cacheKey(k),JSON.stringify({data:d.data,at:d.data.at}));}catch(e){}}).catch(function(){});},300*i);});
-  setTimeout(function(){if(!S.data.payouts)load('payouts',true);},1800);
+// after the first tab is on screen: every other tab and period loads quietly, two at a time, most used first
+function preload(){
+  if(S.warmed)return;S.warmed=true;
+  var run=S.run=(S.run||0)+1,q=[['closers'],['payouts'],['constraints',null,'today'],['verification']];
+  PERS.forEach(function(x){q.push(['overview',x[0]]);});PERS.forEach(function(x){q.push(['closers',x[0]]);});q.push(['constraints',null,'yesterday'],['more']);
+  function next(){
+    if(run!==S.run||!sess())return;var j=q.shift();if(!j)return;
+    if(j[0]==='more'){moreJs(function(){if(window.HQMore&&window.HQMore.warm)window.HQMore.warm();});return;}
+    var k=dkey(j[0],j[1],j[2]);if(!S.data[k])fromCache(k);
+    if(S.inflight[k]||(S.data[k]&&Date.now()-Date.parse(S.at[k])<120000))return next();
+    var p=load(j[0],true,j[1],j[2]);if(p)p.then(next);
+  }
+  setTimeout(function(){next();next();},300);
+}
+var OLD_MS=15*60000;
+function isOld(k){return Date.now()-Date.parse(S.at[k])>OLD_MS;}
+// "Updated" = when the numbers were built, and it says so when they are old instead of only showing a clock time
+function foot(k){
+  var m=Math.round((Date.now()-Date.parse(S.at[k]))/60000),ago=m<90?m+' minutes':Math.round(m/60)+' hours';
+  $('foot').textContent='Updated '+new Date(S.at[k]).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+(isOld(k)?' ('+ago+' ago, '+(S.fail[k]||S.tries[k]>3?'the last refresh did not go through, trying again':'getting new numbers now')+')':'')+' · refreshes every 2 minutes · leadership only';
 }
 function perBar(d){
   return '<div class="bar2"><div class="pills per" role="tablist">'+PERS.map(function(x){return '<button type="button" data-per="'+x[0]+'" class="'+(S.per===x[0]?'on':'')+'">'+x[1]+'</button>';}).join('')+'</div>'+
@@ -813,7 +834,7 @@ function paintPay(){
 function payPost(body,done){
   var s=sess();if(!s)return logout();
   fetch(API+'/lead/payouts?as='+encodeURIComponent(urlSlug()),{method:'POST',headers:{Authorization:'Bearer '+s.token,'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.json();}).then(function(d){
-    if(d.ok){Object.keys(S.data).forEach(function(k){if(k.indexOf('period_')===0){delete S.data[k];delete S.atLocal[k];try{sessionStorage.removeItem(cacheKey(k));}catch(e){}}});S.warmed=false;
+    if(d.ok){S.gen++;Object.keys(S.data).forEach(function(k){if(k.indexOf('period_')===0){delete S.data[k];delete S.atLocal[k];try{sessionStorage.removeItem(cacheKey(k));}catch(e){}}});S.warmed=false;
       if(d.data){S.data.payouts=d.data;S.at.payouts=d.data.at;S.atLocal.payouts=Date.now();try{sessionStorage.setItem(cacheKey('payouts'),JSON.stringify({data:d.data,at:d.data.at}));}catch(e){}if(S.tab==='payouts')render();}
       else load('payouts',true);
     }else load('payouts',true);
@@ -857,7 +878,40 @@ function vConstraints(d){
       {k:'verified',l:'Verified',num:true,f:function(r){return r.verified?'<span class="acc">'+num(r.verified)+'</span>':num(r.verified);}},
       {k:'benchDials',l:'7d avg dials',num:true,hm:true,f:function(r){return num(r.benchDials);}}],R.reps,{attr:function(r){return ' data-closer="'+esc(r.name)+'"';}})+'</div>';
   }
-  return h+missing(d);
+  return h+missedCard(d.leads14)+missing(d);
+}
+// missed = no Base44 Closer 30+ minutes after the lead came in, never called = no call from anyone, both as they stand now
+function missedCard(rows){
+  if(!rows||!rows.length)return '<div class="card" style="margin-bottom:16px"><h2>Missed and never-called leads, last 14 days</h2><div class="empty">Not available right now.</div></div>';
+  rows=rows.map(function(r){var m=r.missed!=null?r.missed:r.partial?null:r.unclaimed;return {day:r.day,partial:r.partial,leads:r.leads,missed:m,never:r.neverCalled,both:r.missedNeverCalled};});
+  var sum=function(f){return rows.some(function(r){return r[f]==null;})?null:rows.reduce(function(a,r){return a+r[f];},0);},share=function(a,b){return a==null||!b?'':Math.round(100*a/b)+'%';};
+  var n=function(v){return v==null?'<span class="st no">n/a</span>':num(v);},tl=sum('leads'),tm=sum('missed'),tn=sum('never'),tb=sum('both');
+  return '<div class="card" style="margin-bottom:16px"><h2>Missed and never-called leads, last 14 days</h2>'+
+    '<div class="legend"><span><i style="background:'+C_PEN+'"></i>Missed<b>'+num(tm)+'</b></span><span><i style="background:'+C_NO+'"></i>Never called<b>'+num(tn)+'</b></span></div>'+pairChart(rows)+
+    table('missed',[
+      {k:'day',l:'Day',f:function(r){return esc(shortDay(r.day))+(r.partial?' <span class="dim">so far</span>':'');}},
+      {k:'leads',l:'Leads',num:true,f:function(r){return num(r.leads);}},
+      {k:'missed',l:'Missed',num:true,f:function(r){return n(r.missed);}},
+      {k:'never',l:'Never called',num:true,f:function(r){return n(r.never);}},
+      {k:'both',l:'Both',num:true,hm:true,f:function(r){return n(r.both);}}],rows.slice().reverse(),
+      {tight:true,foot:'<tr><td>14 days</td><td class="num">'+num(tl)+'</td><td class="num">'+num(tm)+' <span class="dim hm">'+share(tm,tl)+'</span></td><td class="num">'+num(tn)+' <span class="dim hm">'+share(tn,tl)+'</span></td><td class="num hm">'+n(tb)+'</td></tr>'})+
+    '<div class="note" style="margin:12px 0 0">By the day the lead came in (Los Angeles). Missed: no Base44 Closer on the lead, 30 minutes or more after it came in. Never called: no call from anyone. The counts are how those leads stand now, so a day improves when somebody claims or calls later. How many were unclaimed at the time is not available for past days.</div></div>';
+}
+function pairChart(rows){
+  var W=wpx('full'),H=W<500?170:200,padT=18,padB=22,plotH=H-padT-padB,n=rows.length,narrow=W<500,gw=W/n,bw=Math.min(22,(gw-(narrow?4:10))/2);
+  var max=Math.max(1,Math.max.apply(null,rows.map(function(r){return Math.max(r.missed||0,r.never||0);})))*1.1;
+  var out='<div class="chart" data-cc><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Missed and never-called leads per day, last 14 days"><line x1="0" x2="'+W+'" y1="'+(padT+plotH)+'" y2="'+(padT+plotH)+'" stroke="#3a3a3a"/>';
+  rows.forEach(function(r,i){
+    var cx=gw*i+gw/2,isT=!!r.partial,tr=[];
+    if(r.missed!=null)tr.push([C_PEN,num(r.missed),'missed']);tr.push([C_NO,num(r.never),'never called']);if(r.both!=null)tr.push([C_LOW,num(r.both),'both']);
+    out+='<g class="col'+(isT?' today':'')+'" data-tt="'+tip({t:prettyDay(r.day)+(isT?' (so far)':''),rows:tr,n:pl(r.leads,'new lead')})+'" tabindex="0"><rect class="hl" x="'+(gw*i).toFixed(1)+'" y="0" width="'+gw.toFixed(1)+'" height="'+(padT+plotH)+'"/><g class="m gr" style="--i:'+i+'">';
+    [[r.missed,C_PEN,cx-bw-1],[r.never,C_NO,cx+1]].forEach(function(b){if(b[0]==null)return;var h=Math.max(2,b[0]/max*plotH);out+='<rect x="'+b[2].toFixed(1)+'" y="'+(padT+plotH-h).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+h.toFixed(1)+'" fill="'+(b[0]?b[1]:'#2f2f2f')+'"/>';});
+    out+='</g>';
+    if(!narrow)[[r.missed,cx-bw/2-1],[r.never,cx+bw/2+1]].forEach(function(b){if(b[0])out+='<text x="'+b[1].toFixed(1)+'" y="'+(padT+plotH-Math.max(2,b[0]/max*plotH)-4).toFixed(1)+'" fill="#bdbdbd" font-size="10" text-anchor="middle">'+b[0]+'</text>';});
+    if(!narrow||isT||i%2===(n-1)%2)out+='<text x="'+cx.toFixed(1)+'" y="'+(H-6)+'" fill="'+(isT?'#ffffff':'#8a8a8a')+'" font-size="10" text-anchor="middle">'+esc(isT?'Today':shortDay(r.day).split(' ')[1])+'</text>';
+    out+='<rect x="'+(gw*i).toFixed(1)+'" y="0" width="'+gw.toFixed(1)+'" height="'+H+'" fill="transparent"/></g>';
+  });
+  return out+'</svg></div>';
 }
 function vVerification(d){
   var T=d.totals,rate=T.logged?Math.round(100*T.verified/T.logged):0;
@@ -1033,7 +1087,7 @@ function render(){
   body.className=(switched||first?'enter ':'')+(first&&!RM?'anim':'');
   animateNums(body,k);settle(body);
   S.seen[k]=true;S.lastTab=k;
-  $('foot').textContent='Updated '+new Date(S.at[k]).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+' · refreshes every 2 minutes · leadership only';
+  foot(k);preload();
 }
 var rz=null,lastW=window.innerWidth;window.addEventListener('resize',function(){if(Math.abs(window.innerWidth-lastW)<40)return;clearTimeout(rz);rz=setTimeout(function(){lastW=window.innerWidth;if(!$('app').classList.contains('hide')){moveInd();render();if(S.drawer&&S.dcache[S.drawer])paintDrawer(S.dcache[S.drawer]);}},150);});
 window.HQX={S:S,$:$,esc:esc,money:money,num:num,table:table,tip:tip,hbars:hbars,cu:cu,pl:pl,shortDay:shortDay,prettyDay:prettyDay,addDay:addDay,API:API,urlSlug:urlSlug,sess:sess,logout:logout,hideTip:hideTip,animateNums:animateNums,settle:settle,closeDrawer:closeDrawer,dropData:dropData,
