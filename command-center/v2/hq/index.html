@@ -588,7 +588,7 @@ function vOverview(d){
     '<div class="num acc">'+cu('o_rev_'+d.p,T.revenue,'money')+'</div>'+
     '<div class="sub"><b>'+pl(T.sales,'sale')+'</b> logged'+(nd>1?' · '+money(T.revenue/nd)+' a day':'')+'</div></div>'+
     '<div class="side"><div class="stat"><div class="k">Cash collected</div><div class="v">'+cu('o_cash_'+d.p,T.cash,'money')+'</div><div class="s">Base44 verified</div></div>'+
-    '<div class="stat"><div class="k">Ad spend</div><div class="v">'+cu('o_sp_'+d.p,T.spend,'money')+'</div><div class="s">ROAS '+xr(T.roas)+'</div></div></div></div>';
+    '<div class="stat"><div class="k">Ad spend</div><div class="v">'+cu('o_sp_'+d.p,T.spend==null?null:Math.round(T.spend),'money')+'</div><div class="s">ROAS '+xr(T.roas)+'</div></div></div></div>';
   h+='<div class="quad">'+
     '<div class="stat"><div class="k">Sales</div><div class="v">'+cu('o_s_'+d.p,T.sales)+'</div><div class="s">'+pl(T.cashSales,'verified purchase')+'</div></div>'+
     '<div class="stat"><div class="k">Commission</div><div class="v">'+cu('o_c_'+d.p,T.commission,'money')+'</div><div class="s">'+money(T.verified)+' verified</div></div>'+
