@@ -90,13 +90,50 @@ background-color:var(--bg);background-image:url("data:image/svg+xml,%3Csvg xmlns
 .live{width:7px;height:7px;background:var(--acc);display:inline-block;animation:blink 2.4s ease-in-out infinite}
 .btn{background:transparent;border:1px solid var(--line);color:var(--dim);padding:8px 14px;font-size:13px;font-weight:700;transition:border-color .15s,color .15s}
 .btn:hover{border-color:var(--acc);color:#fff}
-.tabs{position:sticky;top:0;z-index:10;background:var(--bg);display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:999px;padding:4px;overflow:hidden;margin-bottom:16px}
-.tabs .ind{position:absolute;left:4px;top:4px;bottom:4px;width:calc((100% - 8px) / 4);border-radius:999px;background:var(--acc);transition:transform .32s var(--ease);z-index:0}
+.tabs{position:sticky;top:0;z-index:10;background:var(--bg);display:grid;grid-template-columns:repeat(var(--n,6),minmax(0,1fr));border:1px solid var(--line);border-radius:999px;padding:4px;overflow:hidden;margin-bottom:16px}
+.tabs .ind{position:absolute;left:4px;top:4px;bottom:4px;width:calc((100% - 8px) / var(--n,6));border-radius:999px;background:var(--acc);transition:transform .32s var(--ease);z-index:0}
 .tabs button{position:relative;z-index:1;background:transparent;border:0;border-radius:999px;color:var(--dim);padding:11px 4px;font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;transition:color .25s}
 .tabs button:last-child{border-right:0}
 .tabs button:hover{color:#fff}
 .tabs button.on{color:var(--ink)}
-@media(max-width:480px){.tabs button{font-size:10px;letter-spacing:.02em;padding:13px 2px}}
+.tabs .sh{display:none}
+@media(max-width:860px){.tabs .sh{display:inline}.tabs .lg{display:none}}
+@media(max-width:480px){.tabs button{font-size:11px;letter-spacing:0;padding:13px 0;text-transform:none}.tabs.many button{font-size:10.5px}}
+/* forms */
+.f{display:flex;flex-direction:column;gap:14px}
+.g2{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}.g2.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:560px){.g2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.two{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}@media(min-width:860px){.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.narrow{max-width:720px}
+.fl{min-width:0;display:flex;flex-direction:column;justify-content:flex-end}
+.fl label{font-size:13px;font-weight:700;color:var(--dim);margin-bottom:6px;line-height:1.25}
+.in{width:100%;min-height:48px;background:var(--bg);border:1px solid var(--line2);border-radius:12px;padding:11px 13px;font:inherit;font-size:16px;color:#fff;outline:none;color-scheme:dark;-webkit-appearance:none;appearance:none}
+.in:focus{border-color:var(--acc)}.in:disabled{opacity:.5}.in.bad{border-color:#ff5d5d}
+.in.fix{background:transparent;border-color:var(--line);color:var(--dim);font-weight:700;display:flex;align-items:center}
+select.in{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23bdbdbd' stroke-width='2' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;padding-right:34px;text-overflow:ellipsis}
+textarea.in{min-height:88px;resize:vertical;line-height:1.4}
+.fl .tick{display:flex;align-items:center;gap:12px;min-height:48px;margin:0;border:1px solid var(--line2);border-radius:12px;padding:10px 13px;background:var(--bg);color:#fff;font-size:15px;cursor:pointer}
+.tick input{width:20px;height:20px;accent-color:var(--acc);flex:none}
+.sub[type=button]{width:100%;min-height:52px;border:0;border-radius:999px;background:var(--acc);color:var(--ink);font-size:16px;font-weight:900;padding:12px 18px;transition:filter .15s}
+.sub[type=button]:hover{filter:brightness(1.07)}.sub[type=button]:disabled{opacity:.55;cursor:default}
+.fmsg{border:1px solid var(--line2);border-radius:12px;padding:11px 14px;font-size:14px;line-height:1.4;font-weight:500;margin-bottom:14px}
+.fmsg.ok{border-color:var(--acc);color:var(--acc)}.fmsg.bad{border-color:#ff5d5d}.fmsg.warn{border-color:#fff}
+.fmsg.edit{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.btn{border-radius:999px}
+.hint{font-size:13px;color:var(--mut);font-weight:500;line-height:1.45}
+.rep{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.card h2+.rep{border-top:0;padding-top:0}
+.rep .nm{min-width:0;overflow-wrap:anywhere}.rep .nm b{display:block;font-size:15px}.rep .nm span{display:block;font-size:13px;line-height:1.45;color:var(--mut);font-weight:500}.rep a{color:var(--acc);font-size:13px;font-weight:700}
+.rep .btn{padding:7px 14px;flex:none}
+.rng{margin-bottom:14px}.chips button{border-radius:999px}.subs{margin-bottom:16px}.rng button,.subs button{font-size:12px;padding:8px 13px}
+.rdates{display:flex;align-items:center;gap:10px;margin:-2px 0 14px;max-width:420px}.rdates span{color:var(--mut);font-size:13px}.rdates .in{min-width:0}
+.srch{margin-bottom:12px;min-height:44px}
+.how{margin-top:16px}.how summary{cursor:pointer;font-weight:700;font-size:14px}.how p{margin-top:10px;color:var(--dim);font-size:14px;line-height:1.5;font-weight:500}
+#ov{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.76);display:flex;align-items:center;justify-content:center;padding:16px}
+#ov .p{background:var(--bg2);border:1px solid var(--line2);border-radius:20px;width:100%;max-width:440px;max-height:90vh;overflow:auto;padding:22px}
+#ov h3{font-size:18px;font-weight:900;margin-bottom:12px}#ov .d{font-size:24px;font-weight:900;color:var(--acc);margin:2px 0 14px}#ov .d.off{color:#fff}
+#ov .kv{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}#ov .kv span{color:var(--dim)}#ov .kv b{text-align:right;overflow-wrap:anywhere}
+#ov .a{display:flex;gap:10px;margin-top:18px}#ov .a button{flex:1;min-height:48px;font-size:14px;width:auto;padding:8px 10px}
 .banner{border:1px solid var(--line);border-left:3px solid var(--acc);background:var(--bg2);color:var(--dim);padding:10px 14px;font-size:13px;font-weight:500;margin-bottom:14px}
 .enter>*{animation:up .34s var(--ease) both}
 .enter>*:nth-child(2){animation-delay:.05s}.enter>*:nth-child(3){animation-delay:.1s}.enter>*:nth-child(4){animation-delay:.15s}
@@ -262,7 +299,7 @@ background-color:var(--bg);background-image:url("data:image/svg+xml,%3Csvg xmlns
   <div class="top"><div class="logo"><span class="chip">AI</span> AGENCY</div><div class="r"><div class="who"><i class="live" title="Live, refreshes every 2 minutes"></i><span id="who"></span></div><button id="outBtn" class="btn" type="button">Log out</button></div></div>
   <nav class="tabs" id="tabs">
     <span class="ind" id="ind"></span>
-    <button data-tab="today" type="button">Today</button><button data-tab="leads" type="button">Leads</button><button data-tab="commission" type="button">Commission</button><button data-tab="verification" type="button">Verification</button>
+    <button data-tab="today" type="button">Today</button><button data-tab="leads" type="button">Leads</button><button data-tab="eod" type="button" title="End of day report">EOD</button><button data-tab="stats" type="button">Stats</button><button data-tab="commission" type="button"><span class="lg">Commission</span><span class="sh">Pay</span></button><button data-tab="verification" type="button"><span class="lg">Verification</span><span class="sh">Verify</span></button><button data-tab="ht" type="button" class="hide" title="High ticket"><span class="lg">High ticket</span><span class="sh">HT</span></button>
   </nav>
   <div id="banner" class="banner hide"></div>
   <div id="body"></div>
@@ -276,8 +313,9 @@ background-color:var(--bg);background-image:url("data:image/svg+xml,%3Csvg xmlns
 var API='https://blake-discord-relay.vercel.app/api/cc2';
 var BASE='/command-center/v2/';
 var K='cc2_session';
-var TABS=['today','leads','commission','verification'];
-var S={tab:'today',data:{},at:{},inflight:{},vf:'',vAll:false,lAll:false,lb:null,timer:null,seen:{},prev:{},lastTab:''};
+var TABS=['today','leads','eod','stats','commission','verification'];
+var WORK={eod:1,stats:1,ht:1,pipeline:1}; // answered by /api/cc2/work, the rest by /api/cc2/tab
+var S={tab:'today',data:{},at:{},inflight:{},vf:'',vAll:false,lAll:false,lb:null,timer:null,seen:{},prev:{},lastTab:'',g:null,rg:{stats:'month',verification:'all',ht:'all'},cs:'',ce:'',msg:{},dr:null,edRow:null,eAll:false,sAll:false,dAll:false,vq:'',hs:'call',hf:'mine',hq:'',hAll:false,busy:false};
 var TT={};          // tooltip registry for the current render: id -> {t, rows:[[color,value,label]], n}
 var XH={};          // crosshair charts: id -> {xs:[], tips:[], ys:[]}
 var RM=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -357,14 +395,14 @@ $('loginForm').addEventListener('submit',function(e){
    .then(function(r){return r.json();}).then(function(d){
      $('goBtn').disabled=false;$('pin').value='';
      if(!d.ok){$('loginErr').textContent=d.error||'PIN not recognised';return;}
-     clearCache();S.data={};S.at={};
+     clearCache();S.data={};S.at={};S.dr=null;S.g=null;S.edRow=null;S.msg={};
      var s={token:d.token,exp:d.exp,role:d.role,name:d.name,viewing:d.viewing||''};s.slug=slugOf(s.viewing||s.name);setSess(s);
      if(s.role==='leadership'){location.replace(BASE+'hq/'+s.slug+'/');return;}
      history.replaceState(null,'',BASE+s.slug+'/'+(location.hash||''));
      route();
    }).catch(function(){$('goBtn').disabled=false;$('loginErr').textContent='Could not reach the server. Try again.';});
 });
-$('outBtn').addEventListener('click',logout);
+$('outBtn').addEventListener('click',function(){try{Object.keys(sessionStorage).forEach(function(k){if(k.indexOf('cc2_draft_')===0)sessionStorage.removeItem(k);});}catch(e){}logout();});
 Array.prototype.forEach.call(document.querySelectorAll('#tabs button'),function(b){b.addEventListener('click',function(){location.hash=b.getAttribute('data-tab');});});
 window.addEventListener('hashchange',function(){if(sess()&&!$('app').classList.contains('hide'))openTab();});
 
@@ -378,26 +416,27 @@ function route(){
   $('door').classList.add('hide');$('app').classList.remove('hide');
   $('who').textContent=s.name==='Test Closer'?'Test Closer':s.name;
   if(s.viewing){$('banner').textContent='Preview login: Test Closer, showing '+s.viewing+"'s real closer view, read only.";$('banner').classList.remove('hide');}
-  openTab();
-  if(S.timer)clearInterval(S.timer);S.timer=setInterval(function(){if(!document.hidden)load(S.tab,true);},120000);
+  loadGroups();openTab();
+  if(S.timer)clearInterval(S.timer);S.timer=setInterval(function(){if(!document.hidden){load(S.tab,true);aux();}},120000);
 }
 
 // ---------- data: one tab at a time, cached in this browser tab, refreshed in the background ----------
 function cacheKey(t){var s=sess();return 'cc2_tab_'+(s?mySlug(s):'')+'_'+t;}
 function fromCache(t){try{var c=JSON.parse(sessionStorage.getItem(cacheKey(t))||'null');if(c&&c.view){S.data[t]=c.view;S.at[t]=c.at;return true;}}catch(e){}return false;}
 function openTab(){
-  var t=(location.hash||'').replace('#','');if(TABS.indexOf(t)<0)t='today';S.tab=t;
+  var t=wantTab();if(S.tab!==t)S.msg={};S.tab=t;
   Array.prototype.forEach.call(document.querySelectorAll('#tabs button'),function(b){b.classList.toggle('on',b.getAttribute('data-tab')===t);});
-  $('ind').style.transform='translateX('+(TABS.indexOf(t)*100)+'%)';
+  moveInd();
   if(!S.data[t])fromCache(t);
   render();
   var age=S.at[t]?Date.now()-(S.atLocal&&S.atLocal[t]||0):Infinity;
   if(!S.data[t]||age>60000)load(t,!!S.data[t]);
+  aux();
 }
 function load(t,quiet){
   if(S.inflight[t])return;var s=sess();if(!s)return logout();
   S.inflight[t]=true;
-  fetch(API+'/tab?tab='+t+'&as='+encodeURIComponent(urlSlug()),{headers:{Authorization:'Bearer '+s.token}})
+  fetch(API+(WORK[t]?'/work?part=':'/tab?tab=')+t+'&as='+encodeURIComponent(urlSlug()),{headers:{Authorization:'Bearer '+s.token}})
    .then(function(r){
      if(r.status===401){S.inflight[t]=false;logout();return null;}
      if(r.status===403){S.inflight[t]=false;showDoor('This page belongs to another closer. Log in with your own PIN.');return null;}
@@ -409,11 +448,12 @@ function load(t,quiet){
      try{sessionStorage.setItem(cacheKey(t),JSON.stringify({view:d.view,at:d.at}));}catch(e){}
      if(t==='today'&&d.view.leaderboardOn)fetch(API+'/leaderboard',{headers:{Authorization:'Bearer '+s.token}}).then(function(r){return r.json();}).then(function(l){S.lb=l.ok?l:null;if(S.tab==='today')render();}).catch(function(){});
      if(t==='commission')loadPay();
-     if(S.tab===t){render();document.body.setAttribute('data-loaded',t);}
+     if(S.tab===t){if(!(S.lastTab===t&&S.shown===t&&typing(t)))render();document.body.setAttribute('data-loaded',t);}
+     else if((t==='stats'&&S.tab==='verification')||(t==='pipeline'&&S.tab==='ht'&&S.hs==='pipe')){render();document.body.setAttribute('data-aux',t);}
    }).catch(function(){S.inflight[t]=false;if(!S.data[t]&&S.tab===t)$('body').innerHTML='<div class="skel">Could not reach the server. Retrying...</div>';});
 }
 
-// YOUR PAY per week (same numbers as the bot's message in the closer's Discord 1:1)
+// pay per week: Base44-verified commission + bonuses - paid (same maths as the old Payouts page)
 function loadPay(){
   var s=sess();if(!s||S.payBusy)return;S.payBusy=true;
   fetch(API+'/pay?as='+encodeURIComponent(urlSlug()),{headers:{Authorization:'Bearer '+s.token}}).then(function(r){return r.json();})
@@ -430,7 +470,7 @@ function payCard(){
     var st=w.status==='paid'?'<span class="st ok">PAID</span>':w.status==='owed'?'<span class="st pend">Owed '+money(w.owed)+'</span>':'<span class="st no">'+(w.live?'Unpaid, still counting':'Unpaid')+'</span>';
     h+='<tr class="r"><td style="white-space:nowrap"><b>'+esc(shortDay(w.period))+' - '+esc(shortDay(w.end))+'</b><div class="mo" style="margin-top:5px">'+st+'</div></td><td class="num hm">'+(w.monthly+w.yearly)+'</td><td class="num">'+money(w.commission)+'</td><td class="num">'+money(w.bonus)+'</td><td class="num">'+(w.paid?money(w.paid):'<span style="color:var(--mut)">-</span>')+'</td><td class="num hm">'+st+'</td></tr>';
   });
-  return h+'</tbody></table></div><div style="margin-top:12px;font-size:13px;color:var(--dim);font-weight:500">Owed = sales Base44 verified after that week was paid. It\'s yours and gets added to a payout.</div></div>';
+  return h+'</tbody></table></div><div style="margin-top:12px;font-size:13px;color:var(--dim);font-weight:500">Only Base44-verified sales count here. Owed = sales Base44 verified after that week was paid.</div></div>';
 }
 
 // ---------- pieces ----------
@@ -588,14 +628,15 @@ function vCommission(v){
   return h+'</div></div>';
 }
 function vVerification(v){
-  var T=v.totals,rows=v.rows||[];
+  var R=rangeOf('verification'),rows=(v.rows||[]).filter(function(r){return inR(r.date,R);}),T={logged:0,verified:0,pending:0,notVerified:0,payable:0,atStake:0};
+  rows.forEach(function(r){if(!r.unlogged)T.logged++;if(r.status==='Verified')T.verified++;else if(r.status==='Pending')T.pending++;else{T.notVerified++;if(!r.approved)T.atStake+=r.commission;}T.payable+=r.payable;});
   // running total of verified (payable) commission by day, from this closer's own rows
   var by={};rows.forEach(function(r){var d=by[r.date]||(by[r.date]={pay:0,n:0,ok:0});d.n++;if(r.status==='Verified'||r.approved){d.pay+=Number(r.payable)||0;d.ok++;}});
   var dates=Object.keys(by).sort(),run=0,pts=[];
   if(dates.length){var d0=new Date(dates[0]+'T12:00:00Z'),d1=new Date(dates[dates.length-1]+'T12:00:00Z');
     for(var d=d0;d<=d1;d=new Date(d.getTime()+864e5)){var k=d.toISOString().slice(0,10),x=by[k]||{pay:0,n:0,ok:0};run+=x.pay;
       pts.push({date:k,y:run,tip:{t:prettyDay(k),rows:[[C_VER,money(run),'running total'],[C_PEN,x.n,x.n===1?'sale logged':'sales logged'],[C_VER,money(x.pay),'verified that day']]}});}}
-  var h='<div class="hero"><div><div class="hi">Payable · verified commission since '+esc(shortDay(v.rulesFrom))+'</div><div class="num acc">'+cu('pay',T.payable,'money')+'</div>'+
+  var h=rangeBar('verification')+'<div class="hero"><div><div class="hi">Payable · verified commission '+(S.rg.verification==='all'?'since '+esc(shortDay(v.rulesFrom)):esc(R[0]===R[1]?prettyDay(R[0]):shortDay(R[0])+' to '+shortDay(R[1])))+'</div><div class="num acc">'+cu('pay',T.payable,'money')+'</div>'+
     '<div class="sub"><b>'+T.verified+' of '+T.logged+'</b> sales verified · paid on Verified only</div></div>'+
     '<div><div class="legend" style="margin:0 0 2px"><span><i style="background:'+C_VER+'"></i>Verified<b>'+T.verified+'</b></span><span><i style="background:'+C_PEN+'"></i>Pending<b>'+T.pending+'</b></span><span><i style="background:'+C_NO+'"></i>Not verified<b>'+T.notVerified+'</b></span></div>'+
     segBar([{label:'Verified',v:T.verified,c:C_VER,extra:money(T.payable)+' payable'},{label:'Pending',v:T.pending,c:C_PEN,extra:'waiting on Base44'},{label:'Not verified',v:T.notVerified,c:C_NO,extra:money(T.atStake)+' not paid'}])+'</div></div>';
@@ -605,18 +646,254 @@ function vVerification(v){
     '<div class="stat"><div class="k">Not verified</div><div class="v">'+cu('vn',T.notVerified)+'</div><div class="s">'+money(T.atStake)+' commission not paid</div></div>'+
     '<div class="stat"><div class="k">Verify rate</div><div class="v">'+(T.logged?Math.round(100*T.verified/T.logged):0)+'%</div><div class="s">verified / logged</div></div></div>';
   if(pts.length>1)h+='<div class="card" style="margin-bottom:16px"><h2>Verified commission, running total <span class="tag">hover or drag across</span></h2>'+areaChart(pts,{W:wpx('full'),H:190,fmt:function(n){return money(Math.round(n));},aria:'Verified commission running total'})+'</div>';
-  var f=S.vf,list=f?rows.filter(function(r){return r.status===f;}):rows,shown=S.vAll?list:list.slice(0,60);
+  var f=S.vf,vq=S.vq.toLowerCase(),list=rows.filter(function(r){return (!f||r.status===f)&&(!vq||String(r.lead).toLowerCase().indexOf(vq)>=0);}),shown=S.vAll?list:list.slice(0,60);
   h+='<div class="card"><h2>My sales <span class="tag">from '+esc(prettyDay(v.rulesFrom))+' · paid on Verified only</span></h2><div class="chips">'+
-     ['','Verified','Pending','Not verified'].map(function(s){var n=s?rows.filter(function(r){return r.status===s;}).length:rows.length;return '<button type="button" data-vf="'+s+'" class="'+(f===s?'on':'')+'">'+(s||'All')+' '+n+'</button>';}).join('')+'</div>';
+     ['','Verified','Pending','Not verified'].map(function(s){var n=s?rows.filter(function(r){return r.status===s;}).length:rows.length;return '<button type="button" data-vf="'+s+'" class="'+(f===s?'on':'')+'">'+(s||'All')+' '+n+'</button>';}).join('')+'</div><input class="in srch" id="vq" type="search" placeholder="Search lead name" aria-label="Search lead name" value="'+esc(S.vq)+'">';
   if(!list.length)h+='<div class="empty">No sales here yet.</div>';
   else{
     h+='<div class="wrapx"><table class="tbl"><tr><th>Date</th><th>Lead</th><th class="hm">Plan</th><th>Status</th><th class="num">Commission</th></tr>';
-    shown.forEach(function(r){var pd=prettyDay(r.date).split(', ');h+='<tr class="r"><td style="white-space:nowrap"><span class="hm">'+esc(pd[0])+', </span>'+esc(pd[1]||'')+'</td><td><b>'+esc(r.lead)+'</b>'+(r.why?'<div class="why">'+esc(r.why)+(r.deadline?' · until '+esc(prettyDay(r.deadline.slice(0,10))):'')+'</div>':'')+'</td><td class="hm">'+esc(r.plan)+(r.verifiedPlan?'<div class="why">Base44: '+esc(r.verifiedPlan)+'</div>':'')+'</td><td>'+stTag(r.status)+'</td><td class="num">'+(r.status==='Verified'||r.approved?money(r.payable):'<span style="color:var(--mut)">'+money(r.commission)+'</span>')+'</td></tr>';});
+    shown.forEach(function(r){var pd=prettyDay(r.date).split(', ');h+='<tr class="r"><td style="white-space:nowrap"><span class="hm">'+esc(pd[0])+', </span>'+esc(pd[1]||'')+'</td><td><b>'+esc(r.lead)+'</b>'+(r.why?'<div class="why">'+esc(r.why)+(r.deadline?' · until '+esc(prettyDay(r.deadline.slice(0,10))):'')+'</div>':'')+(r.purchaseAt?'<div class="why">Base44 purchase '+esc(String(r.purchaseAt).slice(0,16).replace('T',' '))+' UTC'+(r.country?', '+esc(r.country):'')+(r.confidence?' · match: '+esc(r.confidence):'')+'</div>':'')+'</td><td class="hm">'+esc(r.plan)+(r.verifiedPlan?'<div class="why">Base44: '+esc(r.verifiedPlan)+'</div>':'')+'</td><td>'+stTag(r.status)+'</td><td class="num">'+(r.status==='Verified'||r.approved?money(r.payable):'<span style="color:var(--mut)">'+money(r.commission)+'</span>')+'</td></tr>';});
     h+='</table></div>';
     if(list.length>60)h+='<button class="more" id="vMore" type="button">'+(S.vAll?'Show latest 60':'Show all '+list.length)+'</button>';
   }
+  return h+'</div>'+discCard()+howCard();
+}
+
+// ---------- forms, stats, discrepancy and high ticket (feature parity with the old page, 17 Dec 2026) ----------
+// The server (api/cc2/work) fixes the closer's name and only ever returns or changes their own rows.
+var RANGES=[['today','Today'],['yesterday','Yesterday'],['week','This week'],['month','This month'],['lastmonth','Last month'],['all','All time'],['custom','Custom']];
+function shiftNow(){return new Date(Date.now()-4*3600e3).toLocaleDateString('en-CA',{timeZone:'America/Los_Angeles'});}
+function addD(d,n){var x=new Date(d+'T12:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10);}
+function rangeOf(k){
+  var t=shiftNow(),r=S.rg[k],w=new Date(t+'T12:00:00Z').getUTCDay(),m=t.slice(0,8)+'01';
+  if(r==='today')return [t,t];if(r==='yesterday')return [addD(t,-1),addD(t,-1)];if(r==='week')return [addD(t,-((w+6)%7)),t];
+  if(r==='month')return [m,t];if(r==='lastmonth'){var e=addD(m,-1);return [e.slice(0,8)+'01',e];}
+  if(r==='custom')return [S.cs||addD(t,-6),S.ce||t];return ['2020-01-01',t];
+}
+function rangeBar(k){
+  var r=rangeOf(k),c=S.rg[k];
+  return '<div class="chips rng" role="group" aria-label="Date range">'+RANGES.map(function(x){return '<button type="button" data-rg="'+k+'|'+x[0]+'" class="'+(c===x[0]?'on':'')+'">'+x[1]+'</button>';}).join('')+'</div>'+
+    (c==='custom'?'<div class="rdates"><input class="in" type="date" id="rgS" aria-label="From" value="'+r[0]+'"><span>to</span><input class="in" type="date" id="rgE" aria-label="To" value="'+r[1]+'"></div>':'');
+}
+function inR(d,r){return d>=r[0]&&d<=r[1];}
+function pc(a,b){return b>0?(100*a/b).toFixed(1)+'%':'0%';}
+function st3(k,v,s,acc){return '<div class="stat"><div class="k">'+k+'</div><div class="v'+(acc?' acc':'')+'">'+v+'</div>'+(s?'<div class="s">'+s+'</div>':'')+'</div>';}
+function nf(n){return Number(n||0).toLocaleString('en-US');}
+
+// drafts: what is typed survives a tab switch, a refresh and a session that runs out
+function dKey(){var s=sess();return 'cc2_draft_'+(s?mySlug(s):'');}
+function drafts(){if(!S.dr){try{S.dr=JSON.parse(sessionStorage.getItem(dKey())||'{}');}catch(e){S.dr={};}}return S.dr;}
+function dv(id,def){var d=drafts();return d[id]!=null?d[id]:def;}
+function setD(id,v){drafts()[id]=v;try{sessionStorage.setItem(dKey(),JSON.stringify(S.dr));}catch(e){}}
+function dropD(p){var d=drafts();Object.keys(d).forEach(function(k){if(k.indexOf(p)===0)delete d[k];});try{sessionStorage.setItem(dKey(),JSON.stringify(d));}catch(e){}}
+function hasD(p){return Object.keys(drafts()).some(function(k){return k.indexOf(p)===0;});}
+function fi(l,id,def,a){return '<div class="fl"><label for="'+id+'">'+l+'</label><input class="in" id="'+id+'" data-d type="text" value="'+esc(dv(id,def))+'" '+(a||'')+'></div>';}
+function fn(l,id,def){return fi(l,id,def==null?0:def,'inputmode="decimal" data-num');}
+function fd(l,id,def){return '<div class="fl"><label for="'+id+'">'+l+'</label><input class="in" id="'+id+'" data-d type="date" value="'+esc(dv(id,def))+'"></div>';}
+function fs(l,id,def,opts){var c=dv(id,def);return '<div class="fl"><label for="'+id+'">'+l+'</label><select class="in" id="'+id+'" data-d>'+opts.map(function(o){return '<option'+(o===c?' selected':'')+'>'+esc(o)+'</option>';}).join('')+'</select></div>';}
+function ft(l,id,ph){return '<div class="fl"><label for="'+id+'">'+l+'</label><textarea class="in" id="'+id+'" data-d placeholder="'+esc(ph||'')+'">'+esc(dv(id,''))+'</textarea></div>';}
+function g2(a,b,two){return '<div class="g2'+(two?' n2':'')+'">'+a+b+'</div>';}
+function val(id){var e=$(id);return e?String(e.value).trim():'';}
+function numv(id){return Number(val(id))||0;}
+function msgBox(k){var m=S.msg[k];return '<div id="msg-'+k+'" class="fmsg'+(m?(m.ok?' ok':' bad'):' hide')+'" role="status">'+(m?esc(m.t):'')+'</div>';}
+function say(k,t,ok,id){S.msg[k]={t:t,ok:!!ok};var b=$('msg-'+k);if(b){b.className='fmsg '+(ok?'ok':'bad');b.textContent=t;b.scrollIntoView({block:'nearest',behavior:RM?'auto':'smooth'});}if(id&&$(id)){$(id).classList.add('bad');$(id).focus();}return false;}
+function review(title,date,rows,note){return new Promise(function(res){
+  var t=shiftNow(),off=date!==t,w=document.createElement('div');w.id='ov';
+  w.innerHTML='<div class="p" role="dialog" aria-modal="true"><h3>'+esc(title)+'</h3>'+(date?'<div class="hint">Report date</div><div class="d'+(off?' off':'')+'">'+esc(prettyDay(date))+'</div>'+(off?'<div class="fmsg warn">This isn\'t today\'s shift day ('+esc(prettyDay(t))+'). Is that right?</div>':''):'')+(note?'<div class="fmsg warn">'+esc(note)+'</div>':'')+
+    rows.map(function(r){return '<div class="kv"><span>'+esc(r[0])+'</span><b>'+esc(r[1])+'</b></div>';}).join('')+'<div class="a"><button type="button" class="btn" data-a="0">Go back and edit</button><button type="button" class="sub" data-a="1">Confirm and submit</button></div></div>';
+  function end(v){document.removeEventListener('keydown',key);w.remove();res(v);}
+  function key(e){if(e.key==='Escape')end(false);}
+  w.addEventListener('click',function(e){var a=e.target.getAttribute('data-a');if(a!==null)end(a==='1');else if(e.target===w)end(false);});
+  document.addEventListener('keydown',key);($('app')||document.body).appendChild(w);w.querySelector('[data-a="1"]').focus();});}
+function send(k,btn,bodyObj,then){
+  var s=sess();if(!s)return logout();if(S.busy)return;S.busy=true;var t=btn.textContent;btn.disabled=true;btn.textContent='Saving...';
+  fetch(API+'/work?as='+encodeURIComponent(urlSlug()),{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+s.token},body:JSON.stringify(bodyObj)})
+   .then(function(r){if(r.status===401){logout();return null;}return r.json();})
+   .then(function(d){S.busy=false;btn.disabled=false;btn.textContent=t;if(!d)return;if(!d.ok)return say(k,d.error||'Could not save. Try again.');then(d);})
+   .catch(function(){S.busy=false;btn.disabled=false;btn.textContent=t;say(k,'Could not reach the server. Check your recent reports before sending it again.');});
+}
+
+// ---------- EOD ----------
+function vEod(v){
+  var rows=v.rows||[],ed=S.edRow?rows.filter(function(r){return r.row===S.edRow;})[0]:null,s=sess(),nm=(s&&s.viewing)||(s&&s.name)||'';
+  var x=ed||{},off=dv('e-off',ed&&ed.off?'1':'')==='1',today=shiftNow(),filed=rows.some(function(r){return r.date===today;});
+  var h='<div class="two"><div class="card"><h2>'+(ed?'Edit report':'End of day report')+' <span class="tag">'+(filed?'today is filed':'today is not filed yet')+'</span></h2>'+
+    (ed?'<div class="fmsg warn edit"><span>Editing '+esc(prettyDay(ed.date))+'</span><button type="button" class="btn" id="eCancel">Cancel</button></div>':'')+msgBox('eod')+
+    '<div class="f"><div class="fl"><label>Closer</label><div class="in fix">'+esc(nm)+'</div></div>'+
+    g2(fd('Work date','e-d',x.date||today),'<div class="fl"><label class="tick"><input type="checkbox" id="e-off"'+(off?' checked':'')+'>Didn\'t work today</label></div>')+
+    g2(fn('Total dials','e-di',x.totalDials),fn('Unique leads dialed','e-ul',x.uniqueLeadsDialed),1)+fn('Pick ups','e-pu',x.pickUps)+
+    g2(fn('Base44 monthly sales','e-m',x.base44MonthlySales),fn('Base44 yearly sales','e-y',x.base44YearlySales),1)+
+    '<div class="row" style="border-top:0;padding:0"><span>Total sales (auto)</span><b id="e-tot">0</b></div>'+
+    fi('1 win for the day','e-w',x.win||'')+fi('1 improvement','e-i',x.improvement||'')+
+    '<button type="button" class="sub" id="eSend">'+(ed?'Update report':'Submit report')+'</button></div></div>';
+  var shown=S.eAll?rows:rows.slice(0,8);
+  h+='<div class="card"><h2>Your reports <span class="tag">'+pl(rows.length,'report')+'</span></h2>'+(rows.length?'':'<div class="empty">No reports yet.</div>');
+  shown.forEach(function(r){h+='<div class="rep"><div class="nm"><b>'+esc(prettyDay(r.date))+'</b><span>'+(r.off?'Didn\'t work':'Dials '+nf(r.totalDials)+' · Unique '+nf(r.uniqueLeadsDialed)+' · Pick ups '+nf(r.pickUps)+' · Monthly '+r.base44MonthlySales+' · Yearly '+r.base44YearlySales)+'</span>'+(r.win?'<span>Win: '+esc(r.win)+'</span>':'')+(r.improvement?'<span>Improve: '+esc(r.improvement)+'</span>':'')+'</div><button type="button" class="btn" data-ed="'+r.row+'">Edit</button></div>';});
+  if(rows.length>8)h+='<button class="more" id="eMore" type="button">'+(S.eAll?'Show less':'Show all '+rows.length)+'</button>';
+  return h+'</div></div>';
+}
+function bindEod(){
+  if(!$('eSend'))return;
+  var N5=['e-di','e-ul','e-pu','e-m','e-y'],tot=function(){$('e-tot').textContent=numv('e-m')+numv('e-y');},lock=function(){var o=$('e-off').checked;N5.forEach(function(i){$(i).disabled=o;if(o)$(i).value=0;});tot();};
+  lock();$('e-off').onchange=function(){setD('e-off',this.checked?'1':'');if(this.checked)N5.forEach(function(i){setD(i,'0');});lock();};$('e-m').addEventListener('input',tot);$('e-y').addEventListener('input',tot);
+  Array.prototype.forEach.call(document.querySelectorAll('[data-ed]'),function(b){b.onclick=function(){dropD('e-');S.edRow=Number(b.getAttribute('data-ed'));S.msg.eod=null;render();window.scrollTo({top:0,behavior:RM?'auto':'smooth'});};});
+  if($('eCancel'))$('eCancel').onclick=function(){dropD('e-');S.edRow=null;S.msg.eod=null;render();};
+  if($('eMore'))$('eMore').onclick=function(){S.eAll=!S.eAll;render();};
+  $('eSend').onclick=function(){
+    var btn=this,need=[['e-d','Work date'],['e-di','Total dials'],['e-ul','Unique leads dialed'],['e-pu','Pick ups'],['e-m','Monthly sales'],['e-y','Yearly sales'],['e-w','Win for the day'],['e-i','Improvement']];
+    for(var i=0;i<need.length;i++)if(!val(need[i][0]))return say('eod','"'+need[i][1]+'" is required.',0,need[i][0]);
+    if(N5.some(function(k){return isNaN(Number(val(k)))||Number(val(k))<0;}))return say('eod','Use numbers only.');
+    if(numv('e-di')<numv('e-ul'))return say('eod','Total dials ('+numv('e-di')+') cannot be less than unique leads dialed ('+numv('e-ul')+').',0,'e-di');
+    var rows=S.data.eod.rows||[],dt=val('e-d'),row=S.edRow,was=row?(rows.filter(function(r){return r.row===row;})[0]||{}).date:'',note='';
+    if(dt>shiftNow())return say('eod','The work date is in the future.',0,'e-d');
+    var same=rows.filter(function(r){return r.date===dt&&r.row!==row;})[0];
+    if(same&&row)return say('eod','You already have another report for that day.',0,'e-d');
+    if(same){row=same.row;was=same.date;note='You already filed a report for this day. This replaces it.';}
+    var d={date:dt,didntWorkToday:$('e-off').checked?'Yes':'No',totalDials:numv('e-di'),uniqueLeadsDialed:numv('e-ul'),pickUps:numv('e-pu'),base44MonthlySales:numv('e-m'),base44YearlySales:numv('e-y'),winForTheDay:val('e-w'),improvementForNextDay:val('e-i')};
+    review(row?'Update this report?':'Submit this report?',dt,[["Didn't work today",d.didntWorkToday],['Total dials',d.totalDials],['Unique leads dialed',d.uniqueLeadsDialed],['Pick ups',d.pickUps],['Monthly sales',d.base44MonthlySales],['Yearly sales',d.base44YearlySales],['Win',d.winForTheDay],['Improvement',d.improvementForNextDay]],note).then(function(ok){
+      if(!ok)return;var b={action:'eod',data:d};if(row){b.row=row;b.was=was;}
+      send('eod',btn,b,function(r){S.msg.eod={t:r.message,ok:true};if(!r.dry){dropD('e-');S.edRow=null;if(r.rows){S.data.eod.rows=r.rows;try{sessionStorage.setItem(cacheKey('eod'),JSON.stringify({view:S.data.eod,at:S.at.eod}));}catch(e){}}else load('eod',true);}render();window.scrollTo({top:0});});
+    });
+  };
+}
+
+// ---------- Stats (the old Base44 Closer Tracker + dashboard, own numbers only) ----------
+function vStats(v){
+  var r=rangeOf('stats'),ca=(v.calls||[]).filter(function(x){return inR(x.date,r);}),days={},sum=function(a,f){return a.reduce(function(t,x){return t+(Number(x[f])||0);},0);};
+  ca.forEach(function(x){days[x.date]=1;});
+  var eo=(v.eods||[]).filter(function(x){return inR(x.date,r)&&!days[x.date];}); // days with no Close numbers use the filed report, as before
+  var sales=(v.sales||[]).filter(function(x){return inR(x.date,r);}),td=sum(ca,'dials')+sum(eo,'dials'),ud=sum(ca,'unique')+sum(eo,'unique'),pu=sum(ca,'pickups')+sum(eo,'pickUps'),co=sum(ca,'convos'),hrs=sum(ca,'mins')/60;
+  var yr=sales.filter(function(x){return /yearly/i.test(x.plan);}).length,cl=sales.length;
+  var h=rangeBar('stats')+'<div class="hero"><div><div class="hi">Your sales · '+esc(r[0]==='2020-01-01'?'all time':r[0]===r[1]?prettyDay(r[0]):shortDay(r[0])+' to '+shortDay(r[1]))+'</div><div class="num">'+cu('scl',cl)+'<small>'+(cl===1?'sale':'sales')+' logged</small></div><div class="sub"><b>'+pc(cl,co)+'</b> of your conversations closed.</div></div>'+
+    '<div class="side">'+st3('Monthly',cu('smo',cl-yr))+st3('Yearly',cu('syr',yr))+'</div></div>';
+  h+='<div class="grid"><div class="card"><h2>Calls <span class="tag">from Close, pickup 5s+, convo 60s+</span></h2><div class="duo">'+st3('Dials',nf(td))+st3('Unique leads',nf(ud))+st3('Pick ups',nf(pu))+st3('Conversations',nf(co))+st3('Talk time',hrs.toFixed(1)+' h')+st3('Days worked',ca.filter(function(x){return x.dials>0;}).length+eo.filter(function(x){return x.dials>0;}).length)+'</div></div>'+
+    '<div class="card"><h2>Conversion</h2><div class="duo">'+st3('Dial to pick up',pc(pu,td))+st3('Pick up to convo',pc(co,pu))+st3('Convo to close',pc(cl,co),'',1)+st3('Dial to close',pc(cl,td))+st3('Unique to close',pc(cl,ud))+st3('Convos per sale',cl?(co/cl).toFixed(1):'-')+'</div></div>';
+  var n=Math.round((Date.parse(r[1])-Date.parse(r[0]))/864e5)+1;
+  if(n>1&&n<=31){var by={},cols=[],mx=3;sales.forEach(function(x){by[x.date]=(by[x.date]||0)+1;});var dl={};ca.forEach(function(x){dl[x.date]=x;});
+    for(var i=0;i<n;i++){var d=addD(r[0],i),c=by[d]||0,q=dl[d]||{};mx=Math.max(mx,c);cols.push({label:n<=8||i%Math.ceil(n/8)===0?shortDay(d).split(' ')[1]:'',today:d===shiftNow(),top:c||null,parts:[[c,C_VER]],tip:{t:prettyDay(d),rows:[[C_VER,c,c===1?'sale':'sales'],[C_PEN,nf(q.dials),'dials'],[C_NO,nf(q.convos),'convos']]}});}
+    h+='<div class="card span2"><h2>Sales by day <span class="tag">hover or tap a day</span></h2>'+colChart(cols,{W:wpx('full'),H:160,gap:n>20?3:6,maxBw:48,max:mx*1.15,allTop:true,aria:'Sales per day'})+'</div>';}
+  var bp={};sales.forEach(function(x){bp[x.plan||'Unknown']=(bp[x.plan||'Unknown']||0)+1;});
+  h+='<div class="card span2"><h2>Sales by plan</h2>'+(cl?'<div class="quad">'+Object.keys(bp).sort(function(a,b){return bp[b]-bp[a];}).map(function(p){return st3(esc(p),bp[p]);}).join('')+'</div>':'<div class="empty">No sales in this range.</div>')+'</div>';
+  var sh=S.sAll?sales:sales.slice(0,25);
+  h+='<div class="card span2"><h2>Sales you logged <span class="tag">'+pl(cl,'sale')+'</span></h2>'+(cl?'<table class="tbl"><tr><th>Date</th><th>Lead</th><th>Plan</th></tr>'+sh.map(function(x){return '<tr class="r"><td style="white-space:nowrap">'+esc(shortDay(x.date))+'</td><td><b>'+esc(x.lead||'-')+'</b></td><td>'+esc(x.plan)+'</td></tr>';}).join('')+'</table>'+(cl>25?'<button class="more" id="sMore" type="button">'+(S.sAll?'Show latest 25':'Show all '+cl)+'</button>':''):'<div class="empty">Nothing here yet.</div>')+'</div>';
   return h+'</div>';
 }
+
+// ---------- own discrepancies (Verification tab) ----------
+function discCard(){
+  var st=S.data.stats||(fromCache('stats')?S.data.stats:null),r=rangeOf('verification'),h='<div class="card" style="margin-top:16px"><h2>Discrepancies <span class="tag">logged vs Base44 link, data from 10 Nov</span></h2>';
+  if(!st)return h+'<div class="empty">Loading...</div></div>';
+  var rows=(st.disc||[]).filter(function(x){return inR(x.day,r);}),T={logged:0,verified:0,reversed:0,pending:0,notVerified:0,unlogged:0,plan:0};
+  rows.forEach(function(x){Object.keys(T).forEach(function(k){T[k]+=Number(x[k])||0;});});
+  h+='<div class="quad">'+st3('Logged',T.logged)+st3('Verified',T.verified,T.reversed?T.reversed+' reversed':'',1)+st3('Pending',T.pending,'inside its 8 days')+st3('Not verified',T.notVerified,'nothing from Base44')+st3('Verified, not logged',T.unlogged,'still paid to you')+st3('Plan mismatch',T.plan,T.plan===1?'day':'days')+'</div>';
+  var gaps=rows.filter(function(x){return x.pending||x.notVerified||x.unlogged||x.plan||x.reversed;}).sort(function(a,b){return a.day<b.day?1:-1;}),sh=S.dAll?gaps:gaps.slice(0,10);
+  h+=gaps.length?'<h2 style="margin:20px 0 4px">Days with a gap</h2><div class="wrapx"><table class="tbl"><tr><th>Day</th><th class="num">Logged</th><th class="num">Verified</th><th>What</th></tr>'+sh.map(function(x){
+    var w=[];if(x.pending)w.push(x.pending+' pending');if(x.notVerified)w.push(x.notVerified+' not verified');if(x.unlogged)w.push(x.unlogged+' verified, not logged');if(x.reversed)w.push(x.reversed+' reversed');if(x.plan)w.push('plan mismatch');if(x.partial)w.push('part day');
+    return '<tr class="r"><td style="white-space:nowrap">'+esc(shortDay(x.day))+'</td><td class="num">'+x.logged+'</td><td class="num">'+x.verified+'</td><td>'+esc(w.join(', '))+'</td></tr>';}).join('')+'</table></div>'+(gaps.length>10?'<button class="more" id="dMore" type="button">'+(S.dAll?'Show less':'Show all '+gaps.length)+'</button>':''):'<div class="empty" style="margin-top:14px">No gaps in this range.</div>';
+  return h+'</div>';
+}
+function howCard(){return '<details class="card how"><summary>How verification works</summary><p>Commission is paid only on sales Base44 verifies on your own link. Pending means Base44 has up to 8 days to send it. Not verified means nothing came after 8 days, or Base44 reversed it, and it is not paid.</p><p>Not verified is never final. If the payment arrives late, the sale flips to Verified by itself and is paid in the pay week it arrived in.</p><p>A sale verified on your link that you forgot to log is still paid. Daily bonuses count logged sales and are kept even if a sale is later not verified.</p><p>Base44 sends no customer name, so a purchase is matched to your logged sale by link, day, plan and country.</p></details>';}
+
+// ---------- High ticket ----------
+var HSUB=[['call','Call report'],['eod','Closer EOD'],['agr','Agreement'],['pipe','Pipeline'],['mine','My reports']];
+function vHt(v){
+  var h='<div class="chips subs" role="group">'+HSUB.map(function(x){return '<button type="button" data-hs="'+x[0]+'" class="'+(S.hs===x[0]?'on':'')+'">'+x[1]+'</button>';}).join('')+'</div>',s=sess(),nm=(s&&s.viewing)||(s&&s.name)||'',t=shiftNow(),who='<div class="fl"><label>Closer</label><div class="in fix">'+esc(nm)+'</div></div>';
+  if(S.hs==='call')return h+'<div class="card narrow"><h2>End of call report <span class="tag">one per call</span></h2>'+msgBox('call')+'<div class="f">'+
+    g2(fi('1. Lead name','c-ln',''),fi('2. Lead email','c-em','','inputmode="email" autocapitalize="off"'))+g2(fs('3. Deal closed?','c-dc','No',['No','Yes']),who.replace('>Closer<','>4. Closer<'),1)+
+    g2(fs('5. Booked by','c-st','Self-booked (no Base44 closer)',['Self-booked (no Base44 closer)'].concat(v.names||[],['Other'])),fs('6. Source','c-src','Masterclass',['Masterclass','Paid ads','Organic','Base44 closer booked','Referral','Other']))+
+    g2(fd('7. Date call taken','c-d',t),fs('8. Call type','c-ct','Initial Sales Call',['Initial Sales Call','Follow-up']))+g2(fs('9. Offer made?','c-om','Yes',['Yes','No']),fs('10. Score (1-5)','c-sq','3',['1','2','3','4','5']),1)+
+    g2(fs('11. Main objection','c-ob','None',['None','Money','Logistical','Spouse','Timing','Trust','Other']),fn('12. Cash on the call (USD)','c-cash',0))+ft('13. Notes on this lead','c-no','What happened on the call, where they are at, anything the next person needs to know')+
+    g2(fi('14. Next step','c-ns',''),fd('Follow-up date (optional)','c-fu',''))+fi('15. Fathom link','c-fa','','inputmode="url" placeholder="https://" autocapitalize="off"')+'<button type="button" class="sub" id="hSend">Submit call report</button></div></div>';
+  if(S.hs==='eod')return h+'<div class="card narrow"><h2>Closer EOD <span class="tag">one per day</span></h2>'+msgBox('heod')+'<div class="f">'+g2(fd('Date','h-d',t),who)+
+    g2(fn('Calls on calendar','h-bk'),fn('Calls showed','h-sh'),1)+g2(fn('No-shows','h-ns'),fn('Rescheduled','h-rs'),1)+g2(fn('Offers made','h-of'),fn('Closes','h-cs'),1)+g2(fn('Deposits','h-dp'),fn('Follow-ups booked','h-fu'),1)+g2(fn('Cash collected (USD)','h-cash'),fn('Contract value (USD)','h-cv'),1)+
+    ft('Wins / what went well','h-w')+ft('Blockers / what to fix','h-b')+'<button type="button" class="sub" id="hSend">Submit Closer EOD</button></div></div>';
+  if(S.hs==='agr'){var a=v.agreements||[];return h+'<div class="two"><div class="card"><h2>Send agreement</h2><div class="hint" style="margin-bottom:16px">Send it right after a close. The client gets an email from Blake with a link to read and sign.</div>'+msgBox('agr')+'<div class="f">'+fi('Client full name','a-nm','')+fi('Client email (same as in Close)','a-em','','inputmode="email" autocapitalize="off"')+g2(fn('Total price (USD)','a-tot',7500),fs('Number of payments','a-k','3',['1','2','3','4','5','6']),1)+who+'<button type="button" class="sub" id="hSend">Send agreement to client</button></div></div>'+
+    '<div class="card"><h2>Your agreements <span class="tag">'+a.length+'</span></h2>'+(a.length?a.map(function(x){return '<div class="rep"><div class="nm"><b>'+esc(x.client)+'</b><span>'+esc(x.email)+' · USD '+esc(x.total)+' in '+esc(x.payments)+' · sent '+esc(String(x.sentAt).slice(0,10))+'</span></div>'+(x.signedAt?'<span class="st ok">Signed '+esc(shortDay(x.signedAt.slice(0,10)))+'</span>':'<span class="st pend">Waiting</span>')+'</div>';}).join(''):'<div class="empty">None sent yet.</div>')+'</div></div>';}
+  if(S.hs==='mine'){
+    var c=v.calls||[],e=v.eods||[],ob={};c.forEach(function(x){if(x.objection&&x.objection!=='None')ob[x.objection]=(ob[x.objection]||0)+1;});
+    return h+'<div class="quad" style="margin-bottom:16px">'+st3('Calls reported',c.length)+st3('Offers made',c.filter(function(x){return x.offerMade==='Yes';}).length)+st3('Closed',c.filter(function(x){return x.dealClosed==='Yes';}).length,'',1)+st3('Cash on calls',money(c.reduce(function(t,x){return t+(parseFloat(x.cash)||0);},0)),'USD')+'</div>'+
+    '<div class="two"><div class="card"><h2>Your call reports</h2><div class="hint">Top objections: '+(Object.keys(ob).sort(function(x,y){return ob[y]-ob[x];}).slice(0,3).map(function(k){return esc(k)+' ('+ob[k]+')';}).join(', ')||'-')+'</div>'+
+    (c.length?c.map(function(x){return '<div class="rep"><div class="nm"><b>'+esc(x.leadName)+'</b><span>'+esc(x.date)+' · '+esc(x.callType)+' · score '+esc(x.score)+' · offer '+esc(x.offerMade)+' · objection '+esc(x.objection)+(x.cash&&x.cash!=='0'?' · USD '+esc(x.cash):'')+'</span><span>Booked by '+esc(x.setterName)+' · Next: '+esc(x.nextStep)+(x.followUp?' ('+esc(x.followUp)+')':'')+'</span><span>'+esc(x.notes)+'</span>'+(/^https?:\/\//i.test(x.fathom||'')?'<a href="'+esc(x.fathom)+'" target="_blank" rel="noopener">Watch the call</a>':'')+'</div>'+(x.dealClosed==='Yes'?'<span class="st ok">Closed</span>':'<span class="st no">Not closed</span>')+'</div>';}).join(''):'<div class="empty">No call reports yet.</div>')+'</div>'+
+    '<div class="card"><h2>Your Closer EODs</h2>'+(e.length?e.map(function(x){return '<div class="rep"><div class="nm"><b>'+esc(x.date)+'</b><span>On calendar '+esc(x.booked)+' · showed '+esc(x.showed)+' · no-shows '+esc(x.noShows)+' · offers '+esc(x.offers)+' · closes '+esc(x.closes)+'</span><span>Cash USD '+esc(x.cash)+' · contract USD '+esc(x.contract)+'</span>'+(x.blockers?'<span>Blockers: '+esc(x.blockers)+'</span>':'')+'</div></div>';}).join(''):'<div class="empty">No Closer EODs yet.</div>')+'</div></div>';
+  }
+  var P=S.data.pipeline;if(!P)return h+'<div class="card"><div class="empty">Loading from Close...</div></div>';
+  var r=rangeOf('ht'),dd=function(x){return x?new Date(Date.parse(x)-4*3600e3).toLocaleDateString('en-CA',{timeZone:'America/Los_Angeles'}):'';},mine=P.rows.filter(function(x){return x.mine;}),cr=mine.filter(function(x){return inR(dd(x.created),r);}),won=mine.filter(function(x){return x.stage==='Won - High Ticket'&&x.won&&inR(dd(x.won),r);}),ord=P.stages||[],ix=function(l){return ord.indexOf(l);};
+  var reach=function(l){return cr.filter(function(x){return x.type!=='active'?(ix(x.stage)>=0&&ix(l)<=ix('Showed - Pitched')):ix(x.stage)>=ix(l);}).length;},bk=reach('Call Booked'),sh=reach('Showed - Pitched'),rev=won.reduce(function(t,x){return t+(x.value||0);},0),cnt={};cr.forEach(function(x){cnt[x.stage]=(cnt[x.stage]||0)+1;});
+  h+=rangeBar('ht')+'<div class="hero"><div><div class="hi">Your high ticket closes</div><div class="num acc">'+cu('hw',won.length)+'<small>'+money(rev)+' contract value</small></div><div class="sub">'+(P.rate!=null?'Your commission at '+Math.round(P.rate*100)+'%: <b>'+money(rev*P.rate)+'</b>':'Your commission rate is not set here yet. Ask leadership.')+'</div></div><div class="side">'+st3('Show rate',pc(sh,bk),sh+' of '+bk+' booked')+st3('Close rate',pc(won.length,sh),'of calls that showed')+st3('Open pipeline',money(mine.filter(function(x){return x.type==='active'&&ix(x.stage)>=ix('Call Booked');}).reduce(function(t,x){return t+(x.value||0);},0)),'booked or later, yours')+st3('Downsells',mine.filter(function(x){return x.stage==='Downsell - Base44'&&x.won&&inR(dd(x.won),r);}).length,'to Base44')+'</div></div>';
+  h+='<div class="card" style="margin-bottom:16px"><h2>Your leads by stage <span class="tag">created in range</span></h2>'+(cr.length?'<div class="quad">'+ord.filter(function(l){return cnt[l];}).map(function(l){return st3(esc(l),cnt[l]);}).join('')+'</div><div class="hint" style="margin-top:12px">Paid '+cr.filter(function(x){return x.source==='Paid';}).length+' · Organic '+cr.filter(function(x){return x.source!=='Paid';}).length+' · Contacted before in Base44 '+cr.filter(function(x){return x.prior;}).length+'</div>':'<div class="empty">None of your leads were created in this range.</div>')+'</div>';
+  var f=S.hf,q=S.hq.toLowerCase(),li=P.rows.filter(function(x){return (f==='all'||(f==='mine')===x.mine)&&(!q||String(x.name).toLowerCase().indexOf(q)>=0);}),sl=S.hAll?li:li.slice(0,30);
+  h+='<div class="card"><h2>Leads <span class="tag">latest activity first</span></h2><div class="chips">'+[['mine','Yours'],['un','Unassigned'],['all','Both']].map(function(x){return '<button type="button" data-hf="'+x[0]+'" class="'+(f===x[0]?'on':'')+'">'+x[1]+'</button>';}).join('')+'</div><input class="in srch" id="hq" type="search" placeholder="Search lead name" aria-label="Search lead name" value="'+esc(S.hq)+'">'+
+    (sl.length?sl.map(function(x){return '<div class="lead"><div class="nm"><b>'+esc(x.name)+'</b><span>'+esc(x.stage)+' · '+esc(x.source||'no source')+(x.value!=null?' · '+money(x.value):'')+(x.prior?' · '+esc(x.prior):'')+'</span></div><a class="call" href="https://app.close.com/lead/'+encodeURIComponent(x.lead)+'/" target="_blank" rel="noopener">Open</a></div>';}).join(''):'<div class="empty">No leads here.</div>')+(li.length>30?'<button class="more" id="hMore" type="button">'+(S.hAll?'Show less':'Show all '+li.length)+'</button>':'')+'</div>';
+  return h;
+}
+function bindHt(){
+  Array.prototype.forEach.call(document.querySelectorAll('[data-hs]'),function(b){b.onclick=function(){S.hs=b.getAttribute('data-hs');S.msg={};aux();render();};});
+  Array.prototype.forEach.call(document.querySelectorAll('[data-hf]'),function(b){b.onclick=function(){S.hf=b.getAttribute('data-hf');render();};});
+  if($('hMore'))$('hMore').onclick=function(){S.hAll=!S.hAll;render();};
+  if(!$('hSend'))return;
+  $('hSend').onclick=function(){
+    var btn=this,d;
+    if(S.hs==='call'){
+      d={leadName:val('c-ln'),leadEmail:val('c-em'),dealClosed:val('c-dc'),setterName:val('c-st'),source:val('c-src'),date:val('c-d'),callType:val('c-ct'),offerMade:val('c-om'),score:val('c-sq'),objection:val('c-ob'),notes:val('c-no'),cash:val('c-cash').replace(/[^\d.]/g,''),nextStep:val('c-ns'),followUp:val('c-fu'),fathom:val('c-fa')};
+      var nd=[['leadName','c-ln','Lead name'],['leadEmail','c-em','Lead email'],['date','c-d','Date call taken'],['notes','c-no','Notes'],['nextStep','c-ns','Next step'],['fathom','c-fa','Fathom link']];
+      for(var i=0;i<nd.length;i++)if(!d[nd[i][0]])return say('call','"'+nd[i][2]+'" is required.',0,nd[i][1]);
+      if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.leadEmail))return say('call','Lead email does not look right.',0,'c-em');
+      if(!/^https?:\/\//i.test(d.fathom))return say('call','Fathom link should start with https://',0,'c-fa');
+      return send('call',btn,{action:'ht_call',data:d},function(r){fin('call','c-',r);});
+    }
+    if(S.hs==='eod'){
+      var n=function(k){return val(k).replace(/[^\d.]/g,'')||'0';};
+      d={date:val('h-d'),booked:n('h-bk'),showed:n('h-sh'),noShows:n('h-ns'),rescheduled:n('h-rs'),offers:n('h-of'),closes:n('h-cs'),deposits:n('h-dp'),followUps:n('h-fu'),cash:n('h-cash'),contract:n('h-cv'),wins:val('h-w'),blockers:val('h-b')};
+      if(!d.date)return say('heod','"Date" is required.',0,'h-d');
+      if(+d.showed>+d.booked)return say('heod','Calls showed cannot be more than calls on calendar.',0,'h-sh');
+      if(+d.closes>+d.offers)return say('heod','Closes cannot be more than offers made.',0,'h-cs');
+      var dup=(S.data.ht.eods||[]).some(function(x){return x.date===d.date;});
+      return review('Submit this Closer EOD?',d.date,[['Calls on calendar',d.booked],['Showed',d.showed],['No-shows',d.noShows],['Rescheduled',d.rescheduled],['Offers',d.offers],['Closes',d.closes],['Deposits',d.deposits],['Cash collected (USD)',d.cash],['Contract value (USD)',d.contract]],dup?'You already filed a Closer EOD for this day. This adds a second one.':'').then(function(ok){if(ok)send('heod',btn,{action:'ht_eod',data:d},function(r){fin('heod','h-',r);});});
+    }
+    d={name:val('a-nm'),email:val('a-em'),total:val('a-tot').replace(/[^\d.]/g,''),instalments:val('a-k')};
+    if(d.name.length<2)return say('agr','"Client full name" is required.',0,'a-nm');
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email))return say('agr','Client email does not look right.',0,'a-em');
+    if(!(+d.total>0))return say('agr','Enter the total price.',0,'a-tot');
+    review('Send this agreement?','',[['Client',d.name],['Email',d.email],['Total','USD '+nf(d.total)],['Payments',d.instalments]],'This emails the client straight away.').then(function(ok){if(ok)send('agr',btn,{action:'agreement',data:d},function(r){fin('agr','a-',r);});});
+  };
+}
+function fin(k,p,r){S.msg[k]={t:r.message,ok:true};if(!r.dry){dropD(p);load('ht',true);}render();window.scrollTo({top:0});}
+
+// ---------- wiring shared by the new tabs ----------
+function aux(){if(S.tab==='verification'&&stale('stats'))load('stats',true);if(S.tab==='ht'&&S.hs==='pipe'&&stale('pipeline')){if(!S.data.pipeline)fromCache('pipeline');load('pipeline',true);}}
+function stale(t){return !S.data[t]||Date.now()-((S.atLocal&&S.atLocal[t])||0)>60000;}
+function typing(t){var p=t==='eod'?'e-':t==='ht'?(S.hs==='call'?'c-':S.hs==='eod'?'h-':S.hs==='agr'?'a-':''):'';return !!p&&(hasD(p)||(document.activeElement&&/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName))||!!$('ov'));}
+function srch(id,set){var e=$(id);if(!e)return;e.oninput=function(){set(e.value);clearTimeout(S.sq);S.sq=setTimeout(function(){var p=e.selectionStart;render();var n=$(id);if(n){n.focus();try{n.setSelectionRange(p,p);}catch(x){}}},220);};}
+function bindNew(t){
+  Array.prototype.forEach.call(document.querySelectorAll('[data-rg]'),function(b){b.onclick=function(){var p=b.getAttribute('data-rg').split('|');if(p[1]==='custom'){var c=rangeOf(p[0]);if(S.rg[p[0]]!=='custom'&&c[0]!=='2020-01-01'){S.cs=c[0];S.ce=c[1];}}S.rg[p[0]]=p[1];render();};});
+  if($('rgS'))$('rgS').onchange=function(){S.cs=this.value;if(!S.ce||S.ce<S.cs)S.ce=S.cs;render();};
+  if($('rgE'))$('rgE').onchange=function(){S.ce=this.value;if(!S.cs||S.cs>S.ce)S.cs=S.ce;render();};
+  Array.prototype.forEach.call(body.querySelectorAll('[data-d]'),function(e){var f=function(){setD(e.id,e.value);e.classList.remove('bad');};e.addEventListener('input',f);e.addEventListener('change',f);if(e.hasAttribute('data-num'))e.addEventListener('focus',function(){if(e.value==='0')e.select();});});
+  if(t==='eod')bindEod();if(t==='ht')bindHt();
+  if($('sMore'))$('sMore').onclick=function(){S.sAll=!S.sAll;render();};
+  if($('dMore'))$('dMore').onclick=function(){S.dAll=!S.dAll;render();};
+  srch('vq',function(v){S.vq=v;});srch('hq',function(v){S.hq=v;});
+}
+// which tab groups this PIN gets (Base44 closer, high ticket closer, or both)
+function applyGroups(g){
+  S.g=g;TABS=(g.b44?['today','leads','eod','stats','commission','verification']:[]).concat(g.ht?['ht']:[]);
+  Array.prototype.forEach.call(document.querySelectorAll('#tabs button'),function(b){b.classList.toggle('hide',TABS.indexOf(b.getAttribute('data-tab'))<0);});
+  $('tabs').style.setProperty('--n',TABS.length);$('tabs').classList.toggle('many',TABS.length>6);
+}
+function loadGroups(){
+  var s=sess();if(!s)return;var k=cacheKey('me'),had=null;try{had=JSON.parse(sessionStorage.getItem(k)||'null');}catch(e){}
+  applyGroups(had||{b44:true,ht:false});
+  fetch(API+'/work?part=me&as='+encodeURIComponent(urlSlug()),{headers:{Authorization:'Bearer '+s.token}}).then(function(r){return r.json();}).then(function(d){
+    if(!d||!d.ok)return;try{sessionStorage.setItem(k,JSON.stringify(d.view));}catch(e){}
+    if(!S.g||S.g.b44!==d.view.b44||S.g.ht!==d.view.ht){var a=S.tab;applyGroups(d.view);if(wantTab()!==a)openTab();else moveInd();}
+  }).catch(function(){});
+}
+function wantTab(){
+  var t=(location.hash||'').replace('#','').toLowerCase();
+  if(S.g&&S.g.ht){if(t==='eoc'||t==='agreement'){S.hs=t==='eoc'?'call':'agr';t='ht';}else if(t==='eod'&&!S.g.b44){S.hs='eod';t='ht';}}
+  return TABS.indexOf(t)<0?TABS[0]:t;
+}
+function moveInd(){$('ind').style.transform='translateX('+(Math.max(0,TABS.indexOf(S.tab))*100)+'%)';}
 
 // ---------- motion: count-up, ring, bars ----------
 function ease(x){return 1-Math.pow(1-x,3);}
@@ -691,14 +968,15 @@ body.addEventListener('focusout',function(){clearHov();hideTip();});
 function render(){
   var t=S.tab,v=S.data[t],switched=S.lastTab!==t;
   TT={};XH={};TTN=0;pinned=null;hideTip();
-  if(!v){body.className='';body.innerHTML=skeleton(t);$('foot').textContent='';S.lastTab=t;return;}
+  if(!v){S.shown='';body.className='';body.innerHTML=skeleton(t);$('foot').textContent='';S.lastTab=t;return;}
   var first=!S.seen[t];
-  body.innerHTML=({today:vToday,leads:vLeads,commission:vCommission,verification:vVerification})[t](v);
+  body.innerHTML=({today:vToday,leads:vLeads,eod:vEod,stats:vStats,commission:vCommission,verification:vVerification,ht:vHt})[t](v);
   body.className=(switched||first?'enter ':'')+(first&&!RM?'anim':'');
   animateNums(body,t);settle(body);
-  S.seen[t]=true;S.lastTab=t;
+  S.seen[t]=true;S.lastTab=t;S.shown=t;
   $('foot').textContent='Updated '+new Date(S.at[t]).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})+' · refreshes every 2 minutes · only your own numbers are shown';
   Array.prototype.forEach.call(document.querySelectorAll('[data-vf]'),function(b){b.onclick=function(){S.vf=b.getAttribute('data-vf');render();};});
+  bindNew(t);
   if($('vMore'))$('vMore').onclick=function(){S.vAll=!S.vAll;render();};
   if($('lMore'))$('lMore').onclick=function(){S.lAll=!S.lAll;render();};
 }
