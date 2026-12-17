@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="data:,">
-<title>AI specialist · The AI Agency Builder</title>
+<title>Open roles · The AI Agency Builder</title>
 <link rel="stylesheet" href="/join-team/application.css">
 </head>
 <body>
@@ -17,49 +17,37 @@
 <div class="hero">
   <article>
     <h1>Are you <span class="line"><span class="accent">cracked</span> at AI?</span></h1>
-    <p class="intro">Join an AI offer that went from<br> <strong id="growth"></strong> in its first month.</p>
-    <p>We’re hiring one AI specialist.</p>
-    <p id="pay" hidden><strong></strong> <span></span></p>
-    <div class="apply-row">
-      <button id="apply" type="button" aria-controls="application" hidden>Apply now <span aria-hidden="true">↓</span></button>
-      <span>Remote</span>
-    </div>
+    <p class="intro">Two remote roles. One seat each.</p>
   </article>
-  <aside aria-labelledby="you">
-    <h2 id="you">This is you if:</h2>
-    <ul>
-      <li>You’re on every new model the day it drops.</li>
-      <li>You build AI that makes a business money.</li>
-      <li>You can teach it on a live call.</li>
-    </ul>
-    <p><strong>Run an AI agency or worked in one?</strong> Even better.</p>
-  </aside>
+  <nav aria-label="Open roles">
+    <a href="/join-team/developer/"><strong>AI developer</strong>Ship products and AI agents.</a>
+    <a href="/join-team/creative/"><strong>Creative director</strong>Take an idea to a finished ad in a day.</a>
+  </nav>
 </div>
-<div id="notice" role="status">Enable JavaScript to open the application.</div>
-<div class="application-area">
+<!-- Both role pages import this one static form after Netlify processes it. -->
 <form id="application" hidden name="ai-coach-application" method="post" action="/join-team/done/"
       data-netlify="true" netlify-honeypot="bot-field" autocomplete="off" aria-label="Job application" novalidate>
 <label hidden>Leave blank<input name="bot-field" tabindex="-1" autocomplete="off"></label>
-<input type="hidden" name="role" value="specialist">
+<input type="hidden" name="role" value="">
 <input type="hidden" name="ad" value="untagged">
 <input type="hidden" name="placement">
 <input type="hidden" name="market">
 <div class="progress" aria-live="polite">Your application <span id="count"></span></div>
 <div class="steps" aria-hidden="true"></div>
 <section>
-<h2>What’s the best thing you’ve built?</h2>
-<p>Personal builds are fine. Use sample data and leave out client details.</p>
-<label>Demo link anyone can open<input name="build" type="url" placeholder="https://" maxlength="2000" required></label>
-<label>What does it do? One or two lines.<textarea name="impact" maxlength="600" required></textarea></label>
+<h2>Show us your work</h2>
+<p>Share only work you can show publicly. Leave out client details.</p>
+<label>Link anyone can open<input name="build" type="url" placeholder="https://" maxlength="2000" required></label>
+<label>What did you make? One or two lines.<textarea name="impact" maxlength="600" required></textarea></label>
 </section>
 <section hidden>
 <h2>What are you best at?</h2>
 <p id="limit">Pick up to two.</p>
 <fieldset aria-label="Skills" aria-describedby="limit">
-<label><input type="checkbox" name="skills" value="Building">Building</label>
-<label><input type="checkbox" name="skills" value="Coaching">Coaching</label>
+<label><input type="checkbox" name="skills" value="Products">Products</label>
+<label><input type="checkbox" name="skills" value="AI agents">AI agents</label>
 <label><input type="checkbox" name="skills" value="Automations">Automations</label>
-<label><input type="checkbox" name="skills" value="Marketing">Marketing</label>
+<label><input type="checkbox" name="skills" value="AI coding tools">AI coding tools</label>
 </fieldset>
 </section>
 <section hidden>
@@ -92,7 +80,6 @@
 </div>
 <p id="preview" hidden>Preview: nothing was sent</p>
 </form>
-</div>
 </main>
-<script type="module" src="/join-team/application.js"></script>
+<script type="module" src="/join-team/choose.js"></script>
 </body></html>

@@ -21,7 +21,7 @@ async function countApplication() {
   history.replaceState({sent: true}, '', location.pathname);
 
   result.textContent = 'Application sent.';
-  message.textContent = 'Thanks for showing us what you’ve built. Keep your demo link open so we can take a look. If you’re a fit, we’ll get in touch.';
+  message.textContent = 'Thanks for sharing your work. Keep your link open so we can take a look. If you’re a fit, we’ll get in touch.';
 
   if (!fresh) return;
 
