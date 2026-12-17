@@ -51,6 +51,14 @@
   status = 301
   force = true
 
+# Command Center v2 HQ (Sarhan 17 Dec 2026): /command-center/v2/hq/<person>/ serves leadership HQ. The page shows HQ
+# only with that person's own leadership session, everyone else (and every closer PIN) gets the PIN screen. Must sit
+# above the closer rule below (first match wins). Not forced, so the real file /command-center/v2/hq/ still wins.
+[[redirects]]
+  from = "/command-center/v2/hq/*"
+  to = "/command-center/v2/hq/index.html"
+  status = 200
+
 # Command Center v2 PREVIEW (Sarhan 16 Dec 2026): /command-center/v2/<closer>/ serves the closer site. The page shows
 # that closer's data only with that closer's own session, everyone else gets the PIN screen. Not forced, so the real
 # files (/command-center/v2/ and /command-center/v2/hq/) still win.
