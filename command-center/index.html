@@ -270,6 +270,40 @@ textarea.in{min-height:88px;resize:vertical;line-height:1.4}
 
 /* rounded login (Sarhan 17 Dec) */
 .door-box{border-radius:20px}.door-box::before,.door-box::after{display:none}.door .slot{border-radius:12px}.go{border-radius:999px}.door .note{border-radius:10px}.door .kick i{border-radius:50%}
+
+/* Desktop (Sarhan 17 Dec): wider page, bigger and brighter labels. appW() in the script uses the same width. */
+@media(min-width:861px){
+:root{--mut:#b4b4b4;--dim:#dcdcdc}
+.app{max-width:1600px;padding-left:32px;padding-right:32px}
+.hero{padding:28px 30px 26px}.card{padding:24px}
+.hero .hi,.stat .k,.mile .mt,.legend,.card h2 .tag{font-size:13.5px}
+.card h2{font-size:15px;letter-spacing:.07em}.hero .hi,.stat .k{letter-spacing:.06em}
+.hero .sub{font-size:17px}.stat .v{font-size:32px}.stat .s{font-size:14px}
+.tabs button{font-size:14.5px;padding:13px 4px;letter-spacing:.04em}
+.tbl{font-size:15.5px}.tbl.tight{font-size:15px}.tbl th{font-size:13px;letter-spacing:.04em}.tbl .why,.st,.lead .nm span{font-size:13px}
+.row{font-size:15.5px}.row span{font-size:14.5px}.note,.foot{font-size:13.5px}.chips button{font-size:13px;padding:8px 13px}
+.top .who,.delta{font-size:13px}.btn{font-size:14px}.logo{font-size:1.15rem}
+#tt .t,#tt .n{font-size:12.5px}#tt .l{font-size:14.5px}#tt{max-width:300px}
+.chart text{font-size:12.5px}.chart text[fill="#8a8a8a"]{fill:#c2c2c2}
+.fl label,.hint,.rep .nm span{font-size:14.5px}.ring .mid>span,.ring .mid em{font-size:12.5px}.age{font-size:13.5px}.rng button,.subs button{font-size:13px}.trio .stat .v{font-size:26px}
+}
+/* Phones: the tabs are a bar at the bottom, in reach of the thumb. It steps aside while something is being typed. */
+.tabs .ic{display:none}
+@media(max-width:700px){
+.app{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+.tabs{position:fixed;top:auto;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:30;margin:0;padding:4px;border-radius:24px;background:#141414;border-color:var(--line2);box-shadow:0 8px 28px rgba(0,0,0,.6)}
+.tabs .ind{border-radius:20px}
+.tabs button,.tabs.many button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:52px;padding:6px 0;font-family:var(--display);font-size:10.5px;font-weight:700;letter-spacing:0;text-transform:none;color:#d0d0d0}
+.tabs button.hide{display:none}.tabs button.on{color:var(--ink)}
+.tabs .ic{display:block;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabs .lg{display:none}.tabs .sh{display:inline}
+body.typing .tabs{display:none}
+}
+/* leads waiting */
+.tline{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;justify-content:flex-end;margin-bottom:14px}
+.wait{flex:1 1 230px;min-width:0;display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--acc);border-radius:999px;color:#fff;padding:11px 20px;text-align:left;font-size:15px;transition:background .15s}
+.wait:hover{background:var(--card2)}.wait b{font-weight:900;white-space:nowrap}.wait b i{font-style:normal;color:var(--acc)}.wait span{flex:1;min-width:0;color:var(--dim);font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wait em{font-style:normal;font-weight:700;color:var(--acc);white-space:nowrap}
+@media(max-width:700px){.wait{padding:11px 16px;gap:8px}.wait span{visibility:hidden}}
 </style>
 </head>
 <body>
@@ -297,9 +331,9 @@ textarea.in{min-height:88px;resize:vertical;line-height:1.4}
 
 <div id="app" class="app hide">
   <div class="top"><div class="logo"><span class="chip">AI</span> AGENCY</div><div class="r"><div class="who"><i class="live" title="Live, refreshes every 2 minutes"></i><span id="who"></span></div><button id="outBtn" class="btn" type="button">Log out</button></div></div>
-  <nav class="tabs" id="tabs">
+  <nav class="tabs" id="tabs" aria-label="Tabs">
     <span class="ind" id="ind"></span>
-    <button data-tab="today" type="button">Today</button><button data-tab="leads" type="button">Leads</button><button data-tab="eod" type="button" title="End of day report">EOD</button><button data-tab="stats" type="button">Stats</button><button data-tab="commission" type="button"><span class="lg">Commission</span><span class="sh">Pay</span></button><button data-tab="verification" type="button"><span class="lg">Verification</span><span class="sh">Verify</span></button><button data-tab="ht" type="button" class="hide" title="High ticket"><span class="lg">High ticket</span><span class="sh">HT</span></button>
+    <button data-tab="today" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="4"/></svg>Today</button><button data-tab="leads" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-4 3-6 6.500-6s5.900 2 6.500 6M17 5.500a3 3 0 0 1 0 6M18.500 14.500c1.800.8 2.800 2.600 3 5"/></svg>Leads</button><button data-tab="eod" type="button" title="End of day report"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM9.500 13l2 2 4-4"/></svg>EOD</button><button data-tab="stats" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11M10 20V4M16 20v-7M21 20H3"/></svg>Stats</button><button data-tab="commission" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.500"/></svg><span class="lg">Commission</span><span class="sh">Pay</span></button><button data-tab="verification" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.500-3.200 7.800-8 9-4.800-1.200-8-4.500-8-9V6zM8.500 12l2.500 2.500 4.500-4.500"/></svg><span class="lg">Verification</span><span class="sh">Verify</span></button><button data-tab="ht" type="button" class="hide" title="High ticket"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10l4 5-9 11L3 9zM3 9h18"/></svg><span class="lg">High ticket</span><span class="sh">HT</span></button>
   </nav>
   <div id="body"></div>
   <div class="foot" id="foot"></div>
@@ -336,8 +370,8 @@ function ago(iso){var m=Math.max(0,(Date.now()-Date.parse(iso))/60000);if(m<60)r
 function pl(n,w){return n+' '+w+(n===1?'':'s');}
 // count-up number: renders the final value (correct even if JS animation never runs), animates from the previous value
 function cu(key,val,fmt){var f=fmt==='money'?money(val):String(val==null?'-':val);if(val==null)return '<span>-</span>';return '<span data-cu="'+esc(key)+'" data-to="'+Number(val)+'" data-fmt="'+(fmt||'int')+'">'+esc(f)+'</span>';}
-function appW(){return Math.max(300,Math.min(window.innerWidth,1100)-32);}
-function wpx(kind){var a=appW(),wide=window.innerWidth>=860;if(kind==='full')return a-42;if(kind==='half')return wide?(a-16)/2-42:a-42;if(kind==='side')return wide?(a-49-18)/2.3:a-49;return a-42;}
+function appW(){var w=document.documentElement.clientWidth,d=w>=861;return Math.max(300,Math.min(w,1600)-(d?64:32));}
+function wpx(kind){var a=appW(),wide=window.innerWidth>=860,cp=window.innerWidth>=861?50:42;if(kind==='full')return a-cp;if(kind==='half')return wide?(a-16)/2-cp:a-cp;if(kind==='side')return wide?(a-cp-7-18)/2.3:a-cp-7;return a-cp;}
 var TTN=0;function tip(o){var id='t'+(++TTN);TT[id]=o;return id;}
 
 // ---------- PIN screen ----------
@@ -406,6 +440,10 @@ $('outBtn').addEventListener('click',function(){try{Object.keys(sessionStorage).
 Array.prototype.forEach.call(document.querySelectorAll('#tabs button'),function(b){b.addEventListener('click',function(){location.hash=b.getAttribute('data-tab');});});
 window.addEventListener('hashchange',function(){if(sess()&&!$('app').classList.contains('hide'))openTab();});
 
+// phones: the bottom bar steps aside while the keyboard is up
+(function(){var f=function(e){return e&&e.matches&&e.matches('textarea,input:not([type=checkbox]):not([type=date]):not([type=radio])');};
+document.addEventListener('focusin',function(e){document.body.classList.toggle('typing',!!f(e.target));});
+document.addEventListener('focusout',function(){setTimeout(function(){if(!f(document.activeElement))document.body.classList.remove('typing');},60);});})();
 function route(){
   var s=sess(),u=urlSlug();
   if(!s)return showDoor(u?'Log in with your PIN to open your page.':'');
@@ -463,7 +501,7 @@ function apply(b){
     S.at[k]=x.at;
     if(k==='pay'){S.pay=x.d;try{sessionStorage.setItem(cacheKey('pay'),JSON.stringify(x.d));}catch(e){}}
     else{S.data[k]=x.d;try{sessionStorage.setItem(cacheKey(k),JSON.stringify({view:x.d,at:x.at}));}catch(e){}}
-    if(k===S.tab||(k==='pay'&&S.tab==='commission')||(k==='stats'&&S.tab==='verification')||(k==='pipeline'&&S.tab==='ht'&&S.hs==='pipe'))hit=true;
+    if(k===S.tab||(k==='leads'&&S.tab==='today')||(k==='pay'&&S.tab==='commission')||(k==='stats'&&S.tab==='verification')||(k==='pipeline'&&S.tab==='ht'&&S.hs==='pipe'))hit=true;
   });
   Object.keys(S.data).forEach(function(k){S.atLocal[k]=now;});
   return hit;
@@ -606,10 +644,15 @@ function openShot(btn,per){
   btn.disabled=true;var j=document.createElement('script');j.src='/command-center/shot.js';
   j.onload=function(){btn.disabled=false;go();};j.onerror=function(){btn.disabled=false;btn.textContent='Could not open, try again';j.remove();};document.head.appendChild(j);
 }
-var SHOT='<div style="display:flex;justify-content:flex-end;margin-bottom:12px"><button class="btn" type="button" data-shot>Screenshot</button></div>';
+var SBTN='<button class="btn" type="button" data-shot>Screenshot</button>',SHOT='<div class="tline">'+SBTN+'</div>';
+// own leads that are claimed and never called (same list as the Leads tab); nothing waiting = no strip
+function topLine(){
+  var L=S.data.leads,n=L?L.total:0;if(!n)return SHOT;
+  return '<div class="tline"><button class="wait" type="button" data-go="leads"><b><i>'+n+'</i> lead'+(n===1?'':'s')+' waiting</b><span>'+(L.leads&&L.leads[0]?'oldest '+ago(L.leads[0].created):'')+'</span><em>Open</em></button>'+SBTN+'</div>';
+}
 function vToday(v){
   var t=v.today,s=sess(),first=(s&&s.viewing)||v.name,name=esc(String(first).split(' ')[0]),nx=v.next||{};
-  var h=SHOT+'<div class="hero"><div><div class="hi">'+esc(prettyDay(v.shiftDay))+' shift · '+name+'</div>'+
+  var h=topLine()+'<div class="hero"><div><div class="hi">'+esc(prettyDay(v.shiftDay))+' shift · '+name+'</div>'+
     '<div class="num">'+cu('sales',t.sales)+'<small>sale'+(t.sales===1?'':'s')+' today</small></div>'+
     '<div class="sub"><b>'+esc(nx.text||'')+'.</b></div>';
   if(nx.at&&nx.more!=null&&nx.at<=30){
@@ -1021,6 +1064,7 @@ function render(){
   S.seen[t]=true;S.lastTab=t;S.shown=t;
   $('foot').textContent='Updated '+new Date(S.at[t]).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})+' · refreshes every 2 minutes · only your own numbers are shown';
   Array.prototype.forEach.call(document.querySelectorAll('[data-vf]'),function(b){b.onclick=function(){S.vf=b.getAttribute('data-vf');render();};});
+  var wl=body.querySelector('[data-go]');if(wl)wl.onclick=function(){location.hash=wl.getAttribute('data-go');window.scrollTo(0,0);};
   var sb=body.querySelector('[data-shot]');if(sb)sb.onclick=function(){openShot(sb,t==='commission'?'week':'today');};
   bindNew(t);preload();
   if($('vMore'))$('vMore').onclick=function(){S.vAll=!S.vAll;render();};

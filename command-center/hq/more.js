@@ -303,6 +303,7 @@ function render(){
   if(!miss.length){document.body.setAttribute('data-loaded','more_'+M.page);$('foot').textContent='Updated '+new Date(Math.min.apply(null,ks.map(k=>M.at[k]))).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+' · leadership only';}else{document.body.removeAttribute('data-loaded');$('foot').textContent='';}
 }
 function open(p){p=PAGES.some(x=>x[0]===p)?p:'';if(p!==M.page){M.page=p;M.msg='';M.ed=null;M.dirty=false;M.set=null;M.sub.eod=M.sub.enroll='';window.scrollTo(0,0);}
+  if(p==='con'&&!M.picked)M.con=H.early()?'yesterday':'today';
   if(p)ensure(false);render();}
 
 // ---------- confirm step: nothing is sent before the second, separate button ----------
@@ -379,7 +380,7 @@ body.addEventListener('click',e=>{if(S.tab!=='more')return;const t=e.target;let 
   if((el=on(t,'data-madd'))){M.sub[el.getAttribute('data-madd')]='add';M.ed=null;M.msg='';render();return;}
   if(on(t,'data-mcancel')){M.ed=null;M.sub.eod=M.sub.enroll='';M.dirty=false;render();return;}
   if((el=on(t,'data-mdays'))){M.days=+el.getAttribute('data-mdays');render();return;}
-  if((el=on(t,'data-mcon'))){M.con=el.getAttribute('data-mcon');ensure(false);render();return;}
+  if((el=on(t,'data-mcon'))){M.picked=true;M.con=el.getAttribute('data-mcon');ensure(false);render();return;}
   if((el=on(t,'data-sadd'))){a=el.getAttribute('data-sadd');M.set[a].push('');M.dirty=true;render();const L=body.querySelectorAll('[data-slist^="'+a+'|"]');L[L.length-1].focus();return;}
   if((el=on(t,'data-sdel'))){a=el.getAttribute('data-sdel').split('|');M.set[a[0]].splice(+a[1],1);M.dirty=true;render();return;}
   if((el=on(t,'data-mact'))){const s=el.getAttribute('data-mact'),i=s.indexOf('|'),k=s.slice(0,i);a=s.slice(i+1);if(k==='link'){const j=a.indexOf('|',a.indexOf('|')+1);DO.link(a.slice(0,j),a.slice(j+1));}else if(k==='approve'||k==='reject')DO[k](a);else DO[k].apply(null,a.split('|'));return;}
