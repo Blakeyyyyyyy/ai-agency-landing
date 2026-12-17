@@ -706,8 +706,8 @@ function settle(scope){
 }
 
 // ---------- tooltip + crosshair (mouse, keyboard and touch) ----------
-var tt=$('tt'),pinned=null,root=$('app'),lastPt='mouse',tapPrev=null;
-document.addEventListener('pointerdown',function(e){lastPt=e.pointerType||'mouse';},true);
+var tt=$('tt'),pinned=null,root=$('app'),lastPt='mouse',tapPrev=null,lastTap=0;
+document.addEventListener('pointerdown',function(e){lastPt=e.pointerType||'mouse';if(lastPt==='touch')lastTap=Date.now();},true);
 function showTip(o,x,y){
   if(!o){hideTip();return;}
   tt.textContent='';
@@ -747,7 +747,7 @@ root.addEventListener('pointerdown',function(e){
   else{pinned=null;clearHov();hideTip();}
 });
 document.addEventListener('pointerdown',function(e){if(pinned&&!root.contains(e.target)){pinned=null;clearHov();hideTip();}});
-window.addEventListener('scroll',function(){if(pinned||tt.classList.contains('on')){pinned=null;clearHov();hideTip();}},{passive:true});
+window.addEventListener('scroll',function(){if(Date.now()-lastTap<600)return;if(pinned||tt.classList.contains('on')){pinned=null;clearHov();hideTip();}},{passive:true});
 $('drawerIn').addEventListener('scroll',function(){if(tt.classList.contains('on')){pinned=null;clearHov();hideTip();}},{passive:true});
 root.addEventListener('focusin',function(e){var el=e.target.closest&&e.target.closest('[data-tt]');if(el){markHov(el);var r=el.getBoundingClientRect();showTip(TT[el.getAttribute('data-tt')],r.left+r.width/2,r.top+10);}});
 root.addEventListener('focusout',function(){clearHov();hideTip();});
