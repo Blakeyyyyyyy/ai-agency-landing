@@ -200,6 +200,32 @@ fetch('https://blake-discord-relay.vercel.app/api/pixel-config').then(function(r
   .instr img{max-width:260px}
   .tgrid2 .tcard.port{max-width:none}
 }
+/* v13 mobile-only Jarvis section (Sarhan 16 Dec). Desktop: these elements are hidden, nothing else changes. */
+.v13m-line,.v13m-steps,.v13m-cards{display:none}
+@media(max-width:767px){
+  .v13m-jarvis .v13m-line{display:block;color:var(--dim);font-size:17px;line-height:1.6;margin-top:14px;max-width:680px}
+  .v13m-jarvis .findrow{grid-template-columns:1fr}
+  .v13m-jarvis .findrow .demo-video{width:100%;max-width:none;margin:0}
+  .v13m-jarvis .chan .jhead{display:none}
+  .v13m-jarvis .chan h3:first-of-type{margin-top:0}
+  .v13m-jarvis .chan p{font-size:15px}
+  .v13m-jarvis .v13m-steps{display:grid;gap:12px;list-style:none;margin:0;padding:0}
+  .v13m-jarvis .v13m-steps li{background:#0f1312;border:1px solid #1f2a26;border-radius:16px;padding:16px 18px;font-size:19px;font-weight:800;line-height:1.35;color:var(--ink)}
+  .v13m-jarvis .v13m-steps li b{color:var(--green);margin-right:4px}
+  .v13m-jarvis .v13m-cards{display:grid;grid-template-columns:1fr;gap:18px}
+  .v13m-jarvis .excard{background:#0d1110;border:1px solid #23302b;border-radius:16px;overflow:hidden}
+  .v13m-jarvis .v13m-cap{display:block;padding:12px 14px;border-bottom:1px solid #1f2a26;font-size:17px;font-weight:800;line-height:1.3;color:var(--ink)}
+  .v13m-jarvis .excard img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;object-position:top}
+  .v13m-jarvis .exhead{display:flex;justify-content:space-between;padding:10px 14px;border-bottom:1px solid #1f2a26;font-family:var(--mono);font-size:15px;letter-spacing:.12em}
+  .v13m-jarvis .exhead span{color:var(--green)}
+  .v13m-jarvis .exbody{padding:14px}
+  .v13m-jarvis .exlabel{font-family:var(--mono);font-size:15px;letter-spacing:.14em;color:#6f7d78;margin-bottom:10px}
+  .v13m-jarvis .exrow{background:#141a18;border-radius:8px;padding:8px 10px;margin-bottom:8px;font-size:16px;display:flex;align-items:center;gap:8px}
+  .v13m-jarvis .exrow::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--green)}
+  .v13m-jarvis .cal{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;font-family:var(--mono);font-size:15px;color:#6f7d78;text-align:center}
+  .v13m-jarvis .cal i{display:block;min-height:20px;border-radius:5px;background:#141a18}
+  .v13m-jarvis .cal i.on{background:var(--green);color:#04140f;font-style:normal;font-weight:700;font-size:15px;line-height:1.2;padding:4px 2px}
+}
 </style>
 </head>
 <body>
@@ -250,14 +276,22 @@ fetch('https://blake-discord-relay.vercel.app/api/pixel-config').then(function(r
     </div>
   </div>
 
-  <div class="block">
+  <div class="block v13m-jarvis">
     <h2>Jarvis Finds The Businesses And Builds What You Sell Them</h2>
     <p class="lead">Last night while I was asleep, Jarvis went and found me a whole list of local businesses that are all missing something they'd happily pay for. I didn't even lift a finger.</p>
+    <p class="v13m-line">You give Jarvis one instruction. It builds the website, the receptionist and the booking system for that business.</p>
     <div class="findrow">
       <div><div class="demo-video">
   <video src="/lp-assets/jarvis-builds-a-website.mp4" poster="/lp-assets/jarvis-builds-a-website.jpg" playsinline preload="metadata" aria-label="Jarvis builds a website in 30 seconds, from Blake's own setup"></video>
   <button class="vt-play" type="button" aria-label="Play video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="#04140f"/></svg></button>
-</div><div class="note" style="margin-top:8px">A demo of Blake's own setup. Results not typical.</div></div>
+</div></div>
+      <ol class="v13m-steps"><li><b>1.</b> You tell Jarvis what to build</li><li><b>2.</b> Jarvis builds it</li><li><b>3.</b> You send it to the business</li></ol>
+      <div class="v13m-cards">
+        <div class="excard"><div class="v13m-cap">The website Jarvis built</div><div class="chrome"><i></i><i></i><i></i></div><img src="/lp-assets/sites/landscape-desk.webp" alt="A landscaping website Jarvis builds" loading="lazy"></div>
+        <div class="excard"><div class="v13m-cap">The receptionist Jarvis built</div><div class="exhead"><b>RECEPTIONIST</b><span>DONE</span></div><div class="exbody"><div class="exlabel">EXAMPLE</div><div class="exrow">Call answered</div><div class="exrow">Site visit booked</div></div></div>
+        <div class="excard"><div class="v13m-cap">The booking system Jarvis built</div><div class="exhead"><b>BOOKING SYSTEM</b><span>DONE</span></div><div class="exbody"><div class="exlabel">EXAMPLE &middot; BOOKINGS</div>
+          <div class="cal"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="on">Site visit</i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>
+      </div>
       <div class="chan">
         <div class="jhead">JARVIS <span class="dim">&middot; LIVE CHANNEL</span><span class="live"><i></i>WORKING</span></div>
         <h3>Jarvis finds you the businesses</h3><p>Not Googling plumbers for six hours. He builds you a fresh list every single night while you're asleep: local businesses missing something they'd happily pay for.</p>
