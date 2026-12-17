@@ -436,7 +436,7 @@ drawSlots();
 $('loginForm').addEventListener('submit',function(e){
   e.preventDefault();var pin=$('pin').value.trim();if(!pin)return;
   $('goBtn').disabled=true;$('loginErr').textContent='';
-  fetch(API+'/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin:pin})})
+  fetch(API+'/login',{method:'POST',body:JSON.stringify({pin:pin})})
    .then(function(r){return r.json();}).then(function(d){
      $('goBtn').disabled=false;$('pin').value='';
      if(!d.ok){$('loginErr').textContent=d.error||'PIN not recognised';return;}
@@ -445,6 +445,7 @@ $('loginForm').addEventListener('submit',function(e){
      clearCache();S.data={};S.at={};S.atLocal={};S.seen={};S.prev={};S.warmed=false;S.gen++;
      var s={token:d.token,exp:d.exp,role:d.role,name:d.name,viewing:''};s.slug=slugOf(s.name);setSess(s);
      history.replaceState(null,'',HQ+s.slug+'/'+(location.hash||''));
+     if(d.boot)apply(d.boot);
      route();
    }).catch(function(){$('goBtn').disabled=false;$('loginErr').textContent='Could not reach the server. Try again.';});
 });
@@ -462,8 +463,9 @@ function route(){
   document.body.removeAttribute('data-door');
   $('door').classList.add('hide');$('app').classList.remove('hide');
   $('who').textContent=s.name;
+  try{var bt=sessionStorage.getItem('cc2_boot');if(bt){sessionStorage.removeItem('cc2_boot');apply(JSON.parse(bt));}}catch(e){}   // logged in on the closers' door: its answer carried the data
   openTab();
-  if(S.timer)clearInterval(S.timer);S.timer=setInterval(function(){if(!document.hidden)load(S.tab,true);},120000);
+  if(S.timer)clearInterval(S.timer);S.timer=setInterval(function(){if(!document.hidden){boot();if(S.tab==='more')boot('more');}},120000);
 }
 
 // ---------- data: one tab at a time, cached in this browser tab, refreshed in the background ----------
@@ -487,8 +489,7 @@ function openTab(){
   var k=dkey(t);
   if(!S.data[k])fromCache(k);
   render();
-  var age=S.atLocal[k]?Date.now()-S.atLocal[k]:Infinity;
-  if(!S.data[k]||age>60000)load(t,!!S.data[k]);
+  if(!S.data[k]||Date.now()-(S.atLocal[k]||0)>120000)boot();
 }
 // More (high ticket, forms, reports, settings...) is its own file, fetched the first time it is opened
 function openMore(p){
@@ -499,8 +500,8 @@ function openMore(p){
 function moreJs(cb){
   if(window.HQMore){if(cb)cb();return;}
   if(S.moreJs)return;S.moreJs=true;
-  var x=document.createElement('script');x.src=HQ+'more.js?v=fu1';
-  x.onload=function(){if(S.tab==='more')openTab();if(cb)cb();};
+  var x=document.createElement('script');x.src=HQ+'more.js?v=sp1';
+  x.onload=function(){boot('more');if(S.tab==='more')openTab();if(cb)cb();};
   x.onerror=function(){S.moreJs=false;x.remove();if(S.tab==='more')$('body').innerHTML='<div class="skel">Could not load this part. Tap More to try again.</div>';};
   document.head.appendChild(x);
 }
@@ -528,20 +529,49 @@ function load(t,quiet,per,which){
    }).catch(function(){S.inflight[k]=false;S.fail[k]=true;if(S.data[k]&&dkey(S.tab)===k)foot(k);if(!S.data[k]&&dkey(S.tab)===k)$('body').innerHTML='<div class="skel">Could not reach the server. Retrying...</div>';});
 }
 
-// after the first tab is on screen: every other tab and period loads quietly, two at a time, most used first
+// Every tab and period in ONE request, from the copy the server rebuilds every 2 minutes. The login answer already carries it, so
+// the first click on any tab has its data. The server sends back only what changed; what it has no copy of is loaded on its own.
+// After a payment or a match is saved, copies from before it (S.minAt) are not accepted.
+var KEYS=PERS.map(function(x){return ['overview',x[0]];}).concat([['closers','today'],['payouts'],['verification'],['constraints',null,'today'],['constraints',null,'yesterday']],PERS.slice(1).map(function(x){return ['closers',x[0]];}));
+function apply(b){
+  var hit=false,now=Date.now();S.skew=b.now?Date.parse(b.now)-now:S.skew||0;
+  Object.keys(b.tabs||{}).forEach(function(k){
+    var x=b.tabs[k];if((S.at[k]&&S.data[k]&&S.at[k]>=x.at)||(S.minAt&&x.at<S.minAt&&k.indexOf('constraints')!==0))return;
+    S.data[k]=x.d;S.at[k]=x.at;S.fail[k]=false;S.tries[k]=0;if(S.tab!=='more'&&dkey(S.tab)===k)hit=true;
+    try{sessionStorage.setItem(cacheKey(k),JSON.stringify({data:x.d,at:x.at}));}catch(e){}
+  });
+  Object.keys(S.data).forEach(function(k){S.atLocal[k]=now;});
+  return hit;
+}
+function boot(set){
+  var f=set?'bootMore':'booting';if(S[f])return S[f];var s=sess();if(!s)return logout();
+  var have={},src=set?S.mAt||(S.mAt={}):S.at;Object.keys(src).forEach(function(k){if(set||S.data[k])have[k]=src[k];});
+  return S[f]=fetch(API+'/boot',{method:'POST',body:JSON.stringify({token:s.token,as:urlSlug(),have:have,set:set||''})}).then(function(r){
+    if(r.status===401){S[f]=null;window.HQX.expired();return null;}
+    if(r.status===403){S[f]=null;showDoor('This HQ page belongs to someone else. Log in with your own PIN.');return null;}
+    return r.json();
+  }).then(function(b){
+    S[f]=null;if(!b||!sess())return;
+    if(set){if(b.ok&&window.HQMore)Object.keys(b.tabs).forEach(function(k){var x=b.tabs[k];if(S.minAt&&x.at<S.minAt)return;S.mAt[k]=x.at;window.HQMore.put(k,x.d,Date.parse(x.at)-(S.skew||0));});if(window.HQMore)window.HQMore.got();return;}
+    if(!b.ok)return fill();
+    if(apply(b)&&!(S.pay&&S.pay.busy))render();
+    if(S.tab!=='more')document.body.setAttribute('data-loaded',dkey(S.tab));fill();
+  }).catch(function(){S[f]=null;if(set){if(window.HQMore)window.HQMore.got();}else fill();});
+}
+// no saved copy of something, or a copy over 15 minutes old (the server job is stuck): ask for it on its own, two at a time as before
+function fill(){
+  var cur=S.tab==='more'?'':dkey(S.tab),q=KEYS.filter(function(j){var k=dkey(j[0],j[1],j[2]);return !S.inflight[k]&&(!S.data[k]||isOld(k));}).sort(function(a,b){return (dkey(b[0],b[1],b[2])===cur)-(dkey(a[0],a[1],a[2])===cur);});
+  function next(){var j=q.shift();if(!j||!sess())return;var p=load(j[0],true,j[1],j[2]);if(p)p.then(next);}
+  next();next();
+}
+// More: its code and its data, quietly, once the first tab is on screen
 function preload(){
   if(S.warmed)return;S.warmed=true;
-  var run=S.run=(S.run||0)+1,q=[['closers'],['payouts'],['constraints',null,'today'],['verification']];
-  PERS.forEach(function(x){q.push(['overview',x[0]]);});PERS.forEach(function(x){q.push(['closers',x[0]]);});q.push(['constraints',null,'yesterday'],['more']);
-  function next(){
-    if(run!==S.run||!sess())return;var j=q.shift();if(!j)return;
-    if(j[0]==='more'){moreJs(function(){if(window.HQMore&&window.HQMore.warm)window.HQMore.warm();});return;}
-    var k=dkey(j[0],j[1],j[2]);if(!S.data[k])fromCache(k);
-    if(S.inflight[k]||(S.data[k]&&Date.now()-Date.parse(S.at[k])<120000))return next();
-    var p=load(j[0],true,j[1],j[2]);if(p)p.then(next);
-  }
-  setTimeout(function(){next();next();},300);
+  if(KEYS.some(function(j){var k=dkey(j[0],j[1],j[2]);return !S.data[k]&&!fromCache(k);}))boot();
+  if(window.HQMore)boot('more');else moreJs();   // moreJs asks for the data itself once it is in
 }
+// something was just saved: older copies no longer count
+function saved(){S.minAt=new Date(Date.now()+(S.skew||0)).toISOString();}
 var OLD_MS=15*60000;
 function isOld(k){return Date.now()-Date.parse(S.at[k])>OLD_MS;}
 // "Updated" = when the numbers were built, and it says so when they are old instead of only showing a clock time
@@ -841,7 +871,7 @@ function paintPay(){
 function payPost(body,done){
   var s=sess();if(!s)return logout();
   fetch(API+'/lead/payouts?as='+encodeURIComponent(urlSlug()),{method:'POST',headers:{Authorization:'Bearer '+s.token,'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.json();}).then(function(d){
-    if(d.ok){S.gen++;Object.keys(S.data).forEach(function(k){if(k.indexOf('period_')===0){delete S.data[k];delete S.atLocal[k];try{sessionStorage.removeItem(cacheKey(k));}catch(e){}}});S.warmed=false;
+    if(d.ok){S.gen++;saved();Object.keys(S.data).forEach(function(k){if(k.indexOf('period_')===0){delete S.data[k];delete S.atLocal[k];try{sessionStorage.removeItem(cacheKey(k));}catch(e){}}});S.warmed=false;
       if(d.data){S.data.payouts=d.data;S.at.payouts=d.data.at;S.atLocal.payouts=Date.now();try{sessionStorage.setItem(cacheKey('payouts'),JSON.stringify({data:d.data,at:d.data.at}));}catch(e){}if(S.tab==='payouts')render();}
       else load('payouts',true);
     }else load('payouts',true);
@@ -1098,7 +1128,7 @@ function render(){
   foot(k);preload();
 }
 var rz=null,lastW=window.innerWidth;window.addEventListener('resize',function(){if(Math.abs(window.innerWidth-lastW)<40)return;clearTimeout(rz);rz=setTimeout(function(){lastW=window.innerWidth;if(!$('app').classList.contains('hide')){moveInd();render();if(S.drawer&&S.dcache[S.drawer])paintDrawer(S.dcache[S.drawer]);}},150);});
-window.HQX={S:S,$:$,esc:esc,money:money,num:num,table:table,tip:tip,hbars:hbars,cu:cu,pl:pl,shortDay:shortDay,prettyDay:prettyDay,addDay:addDay,API:API,urlSlug:urlSlug,sess:sess,logout:logout,hideTip:hideTip,animateNums:animateNums,settle:settle,closeDrawer:closeDrawer,dropData:dropData,
+window.HQX={S:S,$:$,esc:esc,money:money,num:num,table:table,tip:tip,hbars:hbars,cu:cu,pl:pl,shortDay:shortDay,prettyDay:prettyDay,addDay:addDay,API:API,urlSlug:urlSlug,sess:sess,logout:logout,hideTip:hideTip,animateNums:animateNums,settle:settle,closeDrawer:closeDrawer,dropData:dropData,saved:saved,
   expired:function(){sessionStorage.removeItem(K);clearCache();showDoor('Your session ended. Log in again.');}};
 route();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(moveInd);

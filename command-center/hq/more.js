@@ -281,12 +281,15 @@ function key(d){const b=db();if(d==='src')return 'src_'+b.s+'_'+b.e;if(d==='ab')
 function url(d){const as='&as='+encodeURIComponent(H.urlSlug()),b=db();if(d==='con')return API+'/lead/tab?tab=constraints&which='+M.con+as;return API+'/lead/more?d='+d+as+(d==='src'||(d==='ab'&&M.per!=='all_time')?'&from='+b.s+'&to='+b.e:'');}
 function call(u,body){const s=H.sess();if(!s){H.logout();return Promise.reject(new Error('login'));}
   return fetch(u,{method:body?'POST':'GET',headers:Object.assign({Authorization:'Bearer '+s.token},body?{'Content-Type':'application/json'}:{}),body:body?JSON.stringify(body):undefined}).then(r=>{if(r.status===401){H.expired();throw new Error('login');}return r.json();});}
+const tidy=(d,v)=>{if(d==='base'){v.signups.forEach(r=>{r.date=normDate(r.date);});v.setter_reports.forEach(r=>{r.date=normDate(r.date);});}return v;};
+// saved copies from the server (see boot() in index.html): put = one of them arrived, got = all of them are in
+function put2(k,v,at){if(k==='src'||k==='ab'){M.d[v.key]=v.data;M.at[v.key]=at;return;}if(M.at[k]&&M.at[k]>at)return;M.d[k]=tidy(k,v);M.at[k]=at;M.fresh=true;}
+function got(){M.booted=true;const r=M.fresh;M.fresh=false;if(S.tab!=='more'||!page()||M.dirty||S.pay)return;ensure(false);if(r)render();}
 function load(d,quiet){const k=key(d);if(M.fly[k])return M.fly[k];delete M.err[k];
   return M.fly[k]=call(url(d)).then(x=>{if(!x.ok)throw new Error(x.error||'Could not load');
-    const v=x.data;if(d==='base'){v.signups.forEach(r=>{r.date=normDate(r.date);});v.setter_reports.forEach(r=>{r.date=normDate(r.date);});}
-    M.d[k]=v;M.at[k]=Date.now();M.tries[k]=0;}).catch(e=>{if(e.message==='login')return;if(!M.d[k]&&(M.tries[k]=(M.tries[k]||0)+1)<3){delete M.fly[k];return new Promise(ok=>setTimeout(ok,4000)).then(()=>load(d,quiet));}M.tries[k]=0;if(!quiet||!M.d[k])M.err[k]=e.message==='Failed to fetch'?'Could not reach the server.':e.message;}).then(()=>{delete M.fly[k];const P=page();if(S.tab==='more'&&P&&P[3].some(x=>key(x)===k)&&!(M.dirty||S.pay))render();});}
+    M.d[k]=tidy(d,x.data);if(x.at&&S.mAt)S.mAt[d]=x.at;M.at[k]=Date.now();M.tries[k]=0;}).catch(e=>{if(e.message==='login')return;if(!M.d[k]&&(M.tries[k]=(M.tries[k]||0)+1)<3){delete M.fly[k];return new Promise(ok=>setTimeout(ok,4000)).then(()=>load(d,quiet));}M.tries[k]=0;if(!quiet||!M.d[k])M.err[k]=e.message==='Failed to fetch'?'Could not reach the server.':e.message;}).then(()=>{delete M.fly[k];const P=page();if(S.tab==='more'&&P&&P[3].some(x=>key(x)===k)&&!(M.dirty||S.pay))render();});}
 const page=()=>PAGES.find(p=>p[0]===M.page);
-function ensure(force){const P=page();if(P)P[3].forEach(d=>{const k=key(d),old=Date.now()-(M.at[k]||0);if(!M.d[k]||force||old>(d==='src'?600000:60000))load(d,!!M.d[k]);});}
+function ensure(force){const P=page();if(P)P[3].forEach(d=>{const k=key(d);if(d==='con'&&S.data['constraints_'+M.con]){M.d[k]=S.data['constraints_'+M.con];M.at[k]=S.atLocal['constraints_'+M.con]||0;}if(!force&&!M.d[k]&&!M.booted&&S.bootMore)return;const old=Date.now()-(M.at[k]||0);if(!M.d[k]||force||old>(d==='src'||d==='ab'||d==='ht'?900000:d==='con'?600000:240000))load(d,!!M.d[k]);});}
 
 function render(){
   const body=$('body'),P=page();M.ready='';H.hideTip();
@@ -310,7 +313,7 @@ function send(b,reload){
   const f=$('askForm'),x=S.pay,ex=vals(f);if(x.busy)return;x.busy=true;$('askMsg').classList.add('hide');
   Array.prototype.forEach.call(f.querySelectorAll('button,input,select'),e=>e.disabled=true);f.querySelector('[type=submit]').textContent='Saving...';
   const done=(ok,msg,d)=>{x.busy=false;if(!ok){paintAsk(msg,d&&d.dup);return;}
-    H.closeDrawer();M.msg=msg;M.bad=false;M.ed=null;M.dirty=false;M.set=null;M.sub.eod=M.sub.enroll='';if(M.page==='verify'){H.dropData('verification');H.dropData('payouts');H.dropData('period_');S.warmed=false;}render();window.scrollTo(0,0);(reload||['base']).forEach(k=>load(k,true));};
+    H.closeDrawer();M.msg=msg;M.bad=false;M.ed=null;M.dirty=false;M.set=null;M.sub.eod=M.sub.enroll='';if(M.page==='verify'){H.saved();H.dropData('verification');H.dropData('payouts');H.dropData('period_');S.warmed=false;}render();window.scrollTo(0,0);(reload||['base']).forEach(k=>load(k,true));};
   call(API+'/lead/more?as='+encodeURIComponent(H.urlSlug()),Object.assign({},b,ex,M.again?{sure:true}:{})).then(d=>done(!!d.ok,d.ok?d.message:(d.error||'Nothing was saved.'),d)).catch(()=>done(false,'Lost the connection before the server answered. Refresh and check before trying again.'));
 }
 $('drawerIn').addEventListener('submit',e=>{if(e.target.id!=='askForm')return;e.preventDefault();const o=M.q;if(o.check){const m=o.check(vals(e.target));if(m){$('askMsg').textContent=m;$('askMsg').classList.remove('hide');return;}}send(o.body,o.reload);});
@@ -382,6 +385,5 @@ body.addEventListener('click',e=>{if(S.tab!=='more')return;const t=e.target;let 
   if((el=on(t,'data-mact'))){const s=el.getAttribute('data-mact'),i=s.indexOf('|'),k=s.slice(0,i);a=s.slice(i+1);if(k==='link'){const j=a.indexOf('|',a.indexOf('|')+1);DO.link(a.slice(0,j),a.slice(j+1));}else if(k==='approve'||k==='reject')DO[k](a);else DO[k].apply(null,a.split('|'));return;}
 });
 // background preload after the HQ tabs: the one set most More pages read. The others (Close, Google heavy) load when opened.
-const warm=()=>{if(!M.d.base&&H.sess())load('base',true);};
-window.HQMore={open,warm,render:()=>{if(!M.dirty)render();},tick:()=>{if(!M.dirty&&!S.pay&&page()&&M.page!=='src')ensure(true);},_m:M,_v:{signupMetrics:r=>signupMetrics(r),trackerData,htCalc,db,netPayable,vOnlyRows,callStats,vTot,key}};
+window.HQMore={open,put:put2,got,render:()=>{if(!M.dirty)render();},tick:()=>{if(!M.dirty&&!S.pay&&page()&&M.page!=='src')ensure(false);},_m:M,_v:{signupMetrics:r=>signupMetrics(r),trackerData,htCalc,db,netPayable,vOnlyRows,callStats,vTot,key}};
 })();

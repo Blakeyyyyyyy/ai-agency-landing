@@ -390,14 +390,15 @@ drawSlots();
 $('loginForm').addEventListener('submit',function(e){
   e.preventDefault();var pin=$('pin').value.trim();if(!pin)return;
   $('goBtn').disabled=true;$('loginErr').textContent='';
-  fetch(API+'/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin:pin})})
+  fetch(API+'/login',{method:'POST',body:JSON.stringify({pin:pin})})
    .then(function(r){return r.json();}).then(function(d){
      $('goBtn').disabled=false;$('pin').value='';
      if(!d.ok){$('loginErr').textContent=d.error||'PIN not recognised';return;}
-     clearCache();S.data={};S.at={};S.warmed=false;S.dr=null;S.g=null;S.edRow=null;S.msg={};
+     clearCache();S.data={};S.at={};S.atLocal={};S.pay=null;S.warmed=false;S.dr=null;S.g=null;S.edRow=null;S.msg={};
      var s={token:d.token,exp:d.exp,role:d.role,name:d.name,viewing:d.viewing||''};s.slug=slugOf(s.viewing||s.name);setSess(s);
-     if(s.role==='leadership'){location.replace(BASE+'hq/'+s.slug+'/'+(location.hash||''));return;}
+     if(s.role==='leadership'){if(d.boot)try{sessionStorage.setItem('cc2_boot',JSON.stringify(d.boot));}catch(e){}location.replace(BASE+'hq/'+s.slug+'/'+(location.hash||''));return;}
      history.replaceState(null,'',BASE+s.slug+'/'+(location.hash||''));
+     if(d.boot)apply(d.boot);
      route();
    }).catch(function(){$('goBtn').disabled=false;$('loginErr').textContent='Could not reach the server. Try again.';});
 });
@@ -415,7 +416,7 @@ function route(){
   $('door').classList.add('hide');$('app').classList.remove('hide');
   $('who').textContent=s.name;
   loadGroups();openTab();
-  if(S.timer)clearInterval(S.timer);S.timer=setInterval(function(){if(!document.hidden){load(S.tab,true);aux();}},120000);
+  if(S.timer)clearInterval(S.timer);S.timer=setInterval(function(){if(!document.hidden)boot();},120000);
 }
 
 // ---------- data: one tab at a time, cached in this browser tab, refreshed in the background ----------
@@ -427,9 +428,7 @@ function openTab(){
   moveInd();
   if(!S.data[t])fromCache(t);
   render();
-  var age=S.at[t]?Date.now()-(S.atLocal&&S.atLocal[t]||0):Infinity;
-  if(!S.data[t]||age>60000)load(t,!!S.data[t]);
-  aux();
+  if(!S.data[t]||Date.now()-((S.atLocal&&S.atLocal[t])||0)>120000)boot();
 }
 // one request per tab at a time: a click while the background preload is fetching the same tab waits for that request
 function load(t,quiet){
@@ -447,26 +446,49 @@ function load(t,quiet){
      // the server hands out its last copy at once and rebuilds it behind it: when that copy is old, go back for the new one
      var old=Date.now()-Date.parse(d.at)>15*60000,n=S.old[t]=old?(S.old[t]||0)+1:0;if(old&&n<4)setTimeout(function(){if(sess()&&!document.hidden)load(t,true);},n*5000);
      if(t==='today'&&d.view.leaderboardOn)fetch(API+'/leaderboard',{headers:{Authorization:'Bearer '+s.token}}).then(function(r){return r.json();}).then(function(l){S.lb=l.ok?l:null;if(S.tab==='today')render();}).catch(function(){});
-     if(t==='commission')loadPay();
+     if(t==='commission'&&!S.pay)loadPay();
      if(S.tab===t){if(!(S.lastTab===t&&S.shown===t&&typing(t)))render();document.body.setAttribute('data-loaded',t);}
      else if((t==='stats'&&S.tab==='verification')||(t==='pipeline'&&S.tab==='ht'&&S.hs==='pipe')){render();document.body.setAttribute('data-aux',t);}
    }).catch(function(){S.inflight[t]=false;if(!S.data[t]&&S.tab===t)$('body').innerHTML='<div class="skel">Could not reach the server. Retrying...</div>';});
 }
 
-// after the first tab is on screen: the other tabs load quietly, two at a time
-function preload(){
-  if(S.warmed)return;S.warmed=true;
-  setTimeout(function(){
-    var q=TABS.slice();
-    function next(){
-      if(!sess())return;var t=q.shift();if(!t)return;
-      if(!S.data[t])fromCache(t);
-      if(S.inflight[t]||(S.data[t]&&Date.now()-Date.parse(S.at[t])<120000))return next();
-      var p=load(t,true);if(p)p.then(next);
-    }
-    next();next();
-  },300);
+// Every tab in ONE request, from the copy the server rebuilds every 2 minutes. The login answer already carries it, so the first
+// click on any tab has its data. The server sends back only the tabs that changed; a tab it has no copy of is loaded on its own.
+function apply(b){
+  var hit=false,now=Date.now();S.atLocal=S.atLocal||{};
+  Object.keys(b.tabs||{}).forEach(function(k){
+    var x=b.tabs[k];
+    if(k==='me'){S.at.me=x.at;try{sessionStorage.setItem(cacheKey('me'),JSON.stringify(x.d));}catch(e){}if(S.g&&(S.g.b44!==x.d.b44||S.g.ht!==x.d.ht)){applyGroups(x.d);hit=true;}return;}
+    if(S.at[k]&&S.at[k]>=x.at)return;
+    S.at[k]=x.at;
+    if(k==='pay'){S.pay=x.d;try{sessionStorage.setItem(cacheKey('pay'),JSON.stringify(x.d));}catch(e){}}
+    else{S.data[k]=x.d;try{sessionStorage.setItem(cacheKey(k),JSON.stringify({view:x.d,at:x.at}));}catch(e){}}
+    if(k===S.tab||(k==='pay'&&S.tab==='commission')||(k==='stats'&&S.tab==='verification')||(k==='pipeline'&&S.tab==='ht'&&S.hs==='pipe'))hit=true;
+  });
+  Object.keys(S.data).forEach(function(k){S.atLocal[k]=now;});
+  return hit;
 }
+function boot(){
+  if(S.booting)return S.booting;var s=sess();if(!s)return logout();
+  var have={};Object.keys(S.at).forEach(function(k){if(S.data[k]||(k==='pay'&&S.pay))have[k]=S.at[k];});
+  return S.booting=fetch(API+'/boot',{method:'POST',body:JSON.stringify({token:s.token,as:urlSlug(),have:have})}).then(function(r){
+    if(r.status===401){S.booting=null;logout();return null;}
+    if(r.status===403){S.booting=null;showDoor('This page belongs to another closer. Log in with your own PIN.');return null;}
+    return r.json();
+  }).then(function(b){
+    S.booting=null;if(!b||!sess())return;
+    if(!b.ok)return fill();
+    if(apply(b)){if(wantTab()!==S.tab)openTab();else if(!(S.lastTab===S.tab&&S.shown===S.tab&&typing(S.tab)))render();}
+    document.body.setAttribute('data-loaded',S.tab);fill();
+  }).catch(function(){S.booting=null;fill();});
+}
+// no saved copy of a tab, or a copy over 15 minutes old (the server job is stuck): ask for that tab on its own, as before
+function fill(){
+  var old=function(t){return !S.data[t]||Date.now()-Date.parse(S.at[t])>15*60000;};
+  TABS.slice().sort(function(a,b){return (b===S.tab)-(a===S.tab);}).forEach(function(t){if(old(t)&&!S.inflight[t])load(t,!!S.data[t]);});
+  if(!S.pay||Date.now()-Date.parse(S.pay.at)>15*60000)loadPay();aux();
+}
+function preload(){if(S.warmed)return;S.warmed=true;if(TABS.some(function(t){return !S.data[t]&&!fromCache(t);}))boot();}
 
 // pay per week: Base44-verified commission + bonuses - paid (same maths as the old Payouts page)
 function loadPay(){
@@ -775,7 +797,7 @@ function bindEod(){
     var d={date:dt,didntWorkToday:$('e-off').checked?'Yes':'No',totalDials:numv('e-di'),uniqueLeadsDialed:numv('e-ul'),pickUps:numv('e-pu'),base44MonthlySales:numv('e-m'),base44YearlySales:numv('e-y'),winForTheDay:val('e-w'),improvementForNextDay:val('e-i')};
     review(row?'Update this report?':'Submit this report?',dt,[["Didn't work today",d.didntWorkToday],['Total dials',d.totalDials],['Unique leads dialed',d.uniqueLeadsDialed],['Pick ups',d.pickUps],['Monthly sales',d.base44MonthlySales],['Yearly sales',d.base44YearlySales],['Win',d.winForTheDay],['Improvement',d.improvementForNextDay]],note).then(function(ok){
       if(!ok)return;var b={action:'eod',data:d};if(row){b.row=row;b.was=was;}
-      send('eod',btn,b,function(r){S.msg.eod={t:r.message,ok:true};if(!r.dry){dropD('e-');S.edRow=null;if(r.rows){S.data.eod.rows=r.rows;try{sessionStorage.setItem(cacheKey('eod'),JSON.stringify({view:S.data.eod,at:S.at.eod}));}catch(e){}}else load('eod',true);}render();window.scrollTo({top:0});});
+      send('eod',btn,b,function(r){S.msg.eod={t:r.message,ok:true};if(!r.dry){dropD('e-');S.edRow=null;if(r.rows){S.data.eod.rows=r.rows;if(r.at)S.at.eod=r.at;try{sessionStorage.setItem(cacheKey('eod'),JSON.stringify({view:S.data.eod,at:S.at.eod}));}catch(e){}}else load('eod',true);}render();window.scrollTo({top:0});});
     });
   };
 }
@@ -905,7 +927,7 @@ function applyGroups(g){
 }
 function loadGroups(){
   var s=sess();if(!s)return;var k=cacheKey('me'),had=null;try{had=JSON.parse(sessionStorage.getItem(k)||'null');}catch(e){}
-  applyGroups(had||{b44:true,ht:false});
+  applyGroups(had||{b44:true,ht:false});if(had&&S.at.me)return;   // the login answer already said which tabs this PIN gets
   fetch(API+'/work?part=me&as='+encodeURIComponent(urlSlug()),{headers:{Authorization:'Bearer '+s.token}}).then(function(r){return r.json();}).then(function(d){
     if(!d||!d.ok)return;try{sessionStorage.setItem(k,JSON.stringify(d.view));}catch(e){}
     if(!S.g||S.g.b44!==d.view.b44||S.g.ht!==d.view.ht){var a=S.tab;applyGroups(d.view);S.warmed=false;preload();if(wantTab()!==a)openTab();else moveInd();}
