@@ -27,20 +27,61 @@ a{color:inherit}
 .tn{font-variant-numeric:tabular-nums}
 .logo{display:inline-flex;align-items:center;gap:8px;font-family:var(--display);font-weight:900;font-size:1rem;letter-spacing:.5px;color:#fff}
 .logo .chip{background:var(--acc);color:#04140f;border-radius:7px;padding:2px 7px;font-weight:900}
-/* PIN screen */
-.door{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
-.door-box{width:100%;max-width:380px;background:var(--bg2);border:1px solid var(--line);border-top:3px solid var(--acc);padding:32px 26px;animation:up .35s var(--ease) both}
-.door .logo{margin-bottom:26px}
-.door h1{font-size:30px;font-weight:900;letter-spacing:-.02em;margin-bottom:6px}
-.door p{color:var(--dim);font-size:15px;margin-bottom:22px}
-.door .note{font-family:var(--mono);font-size:12px;color:var(--acc);margin:-8px 0 18px}
-.pin{width:100%;padding:16px;border:1px solid var(--line);background:var(--bg);color:#fff;font-size:22px;letter-spacing:.3em;text-align:center;font-weight:700;outline:none;font-family:var(--mono);transition:border-color .15s}
-.pin:focus{border-color:var(--acc)}
-.go{width:100%;margin-top:12px;padding:16px;border:0;font-size:16px;font-weight:900;color:var(--ink);background:var(--acc);letter-spacing:.02em;transition:filter .15s,transform .1s}
+/* PIN screen (door): faint grid, centred card, segmented PIN slots over one real input (PINs are 6+ chars, mostly 8 digits, some letters) */
+.door{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 18px;position:relative;overflow:hidden;
+background-color:var(--bg);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cpath d='M48 0H0V48' fill='none' stroke='%23161616' stroke-width='1'/%3E%3C/svg%3E");background-position:center center}
+.door::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:var(--acc);opacity:.9}
+.door-box{position:relative;width:100%;max-width:420px;background:var(--bg2);border:1px solid var(--line);padding:34px 26px 26px;animation:up .4s var(--ease) both}
+.door-box::before,.door-box::after{content:"";position:absolute;width:14px;height:14px;border:2px solid var(--acc);pointer-events:none}
+.door-box::before{top:-1px;left:-1px;border-right:0;border-bottom:0}
+.door-box::after{bottom:-1px;right:-1px;border-left:0;border-top:0}
+.door .logo{margin-bottom:28px}
+.door .kick{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.door .kick i{width:6px;height:6px;background:var(--acc);display:inline-block}
+.door h1{font-size:32px;font-weight:900;letter-spacing:-.02em;line-height:1.05;margin-bottom:8px}
+.door p.sub{color:var(--dim);font-size:15px;line-height:1.45;margin-bottom:22px}
+.door .note{font-family:var(--mono);font-size:12px;line-height:1.5;color:#fff;border-left:2px solid var(--acc);background:var(--card);padding:9px 12px;margin:-6px 0 18px}
+.pinwrap{position:relative}
+.pinlbl{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px}
+.pinlbl span{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.pinlbl .tg{display:flex;gap:6px}
+.pinlbl button{background:transparent;border:1px solid var(--line);color:var(--dim);font-family:var(--mono);font-size:11px;letter-spacing:.06em;padding:5px 11px;border-radius:999px;transition:border-color .15s,color .15s}
+.pinlbl button:hover,.pinlbl button[aria-pressed="true"]{border-color:var(--acc);color:#fff}
+.slots{position:relative;display:flex;gap:6px;height:58px}
+.slot{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;background:var(--bg);border:1px solid var(--line);font-family:var(--mono);font-weight:600;font-size:22px;color:#fff;transition:border-color .15s,background-color .15s,transform .15s;position:relative}
+.slot.on{border-color:var(--line2);background:var(--card)}
+.slot.dot::after{content:"";width:9px;height:9px;background:#fff;border-radius:50%}
+.slot.cur{border-color:var(--acc)}
+.slot.cur::before{content:"";position:absolute;width:2px;height:24px;background:var(--acc);animation:blink 1s steps(1) infinite}
+.slot.cur.on::before{display:none}
+.slots.full .slot{border-color:var(--acc)}
+.slots.sm .slot{font-size:16px}.slots.sm .slot.dot::after{width:7px;height:7px}
+.slots .more{flex:0 0 auto;align-self:center;font-family:var(--mono);font-size:12px;color:var(--mut);padding-left:2px}
+.door .pin{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;background:transparent;color:transparent;caret-color:transparent;font-size:16px;cursor:text;outline:none;z-index:2}
+.door .pin:disabled{cursor:progress}
+.pinwrap.bad .slot{border-color:#ff5d5d}
+.pinwrap.shake .slots{animation:shake .42s cubic-bezier(.36,.07,.19,.97) both}
+@keyframes shake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-7px)}40%,60%{transform:translateX(7px)}}
+.pinhint{font-family:var(--mono);font-size:11px;color:var(--mut);margin-top:9px;min-height:15px}
+.go{position:relative;width:100%;margin-top:18px;height:56px;border:0;font-size:16px;font-weight:900;color:var(--ink);background:var(--acc);letter-spacing:.02em;display:flex;align-items:center;justify-content:center;gap:10px;transition:filter .15s,transform .1s,opacity .15s}
 .go:hover{filter:brightness(1.08)}
 .go:active{transform:translateY(1px)}
-.go:disabled{opacity:.6}
-.err{color:#fff;font-family:var(--mono);font-size:13px;min-height:20px;margin-top:12px}
+.go:disabled{opacity:.55;cursor:default;filter:none}
+.go .ar{transition:transform .2s var(--ease)}
+.go:hover:not(:disabled) .ar{transform:translateX(3px)}
+.go .sp{display:none;width:18px;height:18px;border:2px solid rgba(4,20,15,.25);border-top-color:var(--ink);border-radius:50%;animation:spin .7s linear infinite}
+.go.busy{opacity:1}
+.go.busy .sp{display:inline-block}.go.busy .ar{display:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.err{display:flex;gap:10px;align-items:flex-start;font-family:var(--mono);font-size:13px;line-height:1.45;color:#fff;margin-top:14px;min-height:0}
+.err:empty{display:none}
+.err::before{content:"!";flex:0 0 auto;width:18px;height:18px;display:flex;align-items:center;justify-content:center;background:#ff5d5d;color:#140404;font-weight:700;font-size:12px;border-radius:50%;margin-top:1px}
+.lock{margin-top:16px;border:1px solid var(--line2);background:var(--card);padding:16px;display:flex;gap:14px;align-items:flex-start;animation:up .3s var(--ease) both}
+.lock svg{flex:0 0 auto;margin-top:2px}
+.lock b{display:block;font-size:15px;font-weight:900;margin-bottom:4px}
+.lock span{display:block;font-family:var(--mono);font-size:12px;line-height:1.5;color:var(--dim)}
+.door .fine{position:relative;margin-top:18px;font-family:var(--mono);font-size:11px;color:var(--mut);text-align:center;letter-spacing:.04em}
+@media(min-width:700px){.door-box{padding:42px 40px 34px}.door h1{font-size:36px}.slots{height:64px;gap:8px}}
 /* app shell */
 .app{max-width:1100px;margin:0 auto;padding:0 16px 60px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0 14px}
@@ -194,15 +235,23 @@ a{color:inherit}
 <div id="door" class="door hide">
   <div class="door-box">
     <div class="logo"><span class="chip">AI</span> AGENCY</div>
-    <h1>Command Center</h1>
-    <p>Enter your personal PIN</p>
+    <div class="kick"><i></i>Closer access</div>
+    <h1>Closer login</h1>
+    <p class="sub">Enter your personal PIN to open your Command Center.</p>
     <div id="doorNote" class="note hide"></div>
-    <form id="loginForm" autocomplete="off">
-      <input id="pin" class="pin" type="password" autocomplete="one-time-code" placeholder="PIN" aria-label="PIN" maxlength="32">
-      <button id="goBtn" class="go" type="submit">Let's go</button>
+    <form id="loginForm" autocomplete="off" novalidate>
+      <div class="pinlbl"><span id="pinLbl">Your PIN</span><div class="tg"><button id="pinAbc" type="button" aria-pressed="false" title="Use a letters keyboard">ABC</button><button id="pinEye" type="button" aria-pressed="false">Show</button></div></div>
+      <div id="pinWrap" class="pinwrap">
+        <div id="slots" class="slots" aria-hidden="true"></div>
+        <input id="pin" class="pin" type="text" inputmode="numeric" autocomplete="one-time-code" autocapitalize="off" autocorrect="off" spellcheck="false" aria-labelledby="pinLbl" maxlength="32">
+      </div>
+      <div id="pinHint" class="pinhint"></div>
+      <button id="goBtn" class="go" type="submit"><span class="sp" aria-hidden="true"></span><span id="goTxt">Let's go</span><span class="ar" aria-hidden="true">&rarr;</span></button>
     </form>
-    <div id="loginErr" class="err"></div>
+    <div id="loginErr" class="err" role="alert"></div>
+    <div id="lockBox" class="lock hide" role="alert"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#32d09f" stroke-width="2" aria-hidden="true"><rect x="4" y="10" width="16" height="11"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><div><b>Login paused</b><span id="lockMsg"></span></div></div>
   </div>
+  <div class="fine">Your PIN is personal. Never share it.</div>
 </div>
 
 <div id="app" class="app hide">
@@ -256,6 +305,47 @@ function showDoor(note){
   if(note){$('doorNote').textContent=note;$('doorNote').classList.remove('hide');}else $('doorNote').classList.add('hide');
   setTimeout(function(){$('pin').focus();},50);
 }
+// ---------- PIN slots (front end only: the real value lives in #pin, the submit handler below is unchanged) ----------
+var DOOR={min:8,busy:false,auto:null,show:false};
+function pinVal(){return $('pin').value;}
+function drawSlots(){
+  var v=pinVal(),n=Math.max(DOOR.min,v.length),cap=14,show=Math.min(n,cap),cur=document.activeElement===$('pin')&&!DOOR.busy,h='';
+  var off=v.length>cap?v.length-cap:0; // very long PIN: show the tail
+  var ci=Math.min(v.length-off,show-1);
+  for(var i=0;i<show;i++){var c=v.charAt(i+off),on=!!c;
+    h+='<div class="slot'+(on?' on':'')+(on&&!DOOR.show?' dot':'')+(cur&&i===ci?' cur':'')+'">'+(on&&DOOR.show?esc(c):'')+'</div>';}
+  if(off)h+='<span class="more">+'+off+'</span>';
+  var s=$('slots');s.innerHTML=h;s.classList.toggle('sm',show>10);s.classList.toggle('full',v.length>=DOOR.min&&/^\d+$/.test(v)&&v.length===DOOR.min);
+  $('pinHint').textContent=v.length&&v.length<6?(6-v.length)+' more to go':(v.length>=6?pl(v.length,'character')+' entered':'');
+}
+function doorBusy(b){
+  DOOR.busy=b;$('goBtn').classList.toggle('busy',b);$('goTxt').textContent=b?'Checking':"Let's go";$('pin').disabled=b;drawSlots();
+}
+function doorFail(msg){
+  doorBusy(false);
+  var locked=/too many/i.test(msg||'');
+  if(locked){$('loginErr').textContent='';$('lockMsg').textContent=msg;$('lockBox').classList.remove('hide');}
+  else{$('lockBox').classList.add('hide');}
+  var w=$('pinWrap');w.classList.remove('shake');void w.offsetWidth;w.classList.add('bad','shake');
+  setTimeout(function(){w.classList.remove('shake');},450);
+  if(navigator.vibrate)try{navigator.vibrate(60);}catch(e){}
+  drawSlots();setTimeout(function(){$('pin').focus();},30);
+}
+function doorClear(){var w=$('pinWrap');w.classList.remove('bad');}
+$('pin').addEventListener('input',function(){
+  var p=$('pin'),v=p.value.replace(/\s+/g,'');if(v!==p.value)p.value=v; // pasted PINs often carry spaces or a newline
+  doorClear();if(v.length)$('loginErr').textContent='';
+  drawSlots();
+  clearTimeout(DOOR.auto);
+  // issued PINs are 8 digits: auto-submit once 8 digits are in and typing stops (letters / longer PINs use Enter or the button)
+  if(/^\d{8}$/.test(v))DOOR.auto=setTimeout(function(){if(pinVal()===v&&!DOOR.busy){var f=$('loginForm');if(f.requestSubmit)f.requestSubmit();else $('goBtn').click();}},650);
+});
+$('pin').addEventListener('focus',drawSlots);$('pin').addEventListener('blur',drawSlots);
+$('pinEye').addEventListener('click',function(){DOOR.show=!DOOR.show;this.textContent=DOOR.show?'Hide':'Show';this.setAttribute('aria-pressed',DOOR.show?'true':'false');drawSlots();$('pin').focus();});
+$('pinAbc').addEventListener('click',function(){var p=$('pin'),abc=p.getAttribute('inputmode')==='numeric';p.setAttribute('inputmode',abc?'text':'numeric');this.textContent=abc?'123':'ABC';this.title=abc?'Use a number pad':'Use a letters keyboard';this.setAttribute('aria-pressed',abc?'true':'false');p.blur();setTimeout(function(){p.focus();},30);});
+// watch the unchanged submit handler: button disabled = request in flight; error text = failed attempt; value cleared = reset
+new MutationObserver(function(){var b=$('goBtn').disabled;if(b!==DOOR.busy){if(b){clearTimeout(DOOR.auto);$('lockBox').classList.add('hide');doorBusy(true);}else{var m=$('loginErr').textContent;if(m)doorFail(m);else doorBusy(false);}}}).observe($('goBtn'),{attributes:true,attributeFilter:['disabled']});
+drawSlots();
 $('loginForm').addEventListener('submit',function(e){
   e.preventDefault();var pin=$('pin').value.trim();if(!pin)return;
   $('goBtn').disabled=true;$('loginErr').textContent='';
