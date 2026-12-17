@@ -131,23 +131,43 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
 </div>
 <script>
 // ══════════════════════════════════════════════
-// ⚙️ PASTE YOUR GOOGLE APPS SCRIPT URL HERE ⚙️
+// Data back end (relay proxy)
 // ══════════════════════════════════════════════
-const API = 'https://script.google.com/macros/s/AKfycby6C4tcqW0JagNAef1X_yxI7AvYtBMpnCK_iuxSYDteYyYVOJ8JPCGbkPNlFsqKkdG6/exec';
+// The Command Center's Apps Script is reached only through the relay now (login checked server-side, 16 Dec 2026).
+const API = 'https://blake-discord-relay.vercel.app/api/cc-api';
 // ══════════════════════════════════════════════
 
-// ── Passwords & Roles ──
-const PASSWORDS={"forge9670":"setter","vault4808":"closer","course6198":"leadership"};
+// ── Login & Roles ──
+// 16 Dec 2026 (Sarhan): passwords are no longer in this page. The relay checks the password, or a personal Verification
+// PIN, and answers with a 12h token that every data call carries. A PIN login only ever gets that person's own rows.
+const CC_AUTH_URL='https://blake-discord-relay.vercel.app/api/cc-auth';
 const ROLE_TABS={setter:['dashboard','verification','discrepancy','setter_tracker','setter'],closer:['closer','high_ticket'],leadership:['dashboard','high_ticket','verification','discrepancy','setter_tracker','setter','sales_tracker','closer','enrollments','payouts','ab_test','lead_source','settings']};
-let userRole=sessionStorage.getItem('aiagency_role')||null;
-function doLogin(){
+let ccTok=sessionStorage.getItem('cc_tok')||'';
+let userRole=ccTok?(sessionStorage.getItem('aiagency_role')||null):null;
+let ccName=ccTok?(sessionStorage.getItem('cc_name')||''):'';
+try{localStorage.removeItem('aiagency_cc_snapshot_v1');}catch(e){}
+function af(url,opts){opts=Object.assign({},opts||{});opts.headers=Object.assign({},opts.headers||{},ccTok?{Authorization:'Bearer '+ccTok}:{});return fetch(url,opts);}
+function ccLogout(msg){ccTok='';userRole=null;ccName='';['cc_tok','aiagency_role','cc_name'].forEach(k=>sessionStorage.removeItem(k));try{sessionStorage.removeItem(CC_CACHE_KEY);}catch(e){}
+  const ls=document.getElementById('loginScreen');if(ls){ls.style.display='';ls.classList.remove('hide');}document.getElementById('app').innerHTML='';if(msg)document.getElementById('loginErr').textContent=msg;}
+let _loginBusy=false;
+async function doLogin(){
+  if(_loginBusy)return;
   const pw=document.getElementById('loginPw').value.trim();
-  const role=PASSWORDS[pw];
-  if(!role){document.getElementById('loginErr').textContent='Invalid password';document.getElementById('loginPw').classList.add('error');setTimeout(()=>document.getElementById('loginPw').classList.remove('error'),400);return;}
-  userRole=role;sessionStorage.setItem('aiagency_role',role);
+  const bad=(m)=>{document.getElementById('loginErr').textContent=m;document.getElementById('loginPw').classList.add('error');setTimeout(()=>document.getElementById('loginPw').classList.remove('error'),400);};
+  if(!pw)return bad('Invalid password');
+  _loginBusy=true;document.getElementById('loginErr').textContent='';
+  let d=null;
+  try{const r=await fetch(CC_AUTH_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({secret:pw})});d=await r.json().catch(()=>null);}catch(e){}
+  _loginBusy=false;
+  if(!d||!d.ok)return bad((d&&d.error)||'Could not reach the server, try again');
+  ccTok=d.token;userRole=d.role;ccName=d.name||'';
+  sessionStorage.setItem('cc_tok',ccTok);sessionStorage.setItem('aiagency_role',userRole);sessionStorage.setItem('cc_name',ccName);
+  if(d.pin){VER.pin=pw;sessionStorage.setItem('b44_ver_pin',pw);}
   const ls=document.getElementById('loginScreen');if(ls){ls.classList.add('hide');setTimeout(()=>ls.style.display='none',400);}
-  if(dataReady){render();}else{document.getElementById('app').innerHTML='<div class="loading"><div class="spin"></div>Loading data...</div>';}
+  document.getElementById('app').innerHTML='<div class="loading"><div class="spin"></div>Loading data...</div>';
+  reload();
 }
+const isLead=()=>userRole==='leadership';
 let dataReady=false;
 if(userRole){const ls=document.getElementById('loginScreen');if(ls)ls.style.display='none';}
 
@@ -203,7 +223,7 @@ return`<div style="display:flex;justify-content:space-between;align-items:baseli
 // Shift total bar removed from the dashboard (Ellis, 13 Nov): cleaner screenshots. Code kept; return the line below to bring it back.
 function shiftBar(){return'';} // was: <div class="sec" id="shiftbar">${shiftBarInner()}</div>
 // Keep the bar live without re-rendering the page (so open forms are never wiped): refresh sales every 2 min.
-setInterval(async()=>{try{const r=await fetch(CC_READ_URL,{signal:AbortSignal.timeout(10000)});if(!r.ok)return;const d=await r.json();if(!Array.isArray(d.signups))return;S.signups=d.signups.map(x=>{if(x.date)x.date=normDate(x.date);return x;});const el=document.getElementById('shiftbar');if(el)el.innerHTML=shiftBarInner();}catch(e){}},120000);
+setInterval(async()=>{if(!ccTok)return;try{const r=await af(CC_READ_URL,{signal:AbortSignal.timeout(10000)});if(!r.ok)return;const d=await r.json();if(!Array.isArray(d.signups))return;S.signups=d.signups.map(x=>{if(x.date)x.date=normDate(x.date);return x;});const el=document.getElementById('shiftbar');if(el)el.innerHTML=shiftBarInner();}catch(e){}},120000);
 const mn=m=>['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m];
 // Normalize any date value to YYYY-MM-DD in CST (UTC-6)
 function normDate(v){
@@ -236,7 +256,7 @@ async function syncConfigToSheet(showToast,scope){
     // save is meant to change, so a stale tab can't wipe other people's edits
     // (e.g. a newly added setter). If the fresh read fails, abort - never
     // overwrite blind.
-    const fresh=await(await fetch(API+'?action=loadConfig')).json();
+    const fresh=await(await af(API+'?action=loadConfig')).json();
     if(!fresh||typeof fresh!=='object'||Array.isArray(fresh))throw new Error('bad config read');
     const merged={...fresh};
     scope=scope||'team';
@@ -322,7 +342,7 @@ async function apiRead(){
   let lastErr=null;
   for(let attempt=0;attempt<3;attempt++){
     try{
-      const r=await fetch(API+'?action=read');
+      const r=await af(API+'?action=read');
       if(!r.ok)throw new Error('apiRead HTTP '+r.status);
       return await r.json();
     }catch(e){
@@ -334,22 +354,22 @@ async function apiRead(){
 }
 async function apiWrite(sheet,data){
   const p=new URLSearchParams({action:'write',sheet,data:JSON.stringify(data)});
-  const r=await fetch(API+'?'+p.toString());
+  const r=await af(API+'?'+p.toString());
   return await r.json();
 }
 async function apiUpdate(sheet,rowIndex,data){
   const p=new URLSearchParams({action:'update',sheet,rowIndex:String(rowIndex),data:JSON.stringify(data)});
-  const r=await fetch(API+'?'+p.toString());
+  const r=await af(API+'?'+p.toString());
   return await r.json();
 }
 async function apiDelete(sheet,rowIndex){
   const p=new URLSearchParams({action:'delete',sheet,rowIndex:String(rowIndex)});
-  const r=await fetch(API+'?'+p.toString());
+  const r=await af(API+'?'+p.toString());
   return await r.json();
 }
 async function apiSaveConfig(data){
   const p=new URLSearchParams({action:'saveConfig',data:JSON.stringify(data)});
-  const r=await fetch(API+'?'+p.toString());
+  const r=await af(API+'?'+p.toString());
   return await r.json();
 }
 async function deleteEnrollment(i,ev){
@@ -417,7 +437,7 @@ function discordCallReport(d){
 function discordSetterEOD(d){
   // Posts via the relay (channel + credentials live server-side). The old
   // per-browser webhook setting was blank on setters' devices, so EODs never posted.
-  fetch('https://blake-discord-relay.vercel.app/api/setter-eod',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d),keepalive:true}).catch(e=>console.error('EOD post failed',e));
+  af('https://blake-discord-relay.vercel.app/api/setter-eod',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d),keepalive:true}).catch(e=>console.error('EOD post failed',e));
 }
 function discordCloserEOD(d){
   sendDiscord(DISCORD.closerEOD,{content:`**EOD REPORT SUBMITTED** 📝 <@&1344451372845629645>\n\n**Closer:** ${d.closerName||'—'}\n**Date:** ${d.date}\n\n__________\n\n**DAILY STATS**\n• **Calls Booked:** ${d.scheduledCalls}\n• **Confirmed:** ${d.confirmedCalls}\n• **Calls Taken:** ${d.ssTaken}\n• **Offers:** ${d.offers}\n• **Closes:** ${d.closes}\n• **Rescheduled:** ${d.rescheduled}\n• **Cancelled (Lead):** ${d.cancelledLead}\n• **Cancelled (Booker):** ${d.cancelledSetter}\n• **Ghosted:** ${d.ghosted}\n• **Deposits:** ${d.deposit}\n• **Cash Collected:** $${d.cashCollected}\n• **Recurring Cash:** $${d.recurringCash}\n• **Contract Value:** $${d.contractValue}\n\n• **Notes:** ${d.notes||'None'}`});
@@ -490,7 +510,7 @@ function updateB44Auto(){
   const m=N('sf-b4m'),y=N('sf-b4y');
   const R=S.revenueByPlan||{};
   const t=$('sf-tot');if(t)t.value=m+y;
-  const r=$('sf-rev');if(r)r.value='$'+(m*(R['Builder Monthly']||250)+y*(R['Builder Yearly']||475));
+  const r=$('sf-rev');if(r)r.value=(R['Builder Monthly']&&R['Builder Yearly'])?'$'+(m*R['Builder Monthly']+y*R['Builder Yearly']):'';
 }
 // "Didn't Work Today" zeroes and locks the day's numbers instead of leaving
 // them blank - WS's own rule: blank means unfiled, 0 means filed and worked
@@ -570,11 +590,11 @@ function renderDash(){
   const rows=(S.signups||[]).filter(r=>inR(r.date));
   const sm=signupMetrics(rows);
   const allTime=signupMetrics(S.signups||[]);
-  const leaderboard=Object.entries(signupMetrics(vOnlyRows(S.signups||[])).byRep).sort((a,c)=>c[1].revenue-a[1].revenue);
+  const leaderboard=Object.entries(signupMetrics(vOnlyRows(S.signups||[])).byRep).sort((a,c)=>isLead()?c[1].revenue-a[1].revenue:c[1].count-a[1].count);
   // Driven by whatever plans are actually configured (Settings -> Revenue &
   // Commission Per Plan) - no Air Wallex card like WS's version, Blake
   // doesn't have that product, and no plan tier names invented here either.
-  const products=Object.keys(S.revenueByPlan||{});
+  const products=isLead()?Object.keys(S.revenueByPlan||{}):[...new Set((S.signups||[]).map(r=>String(r.product||'').replace('Base44 ','')).filter(Boolean))];
   const byProduct={};
   products.forEach(p=>{byProduct[p]=rows.filter(r=>(r.product||'').replace('Base44 ','')===p)});
   // Only show plans that actually sold in this range (Ellis, 13 Nov): no empty 0 ($0) tiles.
@@ -584,27 +604,28 @@ function renderDash(){
     <div style="font-size:14px;font-weight:700;color:rgba(255,255,255,.6)">Showing: <span style="color:var(--gl)">${b.l}</span></div>
     <div style="font-size:11px;color:var(--dmr)">${b.s} → ${b.e}</div>
   </div>
-  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px">
+  ${isLead()?'':`<div style="display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:16px"><div class="hero-c hl"><div class="lbl">${ccName?'YOUR SALES':'TOTAL SALES'}</div><div class="val" style="color:#38bdf8">${sm.count}</div></div></div>`}
+  ${!isLead()?'':`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px">
     <div class="hero-c hl"><div class="lbl">TOTAL REVENUE</div><div class="val" style="color:var(--gb)">${fmt(sm.revenue)}</div></div>
     <div class="hero-c"><div class="lbl">TOTAL SALES</div><div class="val" style="color:#38bdf8">${sm.count}</div></div>
     <div class="hero-c"><div class="lbl">AVG / SALE</div><div class="val" style="color:#eab308">${sm.count>0?fmt(sm.revenue/sm.count):'$0'}</div></div>
     <div class="hero-c"><div class="lbl">COMMISSION OWED (NET PAYABLE)</div><div class="val" style="color:#10b981">${vNetPayable(b,rows)==null?'...':fmt(vNetPayable(b,rows))}</div><div style="font-size:11px;color:var(--dmr);margin-top:4px">Logged: ${fmt(sm.commission)}</div></div>
-  </div>
+  </div>`}
   ${shownProducts.length?`<div style="display:grid;grid-template-columns:repeat(${shownProducts.length},1fr);gap:12px;margin-bottom:16px">
-    ${shownProducts.map(p=>`<div class="hero-c"><div class="lbl">BASE44 ${p.toUpperCase()}</div><div class="val" style="color:#a855f7">${byProduct[p].length} <span style="font-size:12px;color:var(--dmr)">(${fmt(byProduct[p].reduce((s,r)=>s+(Number(r.revenue)||0),0))})</span></div></div>`).join('')}
+    ${shownProducts.map(p=>`<div class="hero-c"><div class="lbl">BASE44 ${p.toUpperCase()}</div><div class="val" style="color:#a855f7">${byProduct[p].length}${isLead()?` <span style="font-size:12px;color:var(--dmr)">(${fmt(byProduct[p].reduce((s,r)=>s+(Number(r.revenue)||0),0))})</span>`:''}</div></div>`).join('')}
   </div>`:''}
   <div class="sec">
     <div style="font-size:14px;font-weight:800;margin-bottom:12px">🏆 Leaderboard (all time, Base44-verified sales only from 1 Dec)</div>
     <table style="width:100%;border-collapse:collapse">
-      <thead><tr style="text-align:left;font-size:10px;color:var(--dmr)"><th style="padding:6px">Rep</th><th style="padding:6px">Sales</th><th style="padding:6px">Revenue</th><th style="padding:6px">Commission</th></tr></thead>
-      <tbody>${leaderboard.length===0?'<tr><td colspan="4" style="padding:16px;text-align:center;color:var(--dmr)">No signups logged yet</td></tr>':leaderboard.map(([rep,x])=>`<tr style="border-top:1px solid rgba(255,255,255,.06)"><td style="padding:8px;font-weight:700">${rep}</td><td style="padding:8px">${x.count}</td><td style="padding:8px;color:var(--gb)">${fmt(x.revenue)}</td><td style="padding:8px;color:#10b981">${fmt(x.commission)}</td></tr>`).join('')}</tbody>
+      <thead><tr style="text-align:left;font-size:10px;color:var(--dmr)"><th style="padding:6px">Rep</th><th style="padding:6px">Sales</th>${isLead()?'<th style="padding:6px">Revenue</th><th style="padding:6px">Commission</th>':''}</tr></thead>
+      <tbody>${leaderboard.length===0?'<tr><td colspan="4" style="padding:16px;text-align:center;color:var(--dmr)">No signups logged yet</td></tr>':leaderboard.map(([rep,x])=>`<tr style="border-top:1px solid rgba(255,255,255,.06)"><td style="padding:8px;font-weight:700">${rep}</td><td style="padding:8px">${x.count}</td>${isLead()?`<td style="padding:8px;color:var(--gb)">${fmt(x.revenue)}</td><td style="padding:8px;color:#10b981">${fmt(x.commission)}</td>`:''}</tr>`).join('')}</tbody>
     </table>
   </div>
   <div class="sec" style="margin-top:16px">
     <div style="font-size:14px;font-weight:800;margin-bottom:12px">Daily sales</div>
     <table style="width:100%;border-collapse:collapse">
-      <thead><tr style="text-align:left;font-size:10px;color:var(--dmr)"><th style="padding:6px">Date</th><th style="padding:6px">Name</th><th style="padding:6px">Rep</th><th style="padding:6px">Plan</th><th style="padding:6px">Revenue</th></tr></thead>
-      <tbody>${(S.signups||[]).length===0?'<tr><td colspan="5" style="padding:16px;text-align:center;color:var(--dmr)">Nothing yet</td></tr>':[...(S.signups||[])].sort((a,c)=>(c.date||'').localeCompare(a.date||'')).slice(0,50).map(r=>`<tr style="border-top:1px solid rgba(255,255,255,.06)"><td style="padding:8px">${r.date||''}</td><td style="padding:8px">${r.leadName||''}</td><td style="padding:8px">${r.repName||''}</td><td style="padding:8px">${r.product||''}</td><td style="padding:8px;color:var(--gb)">${fmt(r.revenue)}</td></tr>`).join('')}</tbody>
+      <thead><tr style="text-align:left;font-size:10px;color:var(--dmr)"><th style="padding:6px">Date</th><th style="padding:6px">Name</th><th style="padding:6px">Rep</th><th style="padding:6px">Plan</th>${isLead()?'<th style="padding:6px">Revenue</th>':''}</tr></thead>
+      <tbody>${(S.signups||[]).length===0?'<tr><td colspan="5" style="padding:16px;text-align:center;color:var(--dmr)">Nothing yet</td></tr>':[...(S.signups||[])].sort((a,c)=>(c.date||'').localeCompare(a.date||'')).slice(0,50).map(r=>`<tr style="border-top:1px solid rgba(255,255,255,.06)"><td style="padding:8px">${r.date||''}</td><td style="padding:8px">${r.leadName||''}</td><td style="padding:8px">${r.repName||''}</td><td style="padding:8px">${r.product||''}</td>${isLead()?`<td style="padding:8px;color:var(--gb)">${fmt(r.revenue)}</td>`:''}</tr>`).join('')}</tbody>
     </table>
   </div>`;
 }
@@ -629,14 +650,14 @@ function renderSetter(){
     <div class="g g2">${ff('# Total Dials','sf-di','number',ed?.totalDials||0)}${ff('# Unique Leads Dialed','sf-ul','number',ed?.uniqueLeadsDialed||0)}</div>
     ${ff('# Pick Ups','sf-pu','number',ed?.pickUps||0)}
     <div class="g g2"><div class="fl"><label># Base 44 Monthly Sales</label><input id="sf-b4m" type="text" inputmode="decimal" value="${ed?.base44MonthlySales||0}" oninput="updateB44Auto()"></div><div class="fl"><label># Base 44 Yearly Sales</label><input id="sf-b4y" type="text" inputmode="decimal" value="${ed?.base44YearlySales||0}" oninput="updateB44Auto()"></div></div>
-    <div class="g g2"><div class="fl"><label>Total LT Sales (Auto)</label><input id="sf-tot" type="text" value="${(Number(ed?.base44MonthlySales)||0)+(Number(ed?.base44YearlySales)||0)}" disabled style="opacity:.55"></div><div class="fl"><label>LT Revenue (Auto)</label><input id="sf-rev" type="text" value="$${(Number(ed?.base44MonthlySales)||0)*((S.revenueByPlan||{})['Builder Monthly']||250)+(Number(ed?.base44YearlySales)||0)*((S.revenueByPlan||{})['Builder Yearly']||475)}" disabled style="opacity:.55"></div></div>
+    <div class="g g2"><div class="fl"><label>Total LT Sales (Auto)</label><input id="sf-tot" type="text" value="${(Number(ed?.base44MonthlySales)||0)+(Number(ed?.base44YearlySales)||0)}" disabled style="opacity:.55"></div>${isLead()?`<div class="fl"><label>LT Revenue (Auto)</label><input id="sf-rev" type="text" value="${ed&&ed.ltRevenueAuto!=null&&ed.ltRevenueAuto!==''?'$'+ed.ltRevenueAuto:''}" disabled style="opacity:.55"></div>`:''}</div>
     ${ff('1 Win For The Day','sf-w','text',ed?.winForTheDay||'')}
     ${ff('1 Improvement','sf-i','text',ed?.improvementForNextDay||'')}
     <button class="btn" style="background:${ed?'#eab308':'var(--green)'}" onclick="submitSetter()">${ed?'💾 Update Report':'Submit Base44 Closer Report'}</button>
   </div></div>
-  <div class="sec"><div style="font-size:13px;font-weight:700;color:var(--dim);margin-bottom:12px">RECENT REPORTS <span style="font-weight:400;font-size:11px;color:var(--dmr)">(tap to edit)</span></div>
+  <div class="sec"><div style="font-size:13px;font-weight:700;color:var(--dim);margin-bottom:12px">RECENT REPORTS ${isLead()?'<span style="font-weight:400;font-size:11px;color:var(--dmr)">(tap to edit)</span>':'<span style="font-weight:400;font-size:11px;color:var(--dmr)">(message leadership to fix one)</span>'}</div>
   ${rec.length===0?'<div style="color:var(--dmr)">No reports yet</div>':''}
-  ${rec.map((r,i)=>{const ri=S.setter_reports.length-1-(rec.indexOf(r));return`<div class="rr" style="cursor:pointer;padding:12px 0;transition:background .2s" onmouseover="this.style.background='rgba(255,255,255,.03)'" onmouseout="this.style.background='transparent'" onclick="editSetter(${ri})"><div style="display:flex;justify-content:space-between;align-items:center;width:100%"><span>${fmtDate(r.date)}${r.setterName?' — <span style=color:var(--gl)>'+r.setterName+'</span>':''}</span><div style="display:flex;align-items:center;gap:12px"><span>${r.didntWorkToday==='Yes'?'Didn’t work today':`Dials:${r.totalDials} | Unique:${r.uniqueLeadsDialed||0} | PU:${r.pickUps||0} | Monthly:${r.base44MonthlySales||0} | Yearly:${r.base44YearlySales||0} | Rev:$${r.ltRevenueAuto||0}`}</span><span onclick="deleteSetterReport(${ri},event)" title="Delete report" style="cursor:pointer;font-size:15px;color:rgba(244,63,94,.5);transition:color .2s" onmouseover="this.style.color='#f43f5e'" onmouseout="this.style.color='rgba(244,63,94,.5)'">🗑️</span></div></div></div>`}).join('')}
+  ${rec.map((r,i)=>{const ri=S.setter_reports.length-1-(rec.indexOf(r));return`<div class="rr" style="cursor:pointer;padding:12px 0;transition:background .2s" onmouseover="this.style.background='rgba(255,255,255,.03)'" onmouseout="this.style.background='transparent'" onclick="${isLead()?`editSetter(${ri})`:''}"><div style="display:flex;justify-content:space-between;align-items:center;width:100%"><span>${fmtDate(r.date)}${r.setterName?' — <span style=color:var(--gl)>'+r.setterName+'</span>':''}</span><div style="display:flex;align-items:center;gap:12px"><span>${r.didntWorkToday==='Yes'?'Didn’t work today':`Dials:${r.totalDials} | Unique:${r.uniqueLeadsDialed||0} | PU:${r.pickUps||0} | Monthly:${r.base44MonthlySales||0} | Yearly:${r.base44YearlySales||0}${isLead()?` | Rev:$${r.ltRevenueAuto||0}`:''}`}</span><span onclick="deleteSetterReport(${ri},event)" title="Delete report" ${isLead()?'':'hidden'} style="cursor:pointer;font-size:15px;color:rgba(244,63,94,.5);transition:color .2s" onmouseover="this.style.color='#f43f5e'" onmouseout="this.style.color='rgba(244,63,94,.5)'">🗑️</span></div></div></div>`}).join('')}
   </div></div>`;
 }
 function editSetter(idx){
@@ -648,7 +669,7 @@ function editSetter(idx){
 // Refresh only the setter_reports tab (the full 6-tab reload takes ~10s+).
 async function refreshSetterReports(){
   try{
-    const d=await(await fetch(API+'?action=read&sheet=setter_reports')).json();
+    const d=await(await af(API+'?action=read&sheet=setter_reports')).json();
     if(Array.isArray(d.setter_reports)){
       S.setter_reports=d.setter_reports.filter(r=>r.setterName).map(r=>{if(r.date)r.date=normDate(r.date);return r;});
       render();
@@ -701,7 +722,7 @@ async function submitSetter(){
   if(!(await confirmSubmit(S.editingSetterRow?'Update this EOD?':'Submit this EOD?',V('sf-d'),[['Base44 closer',V('sf-nm')],['Didn\'t work today',$('sf-nowork')?.checked?'Yes':'No'],['Total dials',N('sf-di')],['Unique leads dialed',N('sf-ul')],['Pick ups',N('sf-pu')],['Base44 monthly sales',N('sf-b4m')],['Base44 yearly sales',N('sf-b4y')],['Win',V('sf-w')],['Improvement',V('sf-i')]])))return;
   toast('Saving...');
   const b4m=N('sf-b4m'),b4y=N('sf-b4y');
-  const data={date:V('sf-d'),setterName:V('sf-nm'),didntWorkToday:$('sf-nowork')?.checked?'Yes':'No',totalDials:N('sf-di'),uniqueLeadsDialed:N('sf-ul'),pickUps:N('sf-pu'),base44MonthlySales:b4m,base44YearlySales:b4y,totalLTSalesAuto:b4m+b4y,ltRevenueAuto:b4m*((S.revenueByPlan||{})['Builder Monthly']||250)+b4y*((S.revenueByPlan||{})['Builder Yearly']||475),winForTheDay:V('sf-w'),improvementForNextDay:V('sf-i')};
+  const data={date:V('sf-d'),setterName:V('sf-nm'),didntWorkToday:$('sf-nowork')?.checked?'Yes':'No',totalDials:N('sf-di'),uniqueLeadsDialed:N('sf-ul'),pickUps:N('sf-pu'),base44MonthlySales:b4m,base44YearlySales:b4y,totalLTSalesAuto:b4m+b4y,ltRevenueAuto:(isLead()&&(S.revenueByPlan||{})['Builder Monthly']&&(S.revenueByPlan||{})['Builder Yearly'])?b4m*S.revenueByPlan['Builder Monthly']+b4y*S.revenueByPlan['Builder Yearly']:'',winForTheDay:V('sf-w'),improvementForNextDay:V('sf-i')};
   try{
     if(S.editingSetterRow){
       const r=await apiUpdate('setter_reports',S.editingSetterRow,data);
@@ -1045,8 +1066,8 @@ function renderLiveSignups(){
   <div class="sec" style="margin-top:16px">
     <div style="font-size:14px;font-weight:800;margin-bottom:12px">Daily sales</div>
     <table style="width:100%;border-collapse:collapse">
-      <thead><tr style="text-align:left;font-size:10px;color:var(--dmr)"><th style="padding:6px">Date</th><th style="padding:6px">Name</th><th style="padding:6px">Rep</th><th style="padding:6px">Plan</th><th style="padding:6px">Revenue</th></tr></thead>
-      <tbody>${allRows.length===0?'<tr><td colspan="5" style="padding:16px;text-align:center;color:var(--dmr)">Nothing yet</td></tr>':[...allRows].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,50).map(r=>`<tr style="border-top:1px solid rgba(255,255,255,.06)"><td style="padding:8px">${r.date||''}</td><td style="padding:8px">${r.leadName||''}</td><td style="padding:8px">${r.repName||''}</td><td style="padding:8px">${r.product||''}</td><td style="padding:8px;color:var(--gb)">${fmt(r.revenue)}</td></tr>`).join('')}</tbody>
+      <thead><tr style="text-align:left;font-size:10px;color:var(--dmr)"><th style="padding:6px">Date</th><th style="padding:6px">Name</th><th style="padding:6px">Rep</th><th style="padding:6px">Plan</th>${isLead()?'<th style="padding:6px">Revenue</th>':''}</tr></thead>
+      <tbody>${allRows.length===0?'<tr><td colspan="5" style="padding:16px;text-align:center;color:var(--dmr)">Nothing yet</td></tr>':[...allRows].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,50).map(r=>`<tr style="border-top:1px solid rgba(255,255,255,.06)"><td style="padding:8px">${r.date||''}</td><td style="padding:8px">${r.leadName||''}</td><td style="padding:8px">${r.repName||''}</td><td style="padding:8px">${r.product||''}</td>${isLead()?`<td style="padding:8px;color:var(--gb)">${fmt(r.revenue)}</td>`:''}</tr>`).join('')}</tbody>
     </table>
   </div>`;
 }
@@ -1397,7 +1418,7 @@ function resetCancel(){
 async function executeMasterReset(){
   toast('Resetting all data...');
   try{
-    const r=await fetch(API+'?action=clearAll');
+    const r=await af(API+'?action=clearAll');
     const j=await r.json();
     if(j.status==='ok'){
       S.closer_reports=[];S.setter_reports=[];S.call_reports=[];S.enrollments=[];
@@ -1422,7 +1443,7 @@ function renderEodList(){
   const td='padding:10px;text-align:center;font-size:12px;font-weight:600;white-space:nowrap';
   const tx='padding:10px;font-size:12px;color:var(--dim);min-width:160px';
   return`<div class="sec" style="margin-top:16px"><div style="font-size:16px;font-weight:800;margin-bottom:4px">\ud83d\udccb Submitted EOD Reports</div><div style="font-size:11px;color:var(--dmr);margin-bottom:14px">Latest ${rows.length} in the selected date range - use the Base44 Closer tab to edit or delete</div>
-  ${rows.length===0?'<div style="color:var(--dmr)">No EOD reports in this range</div>':`<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse"><thead><tr style="border-bottom:1px solid rgba(255,255,255,.1)"><th style="${th};text-align:left">Date</th><th style="${th};text-align:left">Base44 Closer</th><th style="${th}">Off</th><th style="${th}">Dials</th><th style="${th}">Unique</th><th style="${th}">PU</th><th style="${th}">Monthly</th><th style="${th}">Yearly</th><th style="${th}">Total</th><th style="${th}">Revenue</th><th style="${th};text-align:left">Win</th><th style="${th};text-align:left">Improvement</th></tr></thead><tbody>${rows.map(r=>`<tr style="border-bottom:1px solid rgba(255,255,255,.05)"><td style="${td};text-align:left">${fmtDate(r.date)}</td><td style="${td};text-align:left;color:var(--gl)">${esc(r.setterName)}</td><td style="${td}">${r.didntWorkToday==='Yes'?'⚪':''}</td><td style="${td}">${esc(r.totalDials)}</td><td style="${td}">${esc(r.uniqueLeadsDialed)}</td><td style="${td}">${esc(r.pickUps)}</td><td style="${td}">${esc(r.base44MonthlySales)}</td><td style="${td}">${esc(r.base44YearlySales)}</td><td style="${td}">${esc(r.totalLTSalesAuto)}</td><td style="${td}">$${esc(r.ltRevenueAuto)}</td><td style="${tx}">${esc(r.winForTheDay)}</td><td style="${tx}">${esc(r.improvementForNextDay)}</td></tr>`).join('')}</tbody></table></div>`}</div>`;
+  ${rows.length===0?'<div style="color:var(--dmr)">No EOD reports in this range</div>':`<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse"><thead><tr style="border-bottom:1px solid rgba(255,255,255,.1)"><th style="${th};text-align:left">Date</th><th style="${th};text-align:left">Base44 Closer</th><th style="${th}">Off</th><th style="${th}">Dials</th><th style="${th}">Unique</th><th style="${th}">PU</th><th style="${th}">Monthly</th><th style="${th}">Yearly</th><th style="${th}">Total</th>${isLead()?`<th style="${th}">Revenue</th>`:''}<th style="${th};text-align:left">Win</th><th style="${th};text-align:left">Improvement</th></tr></thead><tbody>${rows.map(r=>`<tr style="border-bottom:1px solid rgba(255,255,255,.05)"><td style="${td};text-align:left">${fmtDate(r.date)}</td><td style="${td};text-align:left;color:var(--gl)">${esc(r.setterName)}</td><td style="${td}">${r.didntWorkToday==='Yes'?'⚪':''}</td><td style="${td}">${esc(r.totalDials)}</td><td style="${td}">${esc(r.uniqueLeadsDialed)}</td><td style="${td}">${esc(r.pickUps)}</td><td style="${td}">${esc(r.base44MonthlySales)}</td><td style="${td}">${esc(r.base44YearlySales)}</td><td style="${td}">${esc(r.totalLTSalesAuto)}</td>${isLead()?`<td style="${td}">$${esc(r.ltRevenueAuto)}</td>`:''}<td style="${tx}">${esc(r.winForTheDay)}</td><td style="${tx}">${esc(r.improvementForNextDay)}</td></tr>`).join('')}</tbody></table></div>`}</div>`;
 }
 // Setters who left the team are removed from the active roster (EOD dropdown, missed-EOD
 // checks) but kept in config.formerSetters, so their past reports still count in tracker
@@ -1438,7 +1459,7 @@ function trackedSetters(){
 // revenue and commission come from the real signups sheet. A setter/day with no Close row falls back to
 // their EOD self-report so old days still show something.
 async function loadCloseActual(){
-  try{const r=await fetch('https://blake-discord-relay.vercel.app/api/close-actual');const d=await r.json();S.closeActual=d.ok?d.rows:[];}
+  try{const r=await af('https://blake-discord-relay.vercel.app/api/close-actual');const d=await r.json();S.closeActual=d.ok?d.rows:[];}
   catch(e){S.closeActual=[];}
   S.caLoading=false;render();
 }
@@ -1480,7 +1501,7 @@ function renderSetterTracker(){
 
   const ST_LB_COLS={
     count:[{k:'closes',l:'Closes'},{k:'yearly',l:'Yearly'},{k:'monthly',l:'Monthly'},{k:'td',l:'Total Dials'},{k:'ud',l:'Unique Leads'},{k:'pu',l:'Pick Ups'},{k:'co',l:'Conversations'},{k:'hrs',l:'Talk Time (hrs)'}],
-    money:[{k:'rev',l:'Revenue ($)'},{k:'comm',l:'Commission ($)'},{k:'revPerConvo',l:'Revenue / Convo ($)'},{k:'revPerDial',l:'Revenue / Dial ($)'}],
+    money:isLead()?[{k:'rev',l:'Revenue ($)'},{k:'comm',l:'Commission ($)'},{k:'revPerConvo',l:'Revenue / Convo ($)'},{k:'revPerDial',l:'Revenue / Dial ($)'}]:[],
     pcts:[{k:'closeR',l:'Close Rate (per convo) (%)'},{k:'d2pu',l:'Dials\u2192PU (%)'},{k:'pu2co',l:'PU\u2192Convo (%)'},{k:'d2cl',l:'Dials\u2192Close (%)'},{k:'u2cl',l:'Unique\u2192Close (%)'}]
   };
   const stLbFormat=(k,v)=>{
@@ -1496,7 +1517,8 @@ function renderSetterTracker(){
     return ranks;
   };
   // Leaderboard uses allData (all setters)
-  const sc1=S.stLbCol1||'closes',sc2=S.stLbCol2||'rev',sc3=S.stLbCol3||'closeR';
+  const _mk=['rev','comm','revPerConvo','revPerDial'],_ok=(k,d)=>(!k||(!isLead()&&_mk.includes(k)))?d:k;
+  const sc1=_ok(S.stLbCol1,'closes'),sc2=_ok(S.stLbCol2,isLead()?'rev':'co'),sc3=_ok(S.stLbCol3,'closeR');
   const sw1=S.stLbW1||33,sw2=S.stLbW2||33,sw3=S.stLbW3||34;
   const sr1=stLbRank(allData,sc1),sr2=stLbRank(allData,sc2),sr3=stLbRank(allData,sc3);
   const swt=sw1+sw2+sw3||100;
@@ -1537,8 +1559,8 @@ function renderSetterTracker(){
   ${sel.length===0?noSel:`
   <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px">
     <div class="hero-c hl"><div class="lbl">TOTAL CLOSES</div><div class="val" style="color:var(--gb)">${tCloses}</div></div>
-    <div class="hero-c"><div class="lbl">REVENUE</div><div class="val" style="color:var(--gb)">${fmt(tRev)}</div></div>
-    <div class="hero-c"><div class="lbl">COMMISSION</div><div class="val" style="color:var(--gb)">${fmt(tComm)}</div></div>
+    ${isLead()?`<div class="hero-c"><div class="lbl">REVENUE</div><div class="val" style="color:var(--gb)">${fmt(tRev)}</div></div>
+    <div class="hero-c"><div class="lbl">COMMISSION</div><div class="val" style="color:var(--gb)">${fmt(tComm)}</div></div>`:''}
     <div class="hero-c"><div class="lbl">CLOSE RATE (PER CONVO)</div><div class="val" style="color:${tCloseR>=.2?'var(--gb)':'#fff'}">${pct(tCloseR)}</div></div>
   </div>
 
@@ -1568,9 +1590,9 @@ function renderSetterTracker(){
     </div>
     <div class="g g4" style="padding:10px 14px 14px">
       ${kpi('Unique\u2192Close',pct(tU2CL),'#15803d',1)}
-      ${kpi('Revenue / Convo',fmt(tRevConvo),'#10b981',1)}
+      ${isLead()?`${kpi('Revenue / Convo',fmt(tRevConvo),'#10b981',1)}
       ${kpi('Revenue / Dial',fmt(tRevDial),'#10b981',1)}
-      ${kpi('Avg Sale',tCloses>0?fmt(tRev/tCloses):'$0','#eab308',1)}
+      ${kpi('Avg Sale',tCloses>0?fmt(tRev/tCloses):'$0','#eab308',1)}`:''}
     </div>
   </div>
   `}
@@ -1635,7 +1657,7 @@ async function loadAbStats(){
   if(S.abFrom)p.set('from',S.abFrom);
   if(S.abTo)p.set('to',S.abTo);
   try{
-    const r=await fetch('https://blake-discord-relay.vercel.app/api/ab-stats?'+p.toString());
+    const r=await af('https://blake-discord-relay.vercel.app/api/ab-stats?'+p.toString());
     S.abStats=await r.json();
   }catch(e){
     S.abStats={ok:false,rows:[],error:String(e)};
@@ -1701,7 +1723,7 @@ async function loadSourceStats(key,s,e){
   if(e)p.set('to',e);
   let result;
   try{
-    const r=await fetch('https://blake-discord-relay.vercel.app/api/source-stats?'+p.toString());
+    const r=await af('https://blake-discord-relay.vercel.app/api/source-stats?'+p.toString());
     result=await r.json();
   }catch(err){
     result={ok:false,rows:[],error:String(err)};
@@ -1906,11 +1928,11 @@ function renderPayouts(){
 // End of Call Report (15 questions, one per call) + Closer EOD. Saved by the relay (/api/ht-reports) into its
 // sheet, as a note on the Close lead, and posted to #call-bookings. Shown in the High Ticket tab.
 const HTR_URL='https://blake-discord-relay.vercel.app/api/ht-reports';
-const HTR_KEY='htr_f65ccb9f1ca4048d257dce2c';
+const HTR_KEY=''; // old shared key retired 16 Dec 2026: the login token authorises these calls
 let HTR={call:[],eod:[],loaded:false,loading:false};
 async function loadHtr(force){
   if(HTR.loading||(HTR.loaded&&!force))return; HTR.loading=true;
-  try{const r=await fetch(HTR_URL+'?key='+HTR_KEY+'&t='+Date.now());const d=await r.json();if(d.ok){HTR.call=d.call||[];HTR.eod=d.eod||[];}}catch(e){}
+  try{const r=await af(HTR_URL+'?key='+HTR_KEY+'&t='+Date.now());const d=await r.json();if(d.ok){HTR.call=d.call||[];HTR.eod=d.eod||[];}}catch(e){}
   HTR.loading=false;HTR.loaded=true;if(S.view==='high_ticket'||S.view==='closer')render();
 }
 function htrEsc(v){return String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
@@ -1940,7 +1962,7 @@ async function submitHtCall(){
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.leadEmail)){toast('Lead email does not look right');return;}
   if(!/^https?:\/\//i.test(d.fathom)){toast('Fathom link should start with https://');return;}
   toast('Saving...');
-  try{const r=await fetch(HTR_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:HTR_KEY,type:'call',data:d})});const j=await r.json();if(!j.ok)throw new Error(j.error||'failed');
+  try{const r=await af(HTR_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:HTR_KEY,type:'call',data:d})});const j=await r.json();if(!j.ok)throw new Error(j.error||'failed');
     toast(j.lead?'Saved - also added to the lead in Close':'Saved (no Close lead found for that email)');S.view='high_ticket';await loadHtr(true);render();}catch(e){toast('Could not save - try again');}
 }
 function renderHtEod(){
@@ -1964,7 +1986,7 @@ async function submitHtEod(){
   if(+d.closes>+d.offers){toast('Closes cannot be more than offers made');return;}
   if(!(await confirmSubmit('Submit this Closer EOD?',d.date,[['Closer',d.closerName],['Calls on calendar',d.booked],['Showed',d.showed],['No-shows',d.noShows],['Rescheduled',d.rescheduled],['Offers',d.offers],['Closes',d.closes],['Deposits',d.deposits],['Cash collected (USD)',d.cash],['Contract value (USD)',d.contract]])))return;
   toast('Saving...');
-  try{const r=await fetch(HTR_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:HTR_KEY,type:'eod',data:d})});const j=await r.json();if(!j.ok)throw new Error(j.error||'failed');
+  try{const r=await af(HTR_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:HTR_KEY,type:'eod',data:d})});const j=await r.json();if(!j.ok)throw new Error(j.error||'failed');
     toast('Closer EOD saved');S.view='high_ticket';await loadHtr(true);render();}catch(e){toast('Could not save - try again');}
 }
 function renderHtReports(){
@@ -1992,7 +2014,7 @@ function renderHtReports(){
 // a signing link from Blake's Close mailbox and logs it on the lead. Signed status shows in the High Ticket tab.
 const AGR_URL='https://blake-discord-relay.vercel.app/api/agreement';
 let AGR={rows:[],loaded:false,loading:false};
-async function loadAgr(force){if(AGR.loading||(AGR.loaded&&!force))return;AGR.loading=true;try{const d=await (await fetch(AGR_URL+'?list=1&key='+HTR_KEY+'&t='+Date.now())).json();if(d.ok)AGR.rows=d.rows||[];}catch(e){}AGR.loading=false;AGR.loaded=true;if(S.view==='high_ticket')render();}
+async function loadAgr(force){if(AGR.loading||(AGR.loaded&&!force))return;AGR.loading=true;try{const d=await (await af(AGR_URL+'?list=1&key='+HTR_KEY+'&t='+Date.now())).json();if(d.ok)AGR.rows=d.rows||[];}catch(e){}AGR.loading=false;AGR.loaded=true;if(S.view==='high_ticket')render();}
 function renderHtAgr(){
   const closers=['Saad',...(S.closers||[]).filter(c=>c&&c!=='Saad'&&c!=='Closer 1')];
   return`<div class="sec"><div style="font-size:18px;font-weight:800;margin-bottom:4px">Send Agreement</div><div style="font-size:12px;color:var(--dim);margin-bottom:22px">Send this right after a close. The client gets an email from Blake with a link to read and sign. Signed agreements show in the High Ticket tab, on the lead in Close and in #call-bookings.</div>
@@ -2009,7 +2031,7 @@ async function submitAgr(){
   if(d.name.length<2||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)||!(+d.total>0)){toast('Name, email and total are required');return;}
   if(!confirm('Send the agreement to '+d.name+' ('+d.email+') for USD '+(+d.total).toLocaleString()+' in '+d.instalments+' payment(s)?'))return;
   toast('Sending...');
-  try{const j=await (await fetch(AGR_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({action:'send',key:HTR_KEY},d))})).json();
+  try{const j=await (await af(AGR_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({action:'send',key:HTR_KEY},d))})).json();
     if(!j.ok){toast(j.error||'Could not send');return;}toast('Agreement sent to '+d.name);await loadAgr(true);S.view='high_ticket';render();}catch(e){toast('Could not send - try again');}
 }
 function renderAgrList(){
@@ -2031,7 +2053,7 @@ let HT={rows:[],stages:[],at:null,loading:false,err:''};
 async function loadHT(force){
   if(HT.loading)return; if(!force&&HT.at&&Date.now()-HT.at<55000)return;
   HT.loading=true;
-  try{const r=await fetch(HT_URL,{signal:AbortSignal.timeout(20000)});const d=await r.json();if(d.ok){HT.rows=(d.rows||[]).map(r=>({...r,cd:r.created?sd(new Date(r.created)):'',wd:r.won?sd(new Date(r.won)):''}));HT.stages=d.stages||[];HT.err='';}else HT.err=d.error||'load failed';HT.at=Date.now();}
+  try{const r=await af(HT_URL,{signal:AbortSignal.timeout(20000)});const d=await r.json();if(d.ok){HT.rows=(d.rows||[]).map(r=>({...r,cd:r.created?sd(new Date(r.created)):'',wd:r.won?sd(new Date(r.won)):''}));HT.stages=d.stages||[];HT.err='';}else HT.err=d.error||'load failed';HT.at=Date.now();}
   catch(e){HT.err=String(e);HT.at=Date.now();}
   HT.loading=false; if(S.view==='high_ticket')render();
 }
@@ -2105,7 +2127,7 @@ async function loadDisc(force,attempt){
   if(DISC.loading&&!attempt)return; if(!force&&!attempt&&DISC.at&&Date.now()-DISC.at<55000)return;
   DISC.loading=true;
   let ok=false;
-  try{const d=await(await fetch(DISC_URL,{signal:AbortSignal.timeout(40000)})).json();if(d.ok){DISC.rows=d.rows||[];DISC.meta=d;DISC.err='';ok=true;}else DISC.lastErr=d.error||'load failed';}
+  try{const d=await(await af(DISC_URL,{signal:AbortSignal.timeout(40000)})).json();if(d.ok){DISC.rows=d.rows||[];DISC.meta=d;DISC.err='';ok=true;}else DISC.lastErr=d.error||'load failed';}
   catch(e){DISC.lastErr=String(e);}
   if(!ok&&attempt<6){setTimeout(()=>loadDisc(true,attempt+1),Math.min(15000,2000*(attempt+1)));return;}
   if(!ok)DISC.err='Could not load right now, try Refresh in a minute';
@@ -2142,7 +2164,7 @@ async function loadVer(force,attempt,fresh){
   if((VER.loading&&!attempt)||!VER.pin)return; if(!force&&!attempt&&VER.d&&Date.now()-VER.at<55000)return;
   VER.loading=true;
   let ok=false,badPin=false;
-  try{const d=await(await fetch(VER_URL+'?pin='+encodeURIComponent(VER.pin)+(fresh?'&fresh=1':'')+'&t='+Date.now(),{signal:AbortSignal.timeout(40000)})).json();
+  try{const d=await(await af(VER_URL+'?pin='+encodeURIComponent(VER.pin)+(fresh?'&fresh=1':'')+'&t='+Date.now(),{signal:AbortSignal.timeout(40000)})).json();
     if(d.ok){VER.d=d;VER.err='';ok=true;}else if(/PIN not recognised/.test(d.error||'')){badPin=true;}else VER.lastErr=d.error||'load failed';}
   catch(e){VER.lastErr=String(e);}
   if(badPin){VER.err='PIN not recognised';VER.pin='';VER.d=null;sessionStorage.removeItem('b44_ver_pin');}
@@ -2153,7 +2175,7 @@ async function loadVer(force,attempt,fresh){
 async function loadVsum(force){
   if(VSUM.loading)return; if(!force&&VSUM.at&&Date.now()-VSUM.at<55000)return;
   VSUM.loading=true;
-  try{const d=await(await fetch(VER_URL+'?summary=1&t='+Date.now(),{signal:AbortSignal.timeout(30000)})).json();
+  try{const d=await(await af(VER_URL+'?summary=1&t='+Date.now(),{signal:AbortSignal.timeout(30000)})).json();
     if(d.ok){VSUM.ok=true;VSUM.weeks={};(d.weeks||[]).forEach(w=>VSUM.weeks[w.rep+'|'+w.week]=w);VSUM.rev=d.verifiedRevenueByDay||{};VSUM.pay=d.payByDay||{};VSUM.notCounted=d.notCounted||{};VSUM.firstDay=d.firstEventDay||'';}}
   catch(e){}
   VSUM.at=Date.now();VSUM.loading=false;if(S.view==='payouts'||S.view==='dashboard'||S.view==='sales_tracker')render();
@@ -2161,7 +2183,7 @@ async function loadVsum(force){
 function verPin(){const v=(document.getElementById('verPinIn')||{}).value||'';if(!v.trim())return;VER.pin=v.trim();sessionStorage.setItem('b44_ver_pin',VER.pin);VER.d=null;VER.err='';loadVer(true);render();}
 function verLogout(){VER.pin='';VER.d=null;sessionStorage.removeItem('b44_ver_pin');render();}
 async function verPost(body){
-  const r=await fetch(VER_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,pin:VER.pin})});
+  const r=await af(VER_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,pin:VER.pin})});
   const d=await r.json().catch(()=>({ok:false,error:'bad response'}));
   if(!d.ok){alert(d.error||'failed');return false;}
   await loadVer(true,0,true);VSUM.at=0;return true;
@@ -2193,7 +2215,7 @@ function vxDetail(r){
   return[pend,pm,r.status==='Pending'?'':r.why,r.confidence?('match: '+r.confidence):'',r.purchaseAt?('Base44 purchase '+String(r.purchaseAt).slice(0,16).replace('T',' ')+' UTC'+(r.purchaseCountry?', '+r.purchaseCountry:'')):''].filter(Boolean).join(' · ');
 }
 function vxReason(r){return /reversed/i.test(r.why||'')?'Reversed by Base44':'No Base44 purchase after 8 days';}
-async function vxPostRaw(body){const r=await fetch(VER_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,pin:VER.pin})});const d=await r.json().catch(()=>({ok:false,error:'bad response'}));return d;}
+async function vxPostRaw(body){const r=await af(VER_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,pin:VER.pin})});const d=await r.json().catch(()=>({ok:false,error:'bad response'}));return d;}
 async function vxDone(){await loadVer(true,0,true);VSUM.at=0;render();}
 function vxUnattr(i,action){verUnattr(VER.k[i],action);}
 function vxHowPanel(){return VER.how?`<div class="vx-ov" onclick="if(event.target===this){VER.how=false;render()}"><div class="vx-panel"><div class="vx-h2">How this works</div><p>Commission is paid only on sales Base44 verifies on the Base44 Closer's own link. No Base44 payment, no commission, no exceptions. Pending = waiting for Base44, up to 8 days. Not verified = nothing from Base44 after 8 days, or Base44 reversed it; it is not paid. Not verified is never final: if Base44's payment arrives late, the sale flips to Verified by itself and the commission is paid in the pay week it arrived in. There are no reviews or approvals.</p><p>A sale verified on your link that you forgot to log is still paid. Daily bonuses (10 / 15 / 20 closes) count logged closes and are kept even if a sale is later not verified; only commission follows verification.</p><p>Base44 sends no customer name, so a verified purchase is matched to the logged sale by link, day, plan and country.</p><button class="vx-btn" onclick="VER.how=false;render()">Close</button></div></div>`:'';}
@@ -2327,16 +2349,18 @@ function render(){
 }
 
 // ── Load data from Sheets ──
-const CC_CACHE_KEY='aiagency_cc_snapshot_v1';
+const CC_CACHE_KEY='aiagency_cc_snapshot_v2';
 const CC_READ_URL='https://blake-discord-relay.vercel.app/api/cc-read';
-function loadCcCache(){try{return JSON.parse(localStorage.getItem(CC_CACHE_KEY)||'null');}catch(e){return null;}}
-function saveCcCache(d,cfg){try{localStorage.setItem(CC_CACHE_KEY,JSON.stringify({at:Date.now(),d,cfg}));}catch(e){}}
+function loadCcCache(){try{const c=JSON.parse(sessionStorage.getItem(CC_CACHE_KEY)||'null');return c&&c.role===userRole?c:null;}catch(e){return null;}}
+function saveCcCache(d,cfg){try{sessionStorage.setItem(CC_CACHE_KEY,JSON.stringify({at:Date.now(),role:userRole,d,cfg}));}catch(e){}}
 async function readCcData(){
   try{
-    const r=await fetch(CC_READ_URL,{signal:AbortSignal.timeout(10000)});
+    const r=await af(CC_READ_URL,{signal:AbortSignal.timeout(10000)});
+    if(r.status===401){const e=new Error('login');e.login=true;throw e;}
     if(!r.ok)throw new Error('cc-read '+r.status);
     return await r.json();
   }catch(e){
+    if(e&&e.login)throw e;
     return apiRead();
   }
 }
@@ -2382,6 +2406,7 @@ function applyCcData(d,cfg){
     
 }
 async function reload(){
+  if(!ccTok)return;
   try{
     if(!dataReady){
       const c=loadCcCache();
@@ -2389,7 +2414,7 @@ async function reload(){
     }
     const [d,liveCfg]=await Promise.all([
       readCcData(),
-      fetch(API+'?action=loadConfig',{signal:AbortSignal.timeout(8000)}).then(r=>r.json()).catch(()=>null)
+      af(API+'?action=loadConfig',{signal:AbortSignal.timeout(8000)}).then(r=>r.json()).catch(()=>null)
     ]);
     const cfg=liveCfg||(loadCcCache()||{}).cfg||null;
     applyCcData(d,cfg);
@@ -2399,6 +2424,7 @@ async function reload(){
       render();
     }
   }catch(e){
+    if(e&&e.login){ccLogout('Session ended, log in again');return;}
     console.error('Load error',e);
     if(dataReady){toast('Live refresh failed, showing saved data');return;}
     const ls=$('loginScreen');if(ls)ls.style.display='none';
@@ -2406,8 +2432,8 @@ async function reload(){
   }
 }
 
-// ── Init ──
-reload();
+// ── Init ── (data loads only after login)
+if(ccTok)reload();
 </script>
 </body>
 </html>
