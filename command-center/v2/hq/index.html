@@ -285,6 +285,25 @@ details.txt pre{white-space:pre-wrap;font-family:var(--mono);font-size:12px;colo
 .tbl .sm{display:none}
 @media(max-width:600px){.tbl .sm{display:inline}.tbl .lg{display:none}.mk{padding:7px 10px}.hero .side .stat{padding:12px 10px}.hero .side .stat .v{font-size:22px}.dr2 span:first-child{width:100%}.dr2 .fld{flex:1 1 0}}
 
+/* More menu */
+.acc{color:var(--acc)}
+.mtiles{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:600px){.mtiles{grid-template-columns:1fr 1fr}}@media(min-width:960px){.mtiles{grid-template-columns:repeat(3,1fr)}}
+.mt.card{display:block;text-decoration:none;padding:18px 20px}.mt.card:hover{border-color:var(--acc)}
+.mt.card b{display:block;font-size:18px;font-weight:900;letter-spacing:-.01em}.mt.card span{display:block;color:var(--dim);font-size:13px;line-height:1.4;margin-top:4px}
+.mhead{display:flex;align-items:center;gap:12px;margin-bottom:16px}.mhead h1{flex:1;min-width:0;font-size:24px;font-weight:900;letter-spacing:-.02em;line-height:1.1}.mhead a{text-decoration:none}
+.mmsg{border-left:2px solid var(--acc);background:var(--card);padding:12px 14px;font-size:14px;line-height:1.45;margin-bottom:16px}
+.fg{display:grid;grid-template-columns:1fr;gap:0 14px}.fg label{margin-top:12px}.fg .w2{min-width:0}
+@media(min-width:700px){.fg{grid-template-columns:1fr 1fr}.fg .w2{grid-column:span 2}}
+.f3{display:grid;grid-template-columns:repeat(3,1fr);gap:0 10px}.fg textarea{resize:vertical;min-height:76px;font-family:var(--display)}
+.frm label.ck{display:flex;align-items:center;gap:10px;text-transform:none;letter-spacing:0;font-size:14px;color:#fff}.ck input{width:18px;height:18px;accent-color:var(--acc)}
+.mf .act .big{flex:1}
+.lr{display:flex;gap:8px;margin-bottom:8px}.lr .fld{flex:1}.frm .pn{width:110px;text-align:right}
+.mgrid{display:grid;grid-template-columns:1fr;gap:0 32px}@media(min-width:700px){.mgrid{grid-template-columns:1fr 1fr}}
+.lbp{display:flex;align-items:center;gap:6px}.lbp input{width:64px}
+button.st{background:transparent;color:var(--dim);cursor:pointer}button.st.okl{color:var(--acc)}
+@media(max-width:600px){.lbp{width:100%}.lbp select{flex:1}.lbp input.fld{flex:0 0 64px}.f3{grid-template-columns:1fr 1fr}}
+
 /* rounded login (Sarhan 17 Dec) */
 .door-box{border-radius:20px}.door-box::before,.door-box::after{display:none}.door .slot{border-radius:12px}.go{border-radius:999px}.door .note{border-radius:10px}.door .kick i{border-radius:50%}
 </style>
@@ -316,7 +335,7 @@ details.txt pre{white-space:pre-wrap;font-family:var(--mono);font-size:12px;colo
   <div class="top"><div class="logo"><span class="chip">AI</span> AGENCY <span class="hq">LEADERSHIP HQ</span></div><div class="r"><div class="who"><i class="live" title="Live, refreshes every 2 minutes"></i><span id="who"></span></div><button id="outBtn" class="btn" type="button">Log out</button></div></div>
   <nav class="tabs" id="tabs">
     <span class="ind" id="ind"></span>
-    <button data-tab="overview" type="button">Overview</button><button data-tab="closers" type="button">Closers</button><button data-tab="payouts" type="button">Payouts</button><button data-tab="constraints" type="button">Constraints</button><button data-tab="verification" type="button">Verification</button>
+    <button data-tab="overview" type="button">Overview</button><button data-tab="closers" type="button">Closers</button><button data-tab="payouts" type="button">Payouts</button><button data-tab="constraints" type="button">Constraints</button><button data-tab="verification" type="button">Verification</button><button data-tab="more" type="button">More</button>
   </nav>
   <div id="body"></div>
   <div class="foot" id="foot"></div>
@@ -330,7 +349,8 @@ details.txt pre{white-space:pre-wrap;font-family:var(--mono);font-size:12px;colo
 var API='https://blake-discord-relay.vercel.app/api/cc2';
 var BASE='/command-center/v2/',HQ=BASE+'hq/';
 var K='cc2_session';
-var TABS=['overview','closers','payouts','constraints','verification'];
+var TABS=['overview','closers','payouts','constraints','verification','more'];
+var OLD={eoc:'more/forms',eod:'more/forms',agreement:'more/forms'};   // links from the old Command Center
 var PERS=[['today','Today'],['week','This week'],['lastweek','Last week'],['month','This month'],['lastmonth','Last month']];
 var S={tab:'overview',per:(function(){try{return sessionStorage.getItem('cc2_hq_per')||'week';}catch(e){return 'week';}})(),which:'today',data:{},at:{},atLocal:{},inflight:{},sort:{},cm:'dials',vf:{status:'',rep:'',all:false},timer:null,seen:{},prev:{},lastTab:'',drawer:null,dcache:{},pf:{st:'',from:'',to:'',all:false},pay:null};
 var TT={},XH={},TTN=0;
@@ -427,7 +447,7 @@ $('loginForm').addEventListener('submit',function(e){
    }).catch(function(){$('goBtn').disabled=false;$('loginErr').textContent='Could not reach the server. Try again.';});
 });
 $('outBtn').addEventListener('click',logout);
-Array.prototype.forEach.call(document.querySelectorAll('#tabs button'),function(b){b.addEventListener('click',function(){location.hash=b.getAttribute('data-tab');});});
+Array.prototype.forEach.call(document.querySelectorAll('#tabs button'),function(b){b.addEventListener('click',function(){var t=b.getAttribute('data-tab');if(t==='more'&&location.hash==='#more')openTab();else location.hash=t;});});
 window.addEventListener('hashchange',function(){if(sess()&&!$('app').classList.contains('hide'))openTab();});
 
 function route(){
@@ -457,16 +477,30 @@ function moveInd(){var b=document.querySelector('#tabs button.on');if(b&&b.offse
 function cacheKey(k){var s=sess();return 'cc2_hq_'+(s?mySlug(s):'')+'_'+k;}
 function fromCache(k){try{var c=JSON.parse(sessionStorage.getItem(cacheKey(k))||'null');if(c&&c.data){S.data[k]=c.data;S.at[k]=c.at;return true;}}catch(e){}return false;}
 function openTab(){
-  var t=(location.hash||'').replace('#','');if(TABS.indexOf(t)<0)t='overview';S.tab=t;
+  var h=(location.hash||'').replace('#','').split('/');if(OLD[h[0]])h=OLD[h[0]].split('/');
+  var t=h[0];if(TABS.indexOf(t)<0)t='overview';S.tab=t;
   Array.prototype.forEach.call(document.querySelectorAll('#tabs button'),function(b){b.classList.toggle('on',b.getAttribute('data-tab')===t);});
   moveInd();
+  if(t==='more'){S.lastTab='more';openMore(h[1]||'');return;}
   var k=dkey(t);
   if(!S.data[k])fromCache(k);
   render();
   var age=S.atLocal[k]?Date.now()-S.atLocal[k]:Infinity;
   if(!S.data[k]||age>60000)load(t,!!S.data[k]);
 }
+// More (high ticket, forms, reports, settings...) is its own file, fetched the first time it is opened
+function openMore(p){
+  if(window.HQMore){window.HQMore.open(p);return;}
+  $('body').className='';$('body').innerHTML='<div class="skg"><div class="sk" style="height:90px"></div><div class="sk" style="height:220px"></div></div>';$('foot').textContent='';
+  if(S.moreJs)return;S.moreJs=true;
+  var x=document.createElement('script');x.src=HQ+'more.js?v=1';
+  x.onload=function(){if(S.tab==='more')openTab();};
+  x.onerror=function(){S.moreJs=false;x.remove();if(S.tab==='more')$('body').innerHTML='<div class="skel">Could not load this part. Tap More to try again.</div>';};
+  document.head.appendChild(x);
+}
+function dropData(k){Object.keys(S.data).forEach(function(x){if(x.indexOf(k)===0){delete S.data[x];delete S.atLocal[x];try{sessionStorage.removeItem(cacheKey(x));}catch(e){}}});}
 function load(t,quiet){
+  if(t==='more'){if(window.HQMore)window.HQMore.tick();return;}
   var k=dkey(t);
   if(S.inflight[k])return;var s=sess();if(!s)return logout();
   S.inflight[k]=true;
@@ -640,7 +674,7 @@ function vOverview(d){
     {k:'paid',l:'Paid',num:true,hm:true,f:function(r){return r.paid?money(r.paid,2):'<span class="dim">-</span>';}},
     {k:'owed',l:'Owed',num:true,f:function(r){return r.owed?'<b>'+money(r.owed,2)+'</b>':'<span class="dim">-</span>';}}],d.closers,
     {foot:'<tr><td>Total</td><td class="num">'+T.sales+'</td><td class="num">'+money(T.revenue)+'</td><td class="num hm">'+money(T.commission,2)+'</td><td class="num">'+money(T.verified,2)+'</td><td class="num hm">'+money(T.paid,2)+'</td><td class="num">'+money(T.owed,2)+'</td></tr>',attr:function(r){return ' data-closer="'+esc(r.name)+'"';}}):'<div class="empty">No sales in this period.</div>')+'</div>';
-  h+='<div class="note">Revenue and sales = logged sales (shift day). Cash = Base44 verified. Paid and owed = pay weeks '+esc(shortDay(d.payWeeks.from))+' to '+esc(shortDay(addDay(d.payWeeks.to,6)))+', same as each closer\'s YOUR PAY message.</div>'+missing(d);
+  h+='<div class="note">Revenue and sales = logged sales (shift day). Cash = Base44 verified. Paid and owed = pay weeks '+esc(shortDay(d.payWeeks.from))+' to '+esc(shortDay(addDay(d.payWeeks.to,6)))+', the same maths as Payouts: from Nov 30 only commission Base44 verified is owed. Quarters, year to date and custom dates are in <a class="acc" href="#more/sales">More, Sales</a>.</div>'+missing(d);
   return h;
 }
 var CM={dials:['Dials',function(c){return c.dials||0;},num],sales:['Sales',function(c){return c.sales;},num],revenue:['Revenue',function(c){return c.revenue;},money],convos:['Convos',function(c){return c.convos||0;},num],commission:['Commission',function(c){return c.commission;},money]};
@@ -740,7 +774,7 @@ function vPayouts(d){
     ],rows,{tight:true,limit:40,all:f.all,attr:function(r){return ' data-pay="'+esc(r.rep+'|'+r.period)+'"';}});
     if(rows.length>40)h+='<button class="more" id="pall" type="button">'+(f.all?'Show the latest 40':'Show all '+rows.length)+'</button>';
   }
-  h+='</div><div class="note">From the week of '+esc(shortDay(d.verifiedFrom))+', owed = commission Base44 verified + bonuses + adjustments, minus what was already paid. Nov 30 sales are paid as logged. A sale verified after its week was paid goes into the next unpaid week. Commission Base44 did not verify is not owed, even where Overview or a YOUR PAY message lists it as owed. Earlier weeks use logged commission.</div>';
+  h+='</div><div class="note">From the week of '+esc(shortDay(d.verifiedFrom))+', owed = commission Base44 verified + bonuses + adjustments, minus what was already paid. Nov 30 sales are paid as logged. A sale verified after its week was paid goes into the next unpaid week. Commission Base44 did not verify is not owed, even where a YOUR PAY message lists it as owed. Earlier weeks use logged commission.</div>';
   return h;
 }
 function payRow(key){var d=S.data.payouts;return d&&d.rows.filter(function(r){return r.rep+'|'+r.period===key;})[0];}
@@ -835,6 +869,7 @@ function vVerification(d){
     '<div class="stat"><div class="k">Not verified</div><div class="v">'+cu('v_n',T.notVerified)+'</div><div class="s">'+money(T.atStake,2)+' commission at stake</div></div>'+
     '<div class="stat"><div class="k">Verify rate</div><div class="v">'+rate+'%</div><div class="s">verified / logged</div></div></div>';
   var reps=d.reps.slice().sort(function(a,b){return b.payable-a.payable;}),rmax=Math.max.apply(null,reps.map(function(r){return r.verified+r.pending+r.notVerified;}))||1;
+  h+='<div class="note" style="margin:-4px 0 16px">Purchases with no closer link, date ranges and lead search are in <a class="acc" href="#more/verify">More, Verify purchases</a>.</div>';
   h+='<div class="card" style="margin-bottom:16px"><h2>By closer <span class="tag">tap to filter the sales list</span></h2>'+hbars(reps.map(function(r){return {name:r.rep,parts:[[r.verified,C_VER],[r.pending,C_PEN],[r.notVerified,C_NO]],value:money(r.payable),attr:' data-rep="'+esc(r.rep)+'"',
       tip:{t:r.rep,rows:[[C_VER,r.verified,'verified'],[C_PEN,r.pending,'pending'],[C_NO,r.notVerified,'not verified'],['#ffffff',money(r.payable,2),'payable']],n:money(r.atStake,2)+' at stake · '+r.logged+' logged'}};}),rmax)+'</div>';
   var f=S.vf,rows=d.rows.filter(function(r){return (!f.status||r.status===f.status)&&(!f.rep||r.rep===f.rep);});
@@ -986,6 +1021,7 @@ root.addEventListener('click',function(e){
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&(S.drawer||S.pay))closeDrawer();});
 
 function render(){
+  if(S.tab==='more'){if(window.HQMore)window.HQMore.render();return;}
   var t=S.tab,k=dkey(t),v=S.data[k],switched=S.lastTab!==k,body=$('body');
   if(TTN>4000){TT={};XH={};TTN=0;}
   pinned=null;hideTip();
@@ -998,6 +1034,8 @@ function render(){
   $('foot').textContent='Updated '+new Date(S.at[k]).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+' · refreshes every 2 minutes · leadership only';
 }
 var rz=null,lastW=window.innerWidth;window.addEventListener('resize',function(){if(Math.abs(window.innerWidth-lastW)<40)return;clearTimeout(rz);rz=setTimeout(function(){lastW=window.innerWidth;if(!$('app').classList.contains('hide')){moveInd();render();if(S.drawer&&S.dcache[S.drawer])paintDrawer(S.dcache[S.drawer]);}},150);});
+window.HQX={S:S,$:$,esc:esc,money:money,num:num,table:table,tip:tip,hbars:hbars,cu:cu,pl:pl,shortDay:shortDay,prettyDay:prettyDay,addDay:addDay,API:API,urlSlug:urlSlug,sess:sess,logout:logout,hideTip:hideTip,animateNums:animateNums,settle:settle,closeDrawer:closeDrawer,dropData:dropData,
+  expired:function(){sessionStorage.removeItem(K);clearCache();showDoor('Your session ended. Log in again.');}};
 route();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(moveInd);
 })();
