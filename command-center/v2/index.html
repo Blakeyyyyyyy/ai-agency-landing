@@ -265,7 +265,7 @@ $('loginForm').addEventListener('submit',function(e){
      if(!d.ok){$('loginErr').textContent=d.error||'PIN not recognised';return;}
      clearCache();S.data={};S.at={};
      var s={token:d.token,exp:d.exp,role:d.role,name:d.name,viewing:d.viewing||''};s.slug=slugOf(s.viewing||s.name);setSess(s);
-     if(s.role==='leadership'){location.replace(BASE+'hq/');return;}
+     if(s.role==='leadership'){location.replace(BASE+'hq/'+s.slug+'/');return;}
      history.replaceState(null,'',BASE+s.slug+'/'+(location.hash||''));
      route();
    }).catch(function(){$('goBtn').disabled=false;$('loginErr').textContent='Could not reach the server. Try again.';});
@@ -277,7 +277,7 @@ window.addEventListener('hashchange',function(){if(sess()&&!$('app').classList.c
 function route(){
   var s=sess(),u=urlSlug();
   if(!s)return showDoor(u?'Log in with your PIN to open your page.':'');
-  if(s.role==='leadership'){location.replace(BASE+'hq/');return;}
+  if(s.role==='leadership'){location.replace(BASE+'hq/'+mySlug(s)+'/');return;}
   var mine=mySlug(s);
   if(!u){history.replaceState(null,'',BASE+mine+'/'+(location.hash||''));}
   else if(u!==mine){return showDoor('This page belongs to another closer. Log in with your own PIN.');}
