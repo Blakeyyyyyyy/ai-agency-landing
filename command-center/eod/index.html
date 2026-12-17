@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0a0a0a">
+<title>End of day report - AI Agency</title>
+<!-- Forms only (Sarhan, 17 Dec 2026): keeps EOD and call reports working while the Command Center is being updated.
+     Fields, checks, payloads and endpoints are the ones the old Command Center used (commit 089ad18). -->
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%2332d09f'/><text x='50' y='66' font-size='46' text-anchor='middle' font-family='Arial' font-weight='900' fill='%2304140f'>AI</text></svg>">
+<link rel="preconnect" href="https://blake-discord-relay.vercel.app" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+:root{--bg:#0a0a0a;--bg2:#111;--card:#181818;--line:#2c2c2c;--line2:#3d3d3d;--txt:#fff;--dim:#bdbdbd;--mut:#8f8f8f;--acc:#32d09f;--ink:#04140f;--red:#ff5d5d;--amb:#f5b942;
+--display:'Archivo',Arial,sans-serif;--mono:'IBM Plex Mono',Menlo,monospace;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--txt);font-family:var(--display);-webkit-font-smoothing:antialiased}
+body{min-height:100vh;min-height:100dvh;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.hide{display:none!important}
+.logo{display:inline-flex;align-items:center;gap:8px;font-weight:900;letter-spacing:.5px}
+.logo b{background:var(--acc);color:var(--ink);border-radius:7px;padding:2px 7px}
+#door{position:fixed;inset:0;z-index:40;overflow:auto;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px 16px}
+.box{width:100%;max-width:420px;background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:32px 24px 26px}
+.box h1{font-size:30px;font-weight:900;letter-spacing:-.02em;line-height:1.08;margin:24px 0 8px}
+.box p{color:var(--dim);font-size:15px;line-height:1.45;margin-bottom:20px}
+.wrap{max-width:680px;margin:0 auto;padding:0 16px 80px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 0}
+.top div:last-child{display:flex;align-items:center;gap:10px}
+#who{font-family:var(--mono);font-size:12px;color:var(--dim)}
+.ghost{background:transparent;border:1px solid var(--line);color:var(--dim);border-radius:999px;padding:9px 16px;font-size:13px;font-weight:700}
+.ghost:hover{border-color:var(--acc);color:#fff}
+.tabs{display:flex;gap:4px;border:1px solid var(--line);border-radius:22px;padding:4px;margin-bottom:16px}
+.tabs button{flex:1;background:transparent;border:0;border-radius:18px;color:var(--dim);padding:11px 6px;font-size:13px;line-height:1.2;font-weight:700}
+.tabs button.on{background:var(--acc);color:var(--ink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px 18px;margin-bottom:16px}
+@media(min-width:600px){.card{padding:28px 26px}}
+.card h2{font-size:22px;font-weight:900;letter-spacing:-.01em;margin-bottom:4px}
+.card .sub{color:var(--dim);font-size:14px;line-height:1.45;margin-bottom:22px}
+.f{display:flex;flex-direction:column;gap:16px}
+.g2,.g4{display:grid;grid-template-columns:1fr;gap:16px}
+.n2,.g4{grid-template-columns:1fr 1fr}
+@media(min-width:600px){.g2{grid-template-columns:1fr 1fr}.g4{grid-template-columns:repeat(4,1fr)}}
+.fl{min-width:0;display:flex;flex-direction:column;justify-content:flex-end}
+.fl label{display:block;font-size:13px;font-weight:700;color:var(--dim);margin-bottom:7px;line-height:1.25}
+.in{width:100%;min-height:50px;background:var(--bg);border:1px solid var(--line2);border-radius:14px;padding:12px 14px;font-size:16px;color:#fff;outline:none;-webkit-appearance:none;appearance:none}
+select.in{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23bdbdbd' stroke-width='2' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px;text-overflow:ellipsis}
+textarea.in{min-height:96px;resize:vertical;line-height:1.4}
+.in:focus{border-color:var(--acc)}
+.in:disabled{opacity:.5}
+.in.bad{border-color:var(--red)}
+.fl .tick{display:flex;align-items:center;gap:12px;min-height:50px;border:1px solid var(--line2);border-radius:14px;padding:12px 14px;background:var(--bg);margin:0;color:#fff;font-size:16px;font-weight:700;cursor:pointer}
+.fl .tick input{width:22px;height:22px;accent-color:var(--acc);flex:none}
+.btn{width:100%;min-height:54px;border:0;border-radius:999px;background:var(--acc);color:var(--ink);font-size:16px;font-weight:900;padding:14px 20px}
+.btn:hover{filter:brightness(1.07)}.btn:disabled{opacity:.55;cursor:default}
+.msg{border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.45;font-weight:500;border:1px solid var(--red);background:rgba(255,93,93,.1)}
+.msg.ok{border-color:var(--acc);background:rgba(50,208,159,.1);margin-bottom:16px}
+.msg.warn{border-color:var(--amb);background:rgba(245,185,66,.1)}
+.editing{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px}
+.rr{display:block;width:100%;text-align:left;background:transparent;border:0;border-top:1px solid var(--line);padding:13px 0;font-size:14px;line-height:1.45}
+.rr b{display:block;font-weight:700}.rr span{color:var(--dim)}
+button.rr:hover b{color:var(--acc)}
+.rr a{color:var(--acc)}
+.hint{color:var(--mut);font-size:13px;margin-bottom:10px;line-height:1.4}
+#ov{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.76);display:flex;align-items:center;justify-content:center;padding:16px}
+#ov .p{background:var(--bg2);border:1px solid var(--line2);border-radius:20px;width:100%;max-width:440px;max-height:90vh;overflow:auto;padding:22px}
+#ov h3{font-size:18px;font-weight:900;margin-bottom:12px}
+#ov .d{font-size:24px;font-weight:900;margin:2px 0 14px;color:var(--acc)}#ov .d.off{color:var(--amb)}
+#ov .k{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+#ov .k span{color:var(--dim)}#ov .k b{text-align:right;overflow-wrap:anywhere}
+#ov .a{display:flex;gap:10px;margin-top:18px}#ov .a button{flex:1;min-height:50px;font-size:14px;padding:10px}
+#ov .a .ghost{color:#fff;border-color:var(--line2)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:70;background:#fff;color:#0a0a0a;font-weight:700;font-size:14px;line-height:1.35;padding:13px 20px;border-radius:18px;max-width:calc(100vw - 32px);width:max-content;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+.load{text-align:center;color:var(--dim);padding:60px 0}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}.in:focus-visible{outline:none}
+</style>
+</head>
+<body>
+<div id="door"><form class="box" id="loginForm" novalidate>
+  <div class="logo"><b>AI</b> AGENCY</div>
+  <h1>End of day report</h1>
+  <p>Enter your personal PIN. We fill in your name for you.</p>
+  <div class="fl"><label for="pw">Your PIN</label><input class="in" id="pw" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
+  <div id="loginErr" class="msg hide" role="alert" style="margin-top:14px"></div>
+  <button class="btn" id="goBtn" type="submit" style="margin-top:18px">Log in</button>
+</form></div>
+<div class="wrap hide" id="app">
+  <div class="top"><div class="logo"><b>AI</b> AGENCY</div><div><span id="who"></span><button class="ghost" id="outBtn" type="button">Log out</button></div></div>
+  <div class="tabs hide" id="tabs"></div>
+  <div id="body"></div>
+</div>
+<div id="toast" role="status"></div>
+<script>
+(function(){
+'use strict';
+const R='https://blake-discord-relay.vercel.app/api/';
+const API=R+'cc-api',AUTH=R+'cc-auth',READ=R+'cc-read',HTR=R+'ht-reports',EOD=R+'setter-eod';
+const $=id=>document.getElementById(id);
+const V=id=>($(id)?$(id).value:'')||'';
+const N=id=>Number(V(id))||0;
+const T=id=>V(id).trim();
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// Same as the old page: the report date defaults to the Los Angeles shift day (4am to 4am), on any device.
+const td=()=>new Date(Date.now()-4*3600e3).toLocaleDateString('en-CA',{timeZone:'America/Los_Angeles'});
+const normDate=v=>{if(!v)return'';const s=String(v);if(/^\d{4}-\d{2}-\d{2}$/.test(s))return s;const d=new Date(s);return isNaN(d)?s:d.toISOString().slice(0,10);};
+const nice=d=>{const x=new Date(d+'T12:00:00Z');return isNaN(x)?String(d):x.toLocaleDateString('en-US',{timeZone:'UTC',weekday:'long',month:'short',day:'numeric'});};
+const first=s=>String(s||'').toLowerCase().trim().split(' ')[0];
+const same=(a,b)=>{const x=String(a||'').toLowerCase().trim(),y=String(b||'').toLowerCase().trim();return!!x&&(x===y||first(x)===first(y));};
+let tok=sessionStorage.getItem('cc_tok')||'',role=tok?sessionStorage.getItem('aiagency_role')||'':'',me=tok?sessionStorage.getItem('cc_name')||'':'';
+const D={reports:[],signups:[],setters:[],closers:[],rev:{},ht:{call:[],eod:[]},htOk:false};
+let pin='',tok2=tok?sessionStorage.getItem('cc_tok2')||'':'',mine=[true,false];   // mine = [Base44 closer, high ticket closer]
+let tab='',edit=null,editRow=null,busy=false,done='',drawn='';
+const lead=()=>role==='leadership';
+const tabsFor=()=>lead()?[['b44','Base44 Closer EOD'],['call','End of Call Report'],['ht','Closer EOD']]:[...(mine[0]?[['b44','Base44 Closer EOD']]:[]),...(mine[1]?[['call','End of Call Report'],['ht','Closer EOD']]:[])];
+
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),4000);}
+async function call(url,o){
+  o=Object.assign({},o||{});o.headers=Object.assign({},o.headers||{},{Authorization:'Bearer '+tok});
+  const r=await fetch(url,o);
+  if(r.status===401){const e=new Error('login');e.login=true;throw e;}
+  return r;
+}
+const js=async(url,o)=>(await call(url,o)).json();
+const viaApi=p=>js(API+'?'+new URLSearchParams(p).toString());
+
+// ---------- login ----------
+function showDoor(msg){$('door').classList.remove('hide');const e=$('loginErr');e.textContent=msg||'';e.classList.toggle('hide',!msg);setTimeout(()=>$('pw').focus(),50);}
+function clearSess(){tok='';tok2='';['cc_tok','cc_tok2','aiagency_role','cc_name','b44_ver_pin','aiagency_cc_snapshot_v2'].forEach(k=>sessionStorage.removeItem(k));}
+function logout(){clearSess();location.reload();}
+$('outBtn').onclick=logout;
+$('loginForm').addEventListener('submit',async e=>{
+  e.preventDefault();if(busy)return;
+  const pw=$('pw').value.trim();if(!pw)return showDoor('Enter your PIN');
+  busy=true;$('goBtn').disabled=true;$('goBtn').textContent='Checking...';let d=null;
+  try{const r=await fetch(AUTH,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({secret:pw})});d=await r.json().catch(()=>null);}catch(x){}
+  busy=false;$('goBtn').disabled=false;$('goBtn').textContent='Log in';
+  if(!d||!d.ok)return showDoor((d&&(d.error==='Invalid password'?'PIN not recognised':d.error))||'Could not reach the server, try again');
+  // Sarhan 17 Dec 2026: closers never pick a name. A shared password does not say who is filing, so it is not accepted here.
+  if(d.role!=='leadership'&&!d.name){$('pw').value='';return showDoor('Use your personal PIN, so the report goes under your name. No PIN? Message leadership.');}
+  tok=d.token;role=d.role;me=d.name||'';pin=role==='setter'?pw:'';tok2='';sessionStorage.removeItem('cc_tok2');
+  sessionStorage.setItem('cc_tok',tok);sessionStorage.setItem('aiagency_role',role);sessionStorage.setItem('cc_name',me);
+  $('pw').value='';$('door').classList.add('hide');
+  // Logged back in after a session ran out mid form: keep what was typed.
+  if(drawn===role+'|'+me){toast('Logged in again. Your answers are still here, press submit.');return;}
+  start();
+});
+
+// ---------- data ----------
+async function load(){
+  const ht=lead();
+  const [d,cfg,h]=await Promise.all([
+    js(READ,{signal:AbortSignal.timeout(15000)}).then(x=>{if(x.ok===false)throw new Error('read');return x;}).catch(e=>{if(e.login)throw e;return viaApi({action:'read'}).then(x=>{if(!x||x.ok===false)throw new Error('read');return x;});}),
+    viaApi({action:'loadConfig'}).catch(e=>{if(e.login)throw e;return null;}),
+    ht?js(HTR+'?key=&t='+Date.now()).catch(e=>{if(e.login)throw e;return null;}):null
+  ]);
+  D.reports=(d.setter_reports||[]).filter(r=>r.setterName).map(r=>Object.assign(r,{date:normDate(r.date)}));
+  D.signups=d.signups||[];
+  const c=cfg||{},ls=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')||[];}catch(e){return[];}};
+  D.setters=Array.isArray(c.setters)&&c.setters.length?c.setters:ls('aiagency_setters');
+  D.closers=Array.isArray(c.closers)&&c.closers.length?c.closers:ls('aiagency_closers');
+  D.rev=c.revenueByPlan||{};
+  if(h&&h.ok){D.ht={call:h.call||[],eod:h.eod||[]};D.htOk=true;}
+  if(!lead()){
+    const on=l=>l.some(n=>String(n).toLowerCase().trim()===me.toLowerCase().trim());
+    mine=[on(D.setters)||!on(D.closers),on(D.closers)];
+    if(mine[1])await htMine();
+  }
+}
+// High ticket closers: the server puts their own name on the report (relay api/cc2/work.js).
+const WORK=R+'cc2/work';
+async function work(o,qs){
+  await htLogin();
+  const r=await fetch(WORK+(qs||''),Object.assign({},o||{},{headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok2}}));
+  if(r.status===401){const e=new Error('login');e.login=true;throw e;}
+  return r.json();
+}
+async function htLogin(){
+  if(tok2)return;
+  if(!pin){const e=new Error('login');e.login=true;throw e;}
+  const d=await(await fetch(R+'cc2/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin})})).json();
+  if(!d.ok||!d.token)throw new Error('ht login');
+  tok2=d.token;sessionStorage.setItem('cc_tok2',tok2);
+}
+async function htMine(){
+  const j=await work(null,'?part=ht').catch(e=>{if(e.login)throw e;return null;});
+  if(j&&j.ok){D.ht={call:(j.view.calls||[]).slice().reverse(),eod:(j.view.eods||[]).slice().reverse()};D.names=j.view.names||[];D.htOk=true;}
+}
+async function start(){
+  $('app').classList.remove('hide');$('who').textContent=me||(lead()?'Leadership':'');
+  const ts=tabsFor(),want={'#eoc':'call','#eod':role==='setter'?'b44':'ht'}[(location.hash||'').toLowerCase()];
+  tab=ts.some(t=>t[0]===want)?want:ts[0][0];drawn='';
+  $('body').innerHTML='<div class="load">Loading your form...</div>';
+  try{await load();}catch(e){
+    if(e.login){clearSess();$('app').classList.add('hide');return showDoor('Session ended, log in again');}
+    $('body').innerHTML='<div class="card"><h2>Could not load the form</h2><div class="sub">This is usually a short connection problem.</div><button class="btn" type="button" id="retry">Try again</button></div>';
+    $('retry').onclick=start;return;}
+  draw();
+}
+
+// ---------- form parts ----------
+const at=o=>Object.entries(o||{}).map(([k,v])=>v===true?' '+k:v===false||v==null?'':` ${k}="${esc(v)}"`).join('');
+const inp=(l,id,v,o)=>`<div class="fl"><label for="${id}">${l}</label><input class="in" id="${id}" value="${esc(v)}"${at(Object.assign({type:'text'},o))}></div>`;
+const num=(l,id,v)=>inp(l,id,v==null||v===''?0:v,{inputmode:'decimal','data-num':true});
+const sel=(l,id,v,opts)=>`<div class="fl"><label for="${id}">${l}</label><select class="in" id="${id}">${opts.map(x=>{const[a,b]=Array.isArray(x)?x:[x,x];return`<option value="${esc(a)}"${a===v?' selected':''}>${esc(b)}</option>`;}).join('')}</select></div>`;
+const area=(l,id,ph)=>`<div class="fl"><label for="${id}">${l}</label><textarea class="in" id="${id}" placeholder="${esc(ph||'')}"></textarea></div>`;
+const g=(c,...x)=>`<div class="${c}">${x.join('')}</div>`;
+const doneBox=()=>done?`<div class="msg ok" role="status">${esc(done)}</div>`:'';
+
+function draw(){
+  const ts=tabsFor();drawn=role+'|'+me;
+  $('tabs').classList.toggle('hide',ts.length<2);
+  $('tabs').innerHTML=ts.map(([k,l])=>`<button type="button" data-t="${k}" class="${k===tab?'on':''}">${l}</button>`).join('');
+  $('body').innerHTML=doneBox()+(tab==='b44'?b44Form():tab==='call'?callForm():htForm());done='';
+  if(tab==='b44'){['b4m','b4y'].forEach(k=>$('sf-'+k).oninput=auto);$('sf-nowork').onchange=noWork;auto();if($('cancel'))$('cancel').onclick=()=>{edit=editRow=null;draw();};}
+  document.querySelectorAll('[data-num]').forEach(i=>i.addEventListener('focus',()=>{if(i.value==='0')i.select();}));
+  document.querySelectorAll('.in').forEach(i=>i.addEventListener('input',()=>i.classList.remove('bad')));
+  document.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>{const r=D.reports.find(x=>String(x._rowIndex)===b.dataset.ed);if(!r)return;edit=Object.assign({},r);editRow=r._rowIndex;draw();scrollTo({top:0,behavior:'smooth'});});
+  $('send').onclick=()=>run({b44:submitB44,call:submitCall,ht:submitHt}[tab]);
+}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b||busy)return;tab=b.dataset.t;edit=editRow=null;draw();});
+async function run(fn){if(busy)return;busy=true;const b=$('send'),t=b.textContent;b.disabled=true;
+  try{await fn(()=>{b.textContent='Saving...';});}
+  catch(e){if(e.login)showDoor('Your session ended. Log in again, your answers are saved on this page.');else{console.error(e);toast('Save failed. Check your connection and press submit again');}}
+  finally{busy=false;if(document.body.contains(b)){b.disabled=false;b.textContent=t;}}}
+function need(id,m){const el=$(id);toast(m);if(el){el.classList.add('bad');el.focus();}return false;}
+
+const fixed=(id,n)=>`<input type="hidden" id="${id}" value="${esc(n)}"><div class="msg ok" style="margin:0">Filing as <b>${esc(n)}</b></div>`;
+
+// ---------- Base44 closer EOD (old page: renderSetter / submitSetter) ----------
+function b44Form(){
+  const ed=edit;let last='';try{last=localStorage.getItem('aiagency_last_setter')||'';}catch(e){}
+  const own=!lead()&&me?(D.setters.find(n=>n===me)||D.setters.find(n=>same(n,me))||me):'';
+  const cur=ed?ed.setterName:own||(D.setters.includes(last)?last:'');
+  const list=(cur&&!D.setters.includes(cur)?[cur,...D.setters]:D.setters);
+  const x=k=>ed?ed[k]:'';
+  const rec=D.reports.slice(-8).reverse();
+  return`<div class="card">${ed?`<div class="msg warn editing"><span>Editing the report from ${esc(nice(ed.date))}</span><button class="ghost" type="button" id="cancel">Cancel</button></div>`:''}
+  <h2>Base44 Closer Daily Report</h2><div class="sub">End of day entry. One report per shift.</div><div class="f">
+  ${own?fixed('sf-nm',own):sel('Base44 Closer Name','sf-nm',cur,[['','Select a name'],...list])}
+  ${g('g2',inp('Work Date','sf-d',ed?ed.date:td(),{type:'date'}),`<div class="fl"><label class="tick"><input type="checkbox" id="sf-nowork"${x('didntWorkToday')==='Yes'?' checked':''}>Didn't work today</label></div>`)}
+  ${g('g2 n2',num('# Total Dials','sf-di',x('totalDials')),num('# Unique Leads Dialed','sf-ul',x('uniqueLeadsDialed')))}
+  ${num('# Pick Ups','sf-pu',x('pickUps'))}
+  ${g('g2 n2',num('# Base44 Monthly Sales','sf-b4m',x('base44MonthlySales')),num('# Base44 Yearly Sales','sf-b4y',x('base44YearlySales')))}
+  ${g('g2 n2',inp('Total LT Sales (Auto)','sf-tot','',{disabled:true}),lead()?inp('LT Revenue (Auto)','sf-rev','',{disabled:true}):'')}
+  ${inp('1 Win For The Day','sf-w',x('winForTheDay')||'')}
+  ${inp('1 Improvement','sf-i',x('improvementForNextDay')||'')}
+  <button class="btn" type="button" id="send">${ed?'Update report':'Submit Base44 Closer Report'}</button></div></div>
+  <div class="card"><h2 style="font-size:17px">Recent reports</h2><div class="hint">${lead()?'Tap one to edit it.':'Message leadership to fix one.'}</div>
+  ${rec.length?rec.map(r=>{const t=`<b>${esc(nice(r.date))} - ${esc(r.setterName)}</b><span>${r.didntWorkToday==='Yes'?"Didn't work today":`Dials ${esc(r.totalDials)} / Unique ${esc(r.uniqueLeadsDialed||0)} / Pick ups ${esc(r.pickUps||0)} / Monthly ${esc(r.base44MonthlySales||0)} / Yearly ${esc(r.base44YearlySales||0)}${lead()?` / Rev $${esc(r.ltRevenueAuto||0)}`:''}`}</span>`;return lead()?`<button type="button" class="rr" data-ed="${esc(r._rowIndex)}">${t}</button>`:`<div class="rr">${t}</div>`;}).join(''):'<div class="hint">No reports yet</div>'}</div>`;
+}
+const hasRev=()=>D.rev['Builder Monthly']&&D.rev['Builder Yearly'];
+const revOf=(m,y)=>m*D.rev['Builder Monthly']+y*D.rev['Builder Yearly'];
+function auto(){const m=N('sf-b4m'),y=N('sf-b4y');$('sf-tot').value=m+y;if($('sf-rev'))$('sf-rev').value=hasRev()?'$'+revOf(m,y):'';}
+function noWork(){const off=$('sf-nowork').checked;['sf-di','sf-ul','sf-pu','sf-b4m','sf-b4y'].forEach(id=>{$(id).disabled=off;if(off)$(id).value=0;});auto();}
+async function submitB44(saving){
+  for(const[id,l]of[['sf-d','Work Date'],['sf-nm','Base44 Closer Name'],['sf-di','Total Dials'],['sf-ul','Unique Leads Dialed'],['sf-pu','Pick Ups'],['sf-b4m','Base44 Monthly Sales'],['sf-b4y','Base44 Yearly Sales'],['sf-w','1 Win For The Day'],['sf-i','1 Improvement']])
+    if(!T(id))return need(id,'"'+l+'" is required. Please fill out every field.');
+  if(N('sf-di')<N('sf-ul'))return need('sf-di','Total Dials ('+N('sf-di')+') cannot be less than Unique Leads Dialed ('+N('sf-ul')+').');
+  const nm=V('sf-nm'),dt=V('sf-d'),row=editRow,off=$('sf-nowork').checked?'Yes':'No';
+  if(!row&&D.reports.some(r=>r.setterName===nm&&normDate(r.date)===dt)&&!confirm(nm+' already has an EOD report for '+dt+'. Submitting again will double-count it. Submit anyway?\n\n('+(lead()?'Cancel, then tap the existing report under Recent Reports to edit it instead.':'Cancel, then message leadership if the first one needs fixing.')+')'))return;
+  if(!await review(row?'Update this EOD?':'Submit this EOD?',dt,[['Base44 closer',nm],["Didn't work today",off],['Total dials',N('sf-di')],['Unique leads dialed',N('sf-ul')],['Pick ups',N('sf-pu')],['Base44 monthly sales',N('sf-b4m')],['Base44 yearly sales',N('sf-b4y')],['Win',V('sf-w')],['Improvement',V('sf-i')]]))return;
+  saving();
+  const m=N('sf-b4m'),y=N('sf-b4y');
+  const data={date:dt,setterName:nm,didntWorkToday:off,totalDials:N('sf-di'),uniqueLeadsDialed:N('sf-ul'),pickUps:N('sf-pu'),base44MonthlySales:m,base44YearlySales:y,totalLTSalesAuto:m+y,ltRevenueAuto:lead()&&hasRev()?revOf(m,y):'',winForTheDay:V('sf-w'),improvementForNextDay:V('sf-i')};
+  const p=row?{action:'update',sheet:'setter_reports',rowIndex:String(row),data:JSON.stringify(data)}:{action:'write',sheet:'setter_reports',data:JSON.stringify(data)};
+  const r=await viaApi(p);
+  if(r&&r.ok===false&&r.error&&!/apps script|timeout|abort/i.test(r.error)){toast(r.error);return;}
+  if(!r||r.status==='error'||r.ok===false||(!row&&r.written===false))throw new Error((r&&(r.message||r.error))||'not written');
+  if(!row){
+    call(EOD,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),keepalive:true}).catch(e=>console.error('EOD post failed',e));
+    try{localStorage.setItem('aiagency_last_setter',nm);}catch(e){}
+    D.reports.push(Object.assign({},data));   // so a second submit is caught as a double even before the refresh lands
+  }
+  edit=editRow=null;done=row?'Report updated.':'Report saved for '+nm+', '+nice(dt)+'. You are done for the day.';
+  draw();scrollTo({top:0,behavior:'smooth'});
+  viaApi({action:'read',sheet:'setter_reports'}).then(d=>{if(Array.isArray(d.setter_reports)){D.reports=d.setter_reports.filter(r=>r.setterName).map(r=>Object.assign(r,{date:normDate(r.date)}));}}).catch(()=>{});
+}
+
+// ---------- HT: End of Call Report and Closer EOD (old page: submitHtCall / submitHtEod) ----------
+const htClosers=()=>['Saad',...D.closers.filter(c=>c&&c!=='Saad'&&c!=='Closer 1')];
+function bookedBy(){
+  const cut=new Date(Date.now()-21*864e5).toISOString().slice(0,10);
+  let n=D.signups.filter(r=>normDate(r.date)>=cut).map(r=>String(r.repName||'').trim());
+  if(!lead())n=(D.names&&D.names.length?D.names:D.setters).slice();   // a PIN login only gets its own sales rows
+  n=[...new Set(n.filter(x=>x&&!/^(blake|setter leads|setter 1$)/i.test(x)))].sort();
+  return['Self-booked (no Base44 closer)',...n,'Other'];
+}
+function callForm(){
+  const rec=D.ht.call.slice(-8).reverse();
+  return`<div class="card"><h2>End of Call Report</h2><div class="sub">Fill this in after every Jarvis 2.0 call. It saves to the Command Center, the lead in Close and the closer reports channel.</div><div class="f">
+  ${g('g2',inp('1. Lead name','ht-ln',''),inp('2. Lead email','ht-em','',{inputmode:'email',autocapitalize:'off',autocorrect:'off'}))}
+  ${g('g2 n2',sel('3. Deal closed?','ht-dc','No',['No','Yes']),lead()?sel('4. Closer name','ht-cl','Saad',htClosers()):fixed('ht-cl',me))}
+  ${g('g2',sel('5. Booked by','ht-st','Self-booked (no Base44 closer)',bookedBy()),sel('6. Source','ht-src','Masterclass',['Masterclass','Paid ads','Organic','Base44 closer booked','Referral','Other']))}
+  ${g('g2',inp('7. Date call taken','ht-d',td(),{type:'date'}),sel('8. Call type','ht-ct','Initial Sales Call',['Initial Sales Call','Follow-up']))}
+  ${g('g2 n2',sel('9. Offer made?','ht-om','Yes',['Yes','No']),sel('10. Sales qualification score (1-5)','ht-sq','3',['1','2','3','4','5']))}
+  ${g('g2',sel('11. Main objection','ht-ob','None',['None','Money','Logistical','Spouse','Timing','Trust','Other']),num('13. Cash collected on the call (USD)','ht-cash','0'))}
+  ${area('12. Additional notes on this lead','ht-no','What happened on the call, where they are at, anything the next person needs to know')}
+  ${g('g2',inp('14. Next step','ht-ns',''),inp('14b. Follow-up date (optional)','ht-fu','',{type:'date'}))}
+  ${inp('15. Fathom link of call for review','ht-fa','',{inputmode:'url',autocapitalize:'off',autocorrect:'off',placeholder:'https://'})}
+  <button class="btn" type="button" id="send">Submit End of Call Report</button></div></div>
+  <div class="card"><h2 style="font-size:17px">Recent call reports</h2><div class="hint">Message leadership to fix one.</div>${rec.length?rec.map(r=>`<div class="rr"><b>${esc(r.leadName)} (${r.dealClosed==='Yes'?'closed':'not closed'})</b><span>${esc(r.date)} / ${esc(r.closerName)} / Next: ${esc(r.nextStep||'-')}${/^https?:/.test(r.fathom||'')?` / <a href="${esc(r.fathom)}" target="_blank" rel="noopener">Fathom</a>`:''}</span></div>`).join(''):`<div class="hint">${D.htOk?'No call reports yet':'Could not load recent reports. You can still submit.'}</div>`}</div>`;
+}
+async function htPost(type,data){
+  if(!lead()){const j=await work({method:'POST',body:JSON.stringify({action:'ht_'+type,data})});if(!j.ok)throw new Error(j.error||'failed');return j;}
+  const r=await call(HTR,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:'',type,data})});const j=await r.json();
+  if(!j.ok)throw new Error(j.error||'failed');return j;
+}
+async function htRefresh(){if(!lead())return htMine().catch(()=>{});try{const h=await js(HTR+'?key=&t='+Date.now());if(h&&h.ok){D.ht={call:h.call||[],eod:h.eod||[]};D.htOk=true;}}catch(e){}}
+async function submitCall(saving){
+  const d={leadName:T('ht-ln'),leadEmail:T('ht-em'),dealClosed:T('ht-dc'),closerName:T('ht-cl'),setterName:T('ht-st'),source:T('ht-src'),date:T('ht-d'),callType:T('ht-ct'),offerMade:T('ht-om'),score:T('ht-sq'),objection:T('ht-ob'),notes:T('ht-no'),cash:T('ht-cash').replace(/[^\d.]/g,''),nextStep:T('ht-ns'),followUp:T('ht-fu'),fathom:T('ht-fa')};
+  for(const[k,id,l]of[['leadName','ht-ln','Lead name'],['leadEmail','ht-em','Lead email'],['date','ht-d','Date call taken'],['notes','ht-no','Additional notes'],['nextStep','ht-ns','Next step'],['fathom','ht-fa','Fathom link']])if(!d[k])return need(id,'"'+l+'" is required');
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.leadEmail))return need('ht-em','Lead email does not look right');
+  if(!/^https?:\/\//i.test(d.fathom))return need('ht-fa','Fathom link should start with https://');
+  saving();const j=await htPost('call',d);
+  await htRefresh();done=j.message?j.message:j.lead?'Call report saved for '+d.leadName+', and added to the lead in Close.':'Call report saved for '+d.leadName+'. No Close lead was found for that email.';
+  draw();scrollTo({top:0,behavior:'smooth'});
+}
+function htForm(){
+  const rec=D.ht.eod.slice(-8).reverse();
+  return`<div class="card"><h2>Closer EOD</h2><div class="sub">One per closer at the end of each day.</div><div class="f">
+  ${g('g2',inp('Date','he-d',td(),{type:'date'}),lead()?sel('Closer','he-cl','Saad',htClosers()):fixed('he-cl',me))}
+  ${g('g4',num('Calls on calendar','he-bk','0'),num('Calls showed','he-sh','0'),num('No-shows','he-ns','0'),num('Rescheduled','he-rs','0'))}
+  ${g('g4',num('Offers made','he-of','0'),num('Closes','he-cs','0'),num('Deposits','he-dp','0'),num('Follow-ups booked','he-fu','0'))}
+  ${g('g2 n2',num('Cash collected (USD)','he-cash','0'),num('Contract value (USD)','he-cv','0'))}
+  ${area('Wins / what went well','he-w')}${area('Blockers / what to fix','he-b')}
+  <button class="btn" type="button" id="send">Submit Closer EOD</button></div></div>
+  <div class="card"><h2 style="font-size:17px">Recent Closer EODs</h2><div class="hint">Message leadership to fix one.</div>${rec.length?rec.map(r=>`<div class="rr"><b>${esc(nice(normDate(r.date)))} - ${esc(r.closerName)}</b><span>On calendar ${esc(r.booked)} / Showed ${esc(r.showed)} / Offers ${esc(r.offers)} / Closes ${esc(r.closes)} / Cash ${esc(r.cash)}</span></div>`).join(''):`<div class="hint">${D.htOk?'No closer EODs yet':'Could not load recent reports. You can still submit.'}</div>`}</div>`;
+}
+async function submitHt(saving){
+  const n=id=>T(id).replace(/[^\d.]/g,'')||'0';
+  const d={date:T('he-d'),closerName:T('he-cl'),booked:n('he-bk'),showed:n('he-sh'),noShows:n('he-ns'),rescheduled:n('he-rs'),offers:n('he-of'),closes:n('he-cs'),deposits:n('he-dp'),followUps:n('he-fu'),cash:n('he-cash'),contract:n('he-cv'),wins:T('he-w'),blockers:T('he-b')};
+  if(!d.date||!d.closerName)return need('he-d','Date and closer are required');
+  if(+d.showed>+d.booked)return need('he-sh','Calls showed cannot be more than calls on calendar');
+  if(+d.closes>+d.offers)return need('he-cs','Closes cannot be more than offers made');
+  if(!await review('Submit this Closer EOD?',d.date,[['Closer',d.closerName],['Calls on calendar',d.booked],['Showed',d.showed],['No-shows',d.noShows],['Rescheduled',d.rescheduled],['Offers',d.offers],['Closes',d.closes],['Deposits',d.deposits],['Cash collected (USD)',d.cash],['Contract value (USD)',d.contract]]))return;
+  saving();await htPost('eod',d);await htRefresh();done='Closer EOD saved for '+d.closerName+', '+nice(d.date)+'.';
+  draw();scrollTo({top:0,behavior:'smooth'});
+}
+
+// ---------- check before sending ----------
+function review(title,date,rows){return new Promise(res=>{
+  const t=td(),off=date!==t,w=document.createElement('div');w.id='ov';
+  w.innerHTML=`<div class="p" role="dialog" aria-modal="true"><h3>${esc(title)}</h3><div class="hint" style="margin:0">Report date</div><div class="d${off?' off':''}">${esc(nice(date))}</div>${off?`<div class="msg warn" style="margin-bottom:14px">This isn't today's shift day (${esc(nice(t))}). Is that right?</div>`:''}${rows.map(([k,v])=>`<div class="k"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}<div class="a"><button type="button" class="ghost" data-a="0">Go back and edit</button><button type="button" class="btn" data-a="1">Confirm and submit</button></div></div>`;
+  w.addEventListener('click',e=>{const a=e.target.getAttribute('data-a');if(a!==null){w.remove();res(a==='1');}});
+  document.body.appendChild(w);w.querySelector('[data-a="1"]').focus();});}
+
+if(tok&&role!=='leadership'&&!me)clearSess();   // an old shared password login has no name on it
+if(tok&&role){$('door').classList.add('hide');start();}else showDoor('');
+})();
+</script>
+</body>
+</html>
