@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&family=IBM+Plex+Mono:wght@400;600&display=swap">
 <style>
-/* Brand: same as the closer site (/command-center/v2/) - dark background, white text, ONE accent (green #32d09f). Flat, no gradients, square cards, round tabs. */
+/* Brand: same as the closer site (/command-center/) - dark background, white text, ONE accent (green #32d09f). Flat, no gradients, square cards, round tabs. */
 :root{--bg:#0a0a0a;--bg2:#111111;--card:#181818;--card2:#1d1d1d;--line:#2c2c2c;--line2:#3d3d3d;--txt:#ffffff;--dim:#bdbdbd;--mut:#8a8a8a;--acc:#32d09f;--ink:#04140f;
 --pen:#e2e2e2;--no:#707070;--track:#262626;
 --display:'Archivo',Arial,sans-serif;--mono:'IBM Plex Mono',Menlo,monospace;--ease:cubic-bezier(.2,.8,.2,1)}
@@ -349,7 +349,7 @@ button.st{background:transparent;color:var(--dim);cursor:pointer}button.st.okl{c
 (function(){
 'use strict';
 var API='https://blake-discord-relay.vercel.app/api/cc2';
-var BASE='/command-center/v2/',HQ=BASE+'hq/';
+var BASE='/command-center/',HQ=BASE+'hq/';
 var K='cc2_session';
 var TABS=['overview','closers','payouts','constraints','verification','more'];
 var OLD={eoc:'more/forms',eod:'more/forms',agreement:'more/forms'};   // links from the old Command Center
@@ -479,7 +479,7 @@ function moveInd(){var b=document.querySelector('#tabs button.on');if(b&&b.offse
 function cacheKey(k){var s=sess();return 'cc2_hq_'+(s?mySlug(s):'')+'_'+k;}
 function fromCache(k){try{var c=JSON.parse(sessionStorage.getItem(cacheKey(k))||'null');if(c&&c.data){S.data[k]=c.data;S.at[k]=c.at;return true;}}catch(e){}return false;}
 function openTab(){
-  var h=(location.hash||'').replace('#','').split('/');if(OLD[h[0]])h=OLD[h[0]].split('/');
+  var h=(location.hash||'').replace('#','').split('/');if(OLD[h[0]]){window.CC_FORM={eoc:'call',eod:'eod',agreement:'agr'}[h[0]];h=OLD[h[0]].split('/');}
   var t=h[0];if(TABS.indexOf(t)<0)t='overview';S.tab=t;
   Array.prototype.forEach.call(document.querySelectorAll('#tabs button'),function(b){b.classList.toggle('on',b.getAttribute('data-tab')===t);});
   moveInd();
@@ -495,7 +495,7 @@ function openMore(p){
   if(window.HQMore){window.HQMore.open(p);return;}
   $('body').className='';$('body').innerHTML='<div class="skg"><div class="sk" style="height:90px"></div><div class="sk" style="height:220px"></div></div>';$('foot').textContent='';
   if(S.moreJs)return;S.moreJs=true;
-  var x=document.createElement('script');x.src=HQ+'more.js?v=2';
+  var x=document.createElement('script');x.src=HQ+'more.js?v=3';
   x.onload=function(){if(S.tab==='more')openTab();};
   x.onerror=function(){S.moreJs=false;x.remove();if(S.tab==='more')$('body').innerHTML='<div class="skel">Could not load this part. Tap More to try again.</div>';};
   document.head.appendChild(x);
