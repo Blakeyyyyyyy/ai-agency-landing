@@ -549,9 +549,16 @@ function foot(k){
   var m=Math.round((Date.now()-Date.parse(S.at[k]))/60000),ago=m<90?m+' minutes':Math.round(m/60)+' hours';
   $('foot').textContent='Updated '+new Date(S.at[k]).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+(isOld(k)?' ('+ago+' ago, '+(S.fail[k]||S.tries[k]>3?'the last refresh did not go through, trying again':'getting new numbers now')+')':'')+' · refreshes every 2 minutes · leadership only';
 }
-function perBar(d){
+// Screenshot card: its own file (/command-center/shot.js), fetched the first time the button is pressed
+function openShot(btn,per){
+  var go=function(){window.CCShot.open({api:API,as:urlSlug(),per:per,token:function(){var s=sess();return s?s.token:'';},expired:function(){window.HQX.expired();}});};
+  if(window.CCShot)return go();
+  btn.disabled=true;var j=document.createElement('script');j.src='/command-center/shot.js';
+  j.onload=function(){btn.disabled=false;go();};j.onerror=function(){btn.disabled=false;btn.textContent='Could not open, try again';j.remove();};document.head.appendChild(j);
+}
+function perBar(d,shot){
   return '<div class="bar2"><div class="pills per" role="tablist">'+PERS.map(function(x){return '<button type="button" data-per="'+x[0]+'" class="'+(S.per===x[0]?'on':'')+'">'+x[1]+'</button>';}).join('')+'</div>'+
-    '<span class="mono" style="font-size:11px;color:var(--mut)">'+(d?esc(d.from===d.to?prettyDay(d.from):shortDay(d.from)+' to '+shortDay(d.to)):'')+'</span></div>';
+    '<span class="mono" style="font-size:11px;color:var(--mut)">'+(d?esc(d.from===d.to?prettyDay(d.from):shortDay(d.from)+' to '+shortDay(d.to)):'')+'</span>'+(shot?'<button class="btn" type="button" data-shot style="border-radius:999px">Screenshot</button>':'')+'</div>';
 }
 
 // ---------- charts ----------
@@ -671,7 +678,7 @@ function missing(d){return d.missing&&d.missing.length?'<div class="note">Missin
 // ---------- tabs ----------
 function vOverview(d){
   var T=d.totals,good=T.roas!=null&&T.roas>=2.2,nd=d.series.length;
-  var h=perBar(d)+'<div class="hero"><div><div class="hi">'+esc(d.label)+' · revenue made</div>'+
+  var h=perBar(d,true)+'<div class="hero"><div><div class="hi">'+esc(d.label)+' · revenue made</div>'+
     '<div class="num acc">'+cu('o_rev_'+d.p,T.revenue,'money')+'</div>'+
     '<div class="sub"><b>'+pl(T.sales,'sale')+'</b> logged'+(nd>1?' · '+money(T.revenue/nd)+' a day':'')+'</div></div>'+
     '<div class="side"><div class="stat"><div class="k">Cash collected</div><div class="v">'+cu('o_cash_'+d.p,T.cash,'money')+'</div><div class="s">Base44 verified</div></div>'+
@@ -1052,6 +1059,7 @@ root.addEventListener('focusout',function(){clearHov();hideTip();});
 root.addEventListener('click',function(e){
   var el;
   if((el=e.target.closest('[data-dx]'))||e.target.id==='drawer'){closeDrawer();return;}
+  if((el=e.target.closest('[data-shot]'))){openShot(el,/^(today|week|month)$/.test(S.per)?S.per:'today');return;}
   if((el=e.target.closest('[data-pm]'))){if(S.pay&&!S.pay.busy){S.pay.mode=el.getAttribute('data-pm');S.pay.msg='';S.pay.bad=false;paintPay();$('drawerIn').scrollTop=0;}return;}
   if((el=e.target.closest('[data-mark]'))){openPay(el.getAttribute('data-mark'),'paid');return;}
   if((el=e.target.closest('[data-pay]'))){openPay(el.getAttribute('data-pay'));return;}

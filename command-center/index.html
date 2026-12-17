@@ -577,9 +577,17 @@ function skeleton(t){
 }
 
 // ---------- tabs ----------
+// Screenshot card: its own file (/command-center/shot.js), fetched the first time the button is pressed
+function openShot(btn,per){
+  var go=function(){window.CCShot.open({api:API,as:urlSlug(),per:per,token:function(){var s=sess();return s?s.token:'';},expired:logout});};
+  if(window.CCShot)return go();
+  btn.disabled=true;var j=document.createElement('script');j.src='/command-center/shot.js';
+  j.onload=function(){btn.disabled=false;go();};j.onerror=function(){btn.disabled=false;btn.textContent='Could not open, try again';j.remove();};document.head.appendChild(j);
+}
+var SHOT='<div style="display:flex;justify-content:flex-end;margin-bottom:12px"><button class="btn" type="button" data-shot>Screenshot</button></div>';
 function vToday(v){
   var t=v.today,s=sess(),first=(s&&s.viewing)||v.name,name=esc(String(first).split(' ')[0]),nx=v.next||{};
-  var h='<div class="hero"><div><div class="hi">'+esc(prettyDay(v.shiftDay))+' shift · '+name+'</div>'+
+  var h=SHOT+'<div class="hero"><div><div class="hi">'+esc(prettyDay(v.shiftDay))+' shift · '+name+'</div>'+
     '<div class="num">'+cu('sales',t.sales)+'<small>sale'+(t.sales===1?'':'s')+' today</small></div>'+
     '<div class="sub"><b>'+esc(nx.text||'')+'.</b></div>';
   if(nx.at&&nx.more!=null&&nx.at<=30){
@@ -624,7 +632,7 @@ function vLeads(v){
 function vCommission(v){
   var m=v.money,tw=m.thisWeek,bon=(m.bonuses||[]).reduce(function(a,b){return a+b.amount;},0),today=v.shiftDay;
   var P=S.pay,owed=P?P.totalOwed:null;
-  var h='<div class="hero"><div><div class="hi">Owed to you · verified after payout</div><div class="num acc">'+(owed==null?'<span>-</span>':cu('owed',owed,'money'))+'</div>'+
+  var h=SHOT+'<div class="hero"><div><div class="hi">Owed to you · verified after payout</div><div class="num acc">'+(owed==null?'<span>-</span>':cu('owed',owed,'money'))+'</div>'+
     '<div class="sub">'+(owed?'Base44 verified more of your sales after those weeks were paid. <b>It gets added to a payout.</b>':owed===0?'Nothing owed. Every paid week is fully paid.':'Loading your pay...')+'</div></div>'+
     '<div class="side"><div class="stat"><div class="k">Verified this week</div><div class="v">'+cu('wver',tw.verified,'money')+'</div><div class="s">'+pl(tw.sales,'sale')+' logged</div></div>'+
     '<div class="stat"><div class="k">Pending</div><div class="v">'+cu('wpen',tw.pending,'money')+'</div><div class="s">waiting on Base44</div></div></div></div>'+payCard();
@@ -991,6 +999,7 @@ function render(){
   S.seen[t]=true;S.lastTab=t;S.shown=t;
   $('foot').textContent='Updated '+new Date(S.at[t]).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})+' · refreshes every 2 minutes · only your own numbers are shown';
   Array.prototype.forEach.call(document.querySelectorAll('[data-vf]'),function(b){b.onclick=function(){S.vf=b.getAttribute('data-vf');render();};});
+  var sb=body.querySelector('[data-shot]');if(sb)sb.onclick=function(){openShot(sb,t==='commission'?'week':'today');};
   bindNew(t);preload();
   if($('vMore'))$('vMore').onclick=function(){S.vAll=!S.vAll;render();};
   if($('lMore'))$('lMore').onclick=function(){S.lAll=!S.lAll;render();};
