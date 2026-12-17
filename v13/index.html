@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="en">
+<head>
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/favicon-512.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta charset="utf-8">
+<script>
+window.LP_VERSION='v13';
+// Live domain only. Netlify deploy previews (and any other host) skip the pixel, Cortana and event logging.
+window.LP_LIVE=/(^|\.)theaiagencybuilder\.com$/i.test(location.hostname);
+(function(){
+  // Same paid A/B tag as /go (test ended 24 Oct, everyone is A), so these leads still count in the existing paid reports.
+  var KEY='ab_paid';
+  document.cookie=KEY+'=A; path=/; max-age='+(30*86400)+'; SameSite=Lax';
+  try{ localStorage.setItem(KEY,'A'); }catch(e){}
+  window.AB={test:'paid',variant:'A'};
+  // Page split: remember this version so a later visit to /go keeps the same page.
+  document.cookie='lp_split='+window.LP_VERSION+'; path=/; max-age='+(30*86400)+'; SameSite=Lax';
+  try{ localStorage.setItem('lp_split',window.LP_VERSION); }catch(e){}
+})();
+</script>
+<!-- Meta Pixel: same loader as /go (id + on/off from the relay's pixel-config), live domain only. -->
+<script>
+if(window.LP_LIVE){
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fetch('https://blake-discord-relay.vercel.app/api/pixel-config').then(function(r){return r.json()}).then(function(d){
+  if(!d.pixelId) return;
+  fbq('init', d.pixelId);
+  fbq('track', 'PageView', {ab_test:window.AB&&AB.test, ab_variant:window.AB&&AB.variant, page_version:window.LP_VERSION});
+}).catch(function(){});
+}
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free AI Agency Course + Your Own Jarvis</title>
+<meta name="description" content="Build your own Jarvis, the AI that runs an entire agency for you. The full course is free.">
+<meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://theaiagencybuilder.com/v13/">
+<meta property="og:title" content="Free AI Agency Course + Your Own Jarvis AI">
+<meta property="og:description" content="Get your own AI Super Agent that finds your leads, builds the services you sell, and helps you close them. Plus the full course, free.">
+<meta property="og:image" content="https://theaiagencybuilder.com/vsl/poster.jpg">
+<meta property="og:site_name" content="The AI Agency Builder">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="/lp-assets/lp.css">
+<!-- Cortana pixel (as /go), live domain only -->
+<script>if(window.LP_LIVE){var cs=document.createElement('script');cs.async=true;cs.src='https://app.usecortana.ai/api/hub/v1/cmvg29b6a0003na02hp89az20';document.head.appendChild(cs);}</script>
+<style>
+.jpanel{background:#0d1110;border:1px solid #23302b;border-radius:16px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+.jhead{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #1f2a26;font-family:var(--mono);font-size:.74rem;letter-spacing:.12em;color:#fff}
+.jhead .dim{color:#6f7d78}.jhead .logo{font-size:.7rem}
+.jhead .live{margin-left:auto;display:flex;align-items:center;gap:6px;color:var(--green)}
+.jhead .live i{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green);animation:blink 1.4s infinite}
+@keyframes blink{50%{opacity:.35}}
+.jbody{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;padding:18px}
+.jfrom{font-family:var(--mono);font-size:.68rem;letter-spacing:.14em;color:#6f7d78;text-transform:uppercase;margin-bottom:12px}
+.jme{font-size:1.25rem;font-weight:800;line-height:1.3;margin-bottom:14px}
+.jai{color:var(--dim);font-size:.98rem;margin-bottom:8px;display:flex;gap:14px}
+.jme small,.jai small{display:block;font-family:var(--mono);font-size:.64rem;letter-spacing:.14em;color:#6f7d78;min-width:56px;padding-top:4px}
+.jme small{margin-bottom:4px}
+.jmissions{background:#0a0d0c;border:1px solid #1f2a26;border-radius:12px;padding:14px}
+.jmhead{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;color:#6f7d78;margin-bottom:12px}
+.jm{display:grid;grid-template-columns:1fr auto;gap:4px 10px;margin-bottom:14px;font-family:var(--mono);font-size:.7rem}
+.jm b{letter-spacing:.08em}.jm span{color:var(--green)}
+.jm em{grid-column:1/-1;height:6px;border-radius:3px;background:repeating-linear-gradient(90deg,var(--green) 0 14px,transparent 14px 18px)}
+@media(max-width:760px){.jbody{grid-template-columns:1fr}.jme{font-size:1.08rem}}
+
+.svis{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#0d0d0d;aspect-ratio:16/11}
+.svis img{width:100%;height:calc(100% - 29px);object-fit:cover}
+.svis .stag{position:absolute;left:10px;bottom:10px;background:rgba(0,0,0,.7);border:1px solid rgba(50,208,159,.35);color:var(--green);font-family:var(--mono);font-size:.62rem;letter-spacing:.06em;padding:3px 8px;border-radius:99px}
+.svis.ph{display:flex;align-items:center;justify-content:center;background:radial-gradient(70% 70% at 50% 30%,rgba(50,208,159,.12),#0d0d0d 70%)}
+.phc{text-align:center;color:var(--green)}
+.phc .phi{width:54px;height:54px;border-radius:50%;border:1px solid rgba(50,208,159,.4);display:inline-flex;align-items:center;justify-content:center;margin-bottom:10px}
+.phc .phi svg{width:22px;height:22px}
+.phc b{display:block;color:#fff;font-size:1rem;margin-bottom:8px}
+.phc ul{list-style:none;font-size:.8rem;color:var(--dim);font-family:var(--mono)}
+.phc li{padding:2px 0}
+.svis.mk img.w,.svis.mk img.t{height:100%;object-fit:cover}
+.svis.mk .t{display:none}
+.svis.mk .stag{left:auto;right:10px}
+.svcmini .svis.mk .w{display:none}.svcmini .svis.mk .t{display:block}
+
+.top{background:radial-gradient(70% 90% at 75% 0%,rgba(50,208,159,.13),transparent 60%),#070908;border-bottom:1px solid var(--line)}
+.top .wrap{padding-top:26px;padding-bottom:54px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:56px}
+.main{min-width:0}
+.layout>*{min-width:0}
+.top h1{font-size:clamp(2rem,4vw,3rem);margin:34px 0 16px;max-width:640px}
+.top .sub{color:var(--dim);font-size:1.08rem;max-width:600px}
+.meta{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:20px;font-size:.88rem;color:var(--dim)}
+.meta span{display:inline-flex;gap:8px;align-items:center}
+.meta span::before{content:'';width:6px;height:6px;border-radius:2px;background:var(--green)}
+.side{position:relative}
+.sidecard{position:sticky;top:20px;margin-top:-210px;background:#141414;border:1px solid #2e2e2e;border-radius:18px;overflow:hidden;box-shadow:0 30px 60px rgba(0,0,0,.5);z-index:5}
+.sidecard .vsl{border:0;border-radius:0}
+.sidein{padding:18px 20px}
+.free{font-size:2rem;font-weight:900;color:var(--green);line-height:1;margin-bottom:14px}
+.callnote{display:flex;gap:10px;align-items:flex-start;background:rgba(50,208,159,.08);border:1px solid rgba(50,208,159,.25);border-radius:12px;padding:11px 13px;margin-top:12px;color:var(--dim);font-size:.85rem;line-height:1.45}
+.callnote span{color:var(--green);flex:0 0 18px;padding-top:2px}
+.incl{margin-top:16px}.incl b{font-size:.92rem}
+.incl ul{list-style:none;margin-top:8px}
+.incl li{font-size:.88rem;color:var(--dim);padding:4px 0 4px 24px;position:relative}
+.incl li::before{content:'';position:absolute;left:0;top:7px;width:16px;height:16px;border-radius:50%;background:rgba(50,208,159,.16) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.3l2.6 2.5L12 5.4' fill='none' stroke='%2332d09f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat}
+.by{display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);padding:14px 20px;background:#101010}
+.by img{width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid var(--green)}
+.by small{display:block;color:var(--mute);font-size:.78rem;line-height:1.3}.by b{font-size:.92rem}
+.block{padding:56px 0 0}
+.block h2{font-size:clamp(1.55rem,3vw,2rem)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.box h3{font-size:1.05rem;margin:14px 0 4px}.box p{color:var(--mute);font-size:.9rem}
+.parts{display:grid;grid-template-columns:1fr 1fr;gap:10px 26px;background:#101010;border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:12px}
+.parts div{display:flex;gap:12px;font-size:.92rem;font-weight:700}
+.parts i{font-style:normal;font-family:var(--mono);color:var(--green);font-size:.8rem;padding-top:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.svcmini{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.svcmini .svis{aspect-ratio:3/4}
+.svcmini .svis img{height:calc(100% - 29px)}
+.svcmini .phc b{font-size:.72rem}.svcmini .phc ul{display:none}.svcmini .phc .phi{width:38px;height:38px}
+.svcmini .stag{display:none}
+.commimg{border-radius:14px;overflow:hidden;border:1px solid var(--line);aspect-ratio:4/3;background:#fff}
+.commimg img{width:100%;height:100%;object-fit:cover;object-position:top}
+.findrow{display:grid;grid-template-columns:220px 1fr;gap:18px;margin-top:22px;align-items:start}
+.findrow .demo-video{aspect-ratio:9/16}
+.chan{background:#0d1110;border:1px solid #23302b;border-radius:16px;padding:16px 18px}
+.chan .jhead{padding:0 0 12px;border:0}
+.chan h3{font-size:1.02rem;display:flex;gap:10px;align-items:center;margin-top:12px}
+.chan h3::before{content:'';width:7px;height:7px;border-radius:2px;background:var(--green)}
+.chan p{color:var(--mute);font-size:.88rem;margin:4px 0 0 17px}
+.callout{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-top:16px;color:var(--dim)}
+.sitegrid{background:#0d0d0d;border:1px solid var(--line);border-radius:18px;padding:16px 0;margin-top:22px;overflow:hidden}
+.acc details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:8px}
+.acc summary{cursor:pointer;list-style:none;display:flex;gap:12px;align-items:center;font-weight:800;font-size:.95rem}
+.acc summary::-webkit-details-marker{display:none}
+.acc summary::before{content:'\203A';color:var(--green);font-size:1.3rem;line-height:1;transition:transform .2s;width:12px}
+.acc details[open] summary::before{transform:rotate(90deg)}
+.acc summary em{margin-left:auto;font-style:normal;color:var(--green);font-size:.82rem}
+.acc details p{color:var(--dim);font-size:.9rem;margin:8px 0 0 24px}
+.accbar{display:flex;justify-content:space-between;color:var(--mute);font-size:.85rem;margin:6px 0 12px}
+.accbar a{color:var(--green);cursor:pointer}
+.acctotal{display:flex;justify-content:space-between;align-items:flex-end;background:#0f1412;border:1px solid rgba(50,208,159,.28);border-radius:12px;padding:14px 16px}
+.acctotal small{display:block;color:var(--mute);font-size:.8rem}
+.acctotal b{font-size:2rem;color:var(--green);line-height:1}
+.tfeat{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:20px;align-items:center}
+.tfeat .money{color:var(--green);font-size:1.8rem;font-weight:900;line-height:1.1}
+.tfeat blockquote{color:var(--dim);margin:10px 0 8px}
+.tgrid2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:22px}
+.tgrid2 .tcard.port{max-width:220px}
+.tgrid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:16px;margin-top:20px;align-items:stretch}
+.tbig{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column}
+.tbig .tcard{width:100%;max-width:270px;margin:0 auto}
+.tbig .who{margin-top:12px;padding:0 4px}.tbig .money{color:var(--green);font-size:1.45rem;font-weight:900;line-height:1.15}
+.tbig blockquote{color:var(--dim);margin:10px 0 0;font-size:.92rem}
+.tlist{display:grid;gap:12px;grid-auto-rows:1fr}
+.trow{display:grid;grid-template-columns:170px 1fr;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px}
+.trow .tname{margin:0}.trow .tname span{color:var(--green);font-weight:700;font-size:.84rem}
+.tname{margin-top:8px}.tname b{display:block}.tname span{color:var(--mute);font-size:.85rem}
+.req{list-style:none;margin-top:14px}.req li{display:flex;padding:6px 0;color:var(--dim)}
+.not3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.not3 div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.not3 .x{color:#ff8a7a}.not3 b{display:block;margin:8px 0 4px;line-height:1.3}.not3 span{color:var(--mute);font-size:.86rem}
+.okbox{display:flex;gap:12px;background:rgba(50,208,159,.08);border:1px solid rgba(50,208,159,.25);border-radius:14px;padding:16px 18px;margin-top:12px;font-weight:800}
+.wall{columns:2 240px;column-gap:16px;margin-top:20px}
+.instr{display:grid;grid-template-columns:200px 1fr;gap:24px;margin-top:18px}
+.instr img{border-radius:14px;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 30%;border:1px solid var(--line)}
+.instr .role{color:var(--green);font-size:.88rem}
+.instr h3{font-size:1.15rem;margin:12px 0 8px}.instr p{color:var(--dim);font-size:.94rem;margin-bottom:10px}
+.num3{margin-top:16px}.num3 div{display:flex;gap:16px;margin-bottom:14px;color:var(--mute)}
+.num3 i{font-style:normal;font-family:var(--mono);color:var(--green);font-weight:600}.num3 b{color:#fff}
+.who2{display:flex;align-items:center;gap:12px;margin-top:8px}.who2 img{width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid var(--green)}
+.who2 b{display:block;line-height:1.2}.who2 span{font-size:.82rem;color:var(--mute)}
+.endcard{display:grid;grid-template-columns:1fr 1fr;border-radius:18px;overflow:hidden;border:1px solid var(--line);margin-top:56px}
+.endcard .l{background:#111;padding:26px;display:flex;flex-direction:column;justify-content:space-between;gap:40px}
+.endcard q{font-size:1.15rem;font-weight:800;quotes:"\201C" "\201D"}
+.endcard .l small{display:block;color:var(--mute);margin-top:6px}
+.endcard h2{font-size:1.8rem}
+.endcard .l p{color:var(--dim);margin:8px 0 14px;font-size:.95rem}
+.endcard .ticks{justify-content:flex-start;flex-direction:column;gap:8px}
+.endcard video{width:100%;height:100%;object-fit:cover}
+@media(max-width:1000px){
+  .layout{grid-template-columns:1fr;gap:0}
+  .side{order:-1}
+  .sidecard{position:static;margin:0 0 10px}
+  .top .wrap{padding-bottom:30px}
+}
+@media(max-width:640px){
+  .parts,.two,.findrow,.tfeat,.tgrid2,.tgrid,.not3,.instr,.endcard{grid-template-columns:1fr}
+  .tlist{grid-auto-rows:auto}
+  .tbig .tcard{max-width:340px}
+  .findrow .demo-video{max-width:300px;margin:0 auto}
+  .instr img{max-width:260px}
+  .tgrid2 .tcard.port{max-width:none}
+}
+</style>
+</head>
+<body>
+
+<div class="top"><div class="wrap">
+  <a class="logo" href="#top" id="top"><span class="chip">AI</span> AGENCY</a>
+  <div class="layout"><div class="main">
+    <h1>Get The <em>$5,500 AI Agency Course</em> Plus Your Own Jarvis AI, Free</h1>
+    <p class="sub">The full AI Agency course, your own Jarvis AI and 3 ready to sell AI services, free. My team calls you to build your Jarvis with you, live.</p>
+    <div class="meta"><span>6 parts</span><span>3 ready to sell AI services</span><span>The private community</span></div>
+  </div><div></div></div>
+</div></div>
+<div id="stickymark"></div>
+
+<div class="wrap"><div class="layout">
+<div class="main">
+
+  <div class="block" style="padding-top:44px">
+    <h2>What You'll Get</h2>
+    <div class="box" style="margin-top:16px">
+      <div class="jpanel">
+  <div class="jhead"><span class="logo"><span class="chip">AI</span></span> JARVIS <span class="dim">COMMAND &middot; LIVE CHANNEL</span><span class="live"><i></i>WORKING</span></div>
+  <div class="jbody">
+    <div class="jchat">
+      <div class="jfrom">From Blake's demo</div>
+      <div class="jme"><small>BLAKE</small>Check the email that I sent you, build a new website for them.</div>
+      <div class="jai"><small>JARVIS</small>Certainly sir, I'll get started.</div>
+      <div class="jai"><small>JARVIS</small>Done. Website. Receptionist. Booking system.</div>
+      <div class="jai"><small>JARVIS</small>Sent, sir.</div>
+    </div>
+    <div class="jmissions">
+      <div class="jmhead">JARVIS &middot; LIVE CHANNEL</div>
+      <div class="jm"><b>WEBSITE</b><span>MISSION COMPLETE</span><em></em></div>
+      <div class="jm"><b>RECEPTIONIST</b><span>MISSION COMPLETE</span><em></em></div>
+      <div class="jm"><b>BOOKING SYSTEM</b><span>MISSION COMPLETE</span><em></em></div>
+    </div>
+  </div>
+</div>
+      <h3>Your own AI Super Agent (Jarvis)</h3>
+      <p>Built with you. The AI cofounder that finds your leads, builds your services, and helps you sell.</p>
+      <div class="parts"><div><i>01</i>Build your own AI Super Agent (Jarvis)</div><div><i>02</i>The full AI Agency course, zero to your first paying client</div><div><i>03</i>Service one: AI websites</div><div><i>04</i>Service two: an AI receptionist</div><div><i>05</i>Service three: property video walkthroughs</div><div><i>06</i>The private community</div></div>
+      <h3>The full AI Agency course</h3>
+      <p>The exact path from zero to your first paying client.</p>
+    </div>
+    <div class="two">
+      <div class="box"><div class="svcmini"><div class="svis"><div class="chrome"><i></i><i></i><i></i></div><img src="/lp-assets/service-website.jpg" alt="A landscaping website Jarvis built, on Blake's laptop" loading="lazy"><span class="stag">Built by Jarvis, from Blake's demo</span></div><div class="svis mk"><img class="w" src="/lp-assets/svc-receptionist.webp" alt="Example: Jarvis AI receptionist answering an after-hours call for a local plumber and booking the job" loading="lazy"><img class="t" src="/lp-assets/svc-receptionist-tall.webp" alt="Example: Jarvis AI receptionist booking a job on a call" loading="lazy"><span class="stag">Example</span></div><div class="svis mk"><img class="w" src="/lp-assets/svc-property.webp" alt="Example: a 360 degree property video tour for a real estate listing" loading="lazy"><img class="t" src="/lp-assets/svc-property-tall.webp" alt="Example: a 360 degree property tour" loading="lazy"><span class="stag">Example</span></div></div><h3>3 ready to sell AI services</h3><p>AI websites, an AI receptionist, and property video walkthroughs. Real things businesses pay for.</p></div>
+      <div class="box"><div class="commimg"><img src="/lp-assets/community.jpg" alt="A real post in The AI Agency Builder community" loading="lazy"></div><h3>The private community</h3><p>Get unstuck fast and win alongside people doing the exact same thing.</p></div>
+    </div>
+  </div>
+
+  <div class="block">
+    <h2>Jarvis Finds The Businesses And Builds What You Sell Them</h2>
+    <p class="lead">Last night while I was asleep, Jarvis went and found me a whole list of local businesses that are all missing something they'd happily pay for. I didn't even lift a finger.</p>
+    <div class="findrow">
+      <div><div class="demo-video">
+  <video src="/lp-assets/jarvis-builds-a-website.mp4" poster="/lp-assets/jarvis-builds-a-website.jpg" playsinline preload="metadata" aria-label="Jarvis builds a website in 30 seconds, from Blake's own setup"></video>
+  <button class="vt-play" type="button" aria-label="Play video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="#04140f"/></svg></button>
+</div><div class="note" style="margin-top:8px">A demo of Blake's own setup. Results not typical.</div></div>
+      <div class="chan">
+        <div class="jhead">JARVIS <span class="dim">&middot; LIVE CHANNEL</span><span class="live"><i></i>WORKING</span></div>
+        <h3>Jarvis finds you the businesses</h3><p>Not Googling plumbers for six hours. He builds you a fresh list every single night while you're asleep: local businesses missing something they'd happily pay for.</p>
+        <h3>Jarvis builds the thing you sell them</h3><p>Like an AI receptionist that answers their phones and books the jobs, so they stop losing money every time nobody picks up. He builds it in front of you, in minutes.</p>
+        <h3>Jarvis builds the demo</h3><p>Before you ever talk to a business, Jarvis builds them a working version with their name on it. You don't pitch anything, you show them what's already built.</p>
+      </div>
+    </div>
+    <div class="callout">What Jarvis won't do is talk to the business owner. You do that bit yourself, and that's the only thing between you and getting paid.</div>
+  </div>
+
+  <div class="block">
+    <h2>Walk Into The Call With The Website Already Built</h2>
+    <p class="lead">12 premium sites your clients haven't seen before, each with working forms, tools and scroll effects. Your Jarvis builds one for any local business.</p>
+    <div class="sitegrid"><div class="marquee"><div class="mtrack"><div class="site"><div class="chrome"><i></i><i></i><i></i></div><img src="/lp-assets/sites/landscape-desk.webp" alt="" decoding="async"></div><div class="site"><div class="chrome"><i></i><i></i><i></i></div><img src="/lp-assets/sites/medspa-desk.webp" alt="" decoding="async"></div><div class="site"><div class="chrome"><i></i><i></i><i></i></div><img src="/lp-assets/sites/auto-desk.webp" alt="" decoding="async"></div><div class="site"><div class="chrome"><i></i><i></i><i></i></div><img src="/lp-assets/sites/dental-desk.webp" alt="" decoding="async"></div><div class="site"><div class="chrome"><i></i><i></i><i></i></div><img src="/lp-assets/sites/roofing-desk.webp" alt="" decoding="async"></div><div class="site"><div class="chrome"><i></i><i></i><i></i></div><img src="/lp-assets/sites/gym-desk.webp" alt="" decoding="async"></div><div class="site"><div class="chrome"><i></i><i></i><i></i></div><img src="/lp-assets/sites/landscape-desk.webp" alt="" decoding="async"></div><div class="site"><div class="chrome"><i></i><i></i><i></i></div><img src="/lp-assets/sites/medspa-desk.webp" alt="" decoding="async"></div><div class="site"><div class="chrome"><i></i><i></i><i></i></div><img src="/lp-assets/sites/auto-desk.webp" alt="" decoding="async"></div><div class="site"><div class="chrome"><i></i><i></i><i></i></div><img src="/lp-assets/sites/dental-desk.webp" alt="" decoding="async"></div><div class="site"><div class="chrome"><i></i><i></i><i></i></div><img src="/lp-assets/sites/roofing-desk.webp" alt="" decoding="async"></div><div class="site"><div class="chrome"><i></i><i></i><i></i></div><img src="/lp-assets/sites/gym-desk.webp" alt="" decoding="async"></div></div></div><div class="marquee" style="margin-top:16px"><div class="mtrack rev"><div class="site"><div class="chrome"><i></i><i></i><i></i></div><img src="/lp-assets/sites/agency-desk.webp" alt="" decoding="async"></div><div class="site"><div class="chrome"><i></i><i></i><i></i></div><img src="/lp-assets/sites/hvac-desk.webp" alt="" decoding="async"></div><div class="site"><div class="chrome"><i></i><i></i><i></i></div><img src="/lp-assets/sites/restaurant-desk.webp" alt="" decoding="async"></div><div class="site"><div class="chrome"><i></i><i></i><i></i></div><img src="/lp-assets/sites/listing-desk.webp" alt="" decoding="async"></div><div class="site"><div class="chrome"><i></i><i></i><i></i></div><img src="/lp-assets/sites/realestate-desk.webp" alt="" decoding="async"></div><div class="site"><div class="chrome"><i></i><i></i><i></i></div><img src="/lp-assets/sites/law-desk.webp" alt="" decoding="async"></div><div class="site"><div class="chrome"><i></i><i></i><i></i></div><img src="/lp-assets/sites/agency-desk.webp" alt="" decoding="async"></div><div class="site"><div class="chrome"><i></i><i></i><i></i></div><img src="/lp-assets/sites/hvac-desk.webp" alt="" decoding="async"></div><div class="site"><div class="chrome"><i></i><i></i><i></i></div><img src="/lp-assets/sites/restaurant-desk.webp" alt="" decoding="async"></div><div class="site"><div class="chrome"><i></i><i></i><i></i></div><img src="/lp-assets/sites/listing-desk.webp" alt="" decoding="async"></div><div class="site"><div class="chrome"><i></i><i></i><i></i></div><img src="/lp-assets/sites/realestate-desk.webp" alt="" decoding="async"></div><div class="site"><div class="chrome"><i></i><i></i><i></i></div><img src="/lp-assets/sites/law-desk.webp" alt="" decoding="async"></div></div></div></div>
+  </div>
+
+  <div class="block">
+    <h2>Course Content</h2>
+    <div class="accbar"><span>6 parts &middot; $5,500 total value</span><a id="expandall">Expand all sections</a></div>
+    <div class="acc"><details data-acc2 open><summary>Build your own AI Super Agent (Jarvis)<em>Included</em></summary><p>Built with you. The AI cofounder that finds your leads, builds your services, and helps you sell.</p><p>Copy, paste, done in about 30 minutes. If you can send a text message, you can do this. And it's yours to keep, forever.</p></details><details data-acc2><summary>The full AI Agency course, zero to your first paying client<em>Included</em></summary><p>The exact path from zero to your first paying client.</p><p><b>Step one &middot; 30 minutes.</b> First, you build your Jarvis. Copy, paste, done in about 30 minutes. If you can send a text message, you can do this. And it's yours to keep, forever.</p><p><b>Step two &middot; Pick one service.</b> Then Jarvis builds what you sell. Pick one service. Your agent builds the real, working thing businesses already pay good money for, right in front of you. No theory, an actual product.</p><p><b>Step three &middot; Land the client.</b> Then you land your first client. Jarvis finds fresh leads every night while you sleep, preps the call, and hands you exactly what to say. You just show up and close.</p></details><details data-acc2><summary>Service one: AI websites<em>Included</em></summary><p>Premium sites with working forms, built for the business before your first call.</p></details><details data-acc2><summary>Service two: an AI receptionist<em>Included</em></summary><p>It answers their phones and books the jobs, even after hours.</p></details><details data-acc2><summary>Service three: property video walkthroughs<em>Included</em></summary><p>Video tours that sell a listing, for real estate agents.</p></details><details data-acc2><summary>The private community<em>Included</em></summary><p>Get unstuck fast and win alongside people doing the exact same thing.</p></details></div>
+    <div class="acctotal"><div><small>Total value</small><s>$5,500</s></div><div style="text-align:right"><small>Your price</small><b>FREE</b></div></div>
+  </div>
+
+  <div class="block" id="students">
+    <h2>Hear It From Them</h2>
+    <p class="lead">Real people who started with nothing extra, just the course and their own Jarvis.</p>
+    <div class="tgrid">
+      <div class="tbig"><div class="tcard port" data-tmedia="lift4pyhx1" data-tcap="Ash: Blake (on camera) on a call with Ash, her camera off" role="button" tabindex="0" aria-label="Play video: Blake (on camera) on a call with Ash, her camera off" data-aspect="0.5625"><div class="wbox" data-poster-media="lift4pyhx1" data-poster-size="720x1280" style="background:center/cover no-repeat #000"><span class="vt-dur">1:23</span><span class="vt-play" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="#04140f"/></svg></span><span class="vt-label">Blake (on camera) on a call with Ash, her camera off</span></div></div><div class="who"><div class="tname" style="margin:0 0 6px"><b>Ash</b></div><div class="money">$7,700 USD in her first 8 days</div><div class="disclaim">Self reported student results. Individual results vary and are not typical.</div><blockquote>"So far, I&#x27;ve made $7,700 in a week. My day was done before 12 o&#x27;clock, my client invoices were sent, and I had the rest of the afternoon to spend with my kid."</blockquote></div></div>
+      <div class="tlist"><div class="trow"><div class="tcard land" data-tmedia="zxdmzn1j5o" data-tcap="Janardan: first client, closed at a cafe" role="button" tabindex="0" aria-label="Play video" data-aspect="1.7778"><div class="wbox" data-poster-media="zxdmzn1j5o" data-poster-size="1280x720" style="background:center/cover no-repeat #000"><span class="vt-dur">0:42</span><span class="vt-play" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="#04140f"/></svg></span></div></div><div class="tname"><b>Janardan</b><span>First client, closed at a cafe</span></div></div><div class="trow"><div class="tcard land" data-tmedia="8tlq1evctg" data-tcap="Vikram: building his agency around school" role="button" tabindex="0" aria-label="Play video" data-aspect="1.7778"><div class="wbox" data-poster-media="8tlq1evctg" data-poster-size="1280x720" style="background:center/cover no-repeat #000"><span class="vt-dur">0:39</span><span class="vt-play" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="#04140f"/></svg></span></div></div><div class="tname"><b>Vikram</b><span>Building his agency around school</span></div></div><div class="trow"><div class="tcard land" data-tmedia="grg0r2src2" data-tcap="Jordan: halfway in, with his own Jarvis" role="button" tabindex="0" aria-label="Play video" data-aspect="1.7778"><div class="wbox" data-poster-media="grg0r2src2" data-poster-size="1280x720" style="background:center/cover no-repeat #000"><span class="vt-dur">0:34</span><span class="vt-play" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="#04140f"/></svg></span></div></div><div class="tname"><b>Jordan</b><span>Halfway in, with his own Jarvis</span></div></div><div class="trow"><div class="tcard land timg" data-timg="/confirm/assets/ty.jpg" data-alt="Ty Ingleton&#x27;s original message: closed a $1,200 AI receptionist with a monthly retainer" data-tcap="Ty Ingleton: $1,200 AI receptionist + monthly retainer" role="button" tabindex="0" aria-label="Open Ty Ingleton&#x27;s message"><div class="wbox"><img src="/confirm/assets/ty.jpg" alt="Ty Ingleton&#x27;s original message: closed a $1,200 AI receptionist with a monthly retainer" loading="lazy"><span class="vt-dur">Message</span></div></div><div class="tname"><b>Ty Ingleton</b><span>$1,200 AI receptionist + monthly retainer</span></div></div></div>
+    </div>
+  </div>
+
+  <div class="block">
+    <h2>Requirements</h2>
+    <ul class="req"><li class="tick">A laptop, a phone and about 30 minutes to build your Jarvis.</li><li class="tick">If you can copy and paste, you're qualified.</li><li class="tick">No tech skills needed</li></ul>
+  </div>
+
+  <div class="block">
+    <h2>Let Me Be Completely Blunt</h2>
+    <p style="font-weight:800;margin-top:8px">This is not for you if</p>
+    <div class="not3">
+      <div><span class="x"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span><b>You want passive income</b><span>This is a real business. You will talk to real business owners.</span></div>
+      <div><span class="x"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span><b>The platform's monthly cost is a stretch right now</b><span>Go make some money first and come back later. No hard feelings.</span></div>
+      <div><span class="x"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span><b>You want all of it done for you</b><span>Jarvis does most of it, but he doesn't do all of it.</span></div>
+    </div>
+    <div class="okbox"><span class="tick"></span>But if you thought, yeah, that's fair, I can do that, then you're exactly who this is built for.</div>
+  </div>
+
+  <div class="block">
+    <h2>Look What Others Say About Jarvis</h2>
+    <div class="wideshots"><figure class="shot"><figcaption>jacxb<span>$1,500 client + $30/month, 4 days in</span></figcaption><img src="/confirm/assets/proof/jacxb-client.png" alt="jacxb: $1,500 client + $30/month, 4 days in, original message" loading="lazy"></figure><figure class="shot"><figcaption>Ty Ingleton<span>$1,200 AI receptionist + monthly retainer</span></figcaption><img src="/lp-assets/ty-message.jpg" alt="Ty Ingleton: $1,200 AI receptionist + monthly retainer, original message" loading="lazy"></figure><figure class="shot"><figcaption>Leonardo Fernandez<span>Five barber shops booked in</span></figcaption><img src="/confirm/assets/proof/leonardo-barbers.png" alt="Leonardo Fernandez: Five barber shops booked in, original message" loading="lazy"></figure></div><div class="wall"><figure class="shot"><figcaption>Storm<span>EUR 750 in two days</span></figcaption><img src="/confirm/assets/storm.jpg" alt="Storm: EUR 750 in two days, original message" loading="lazy"></figure><figure class="shot"><figcaption>Jacob<span>First client after two days</span></figcaption><img src="/confirm/assets/jacob.jpg" alt="Jacob: First client after two days, original message" loading="lazy"></figure><figure class="shot"><figcaption>Dhanraj Shah<span>First deal closed</span></figcaption><img src="/confirm/assets/proof/dhanraj-first-deal.png" alt="Dhanraj Shah: First deal closed, original message" loading="lazy"></figure><figure class="shot"><figcaption>Luca<span>Website live, three potential clients</span></figcaption><img src="/confirm/assets/proof/luca-website.jpg" alt="Luca: Website live, three potential clients, original message" loading="lazy"></figure><figure class="shot"><figcaption>Mason<span>A website demo booked</span></figcaption><img src="/confirm/assets/proof/mason-demo.png" alt="Mason: A website demo booked, original message" loading="lazy"></figure><figure class="shot"><figcaption>Christopher Brannon<span>Business model and first lead in under 12 hours</span></figcaption><img src="/confirm/assets/proof/christopher-first-lead.jpg" alt="Christopher Brannon: Business model and first lead in under 12 hours, original message" loading="lazy"></figure><figure class="shot"><figcaption>Harry Gosgnach<span>What he thinks of the course</span></figcaption><img src="/confirm/assets/proof/harry-course.jpg" alt="Harry Gosgnach: What he thinks of the course, original message" loading="lazy"></figure><figure class="shot"><figcaption>Kyan Russell<span>Getting Jarvis running</span></figcaption><img src="/confirm/assets/proof/kyan-jarvis.png" alt="Kyan Russell: Getting Jarvis running, original message" loading="lazy"></figure><figure class="shot"><figcaption>David<span>Free training feedback</span></figcaption><img src="/confirm/assets/proof/david-course.jpg" alt="David: Free training feedback, original message" loading="lazy"></figure></div>
+    <p class="disclaim">Self reported student results. Individual results vary and are not typical.</p>
+  </div>
+
+  <div class="block">
+    <h2>Instructor</h2>
+    <div class="instr">
+      <img src="/lp-assets/blake-beach-45.jpg" alt="Blake Stephens" loading="lazy">
+      <div><b style="font-size:1.1rem">Blake Stephens</b><div class="role">Founder, The AI Agency Builder</div>
+        <h3>Three Years. Six Figures In Profit, Not Revenue.</h3>
+        <p>I've sold AI services to local businesses for three years. The hard way: all nighters, wiring every system by hand, learning what business owners actually pay for.</p>
+        <p>Then I built Jarvis, and the entire job got done for me. This course is that exact system, handed over in order, with your own Jarvis doing the heavy lifting.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="block">
+    <h2>Wait. What's The Catch?</h2>
+    <div class="num3">
+      <div><i>01</i><span><b>This entire course, your Jarvis included, runs on one platform.</b> When you build on it, the platform pays me as a partner.</span></div>
+      <div><i>02</i><span><b>I only get paid if you actually build something and use it.</b> If you register and quit, I get nothing.</span></div>
+      <div><i>03</i><span><b>There is nothing of mine to buy.</b> There's no upsell at the end.</span></div>
+    </div>
+    <div class="who2"><img src="/vsl-img/blake-founder.jpg" alt="Blake"><div><b>Blake</b><span>Founder, The AI Agency Builder</span></div></div>
+  </div>
+
+  <div class="block" id="faq">
+    <h2>Straight Answers.</h2>
+    <div style="margin-top:16px"><div class="faq"><details data-acc="v13" open><summary>Is it actually free?</summary><p>Yes. And I get why that&#x27;s hard to believe, so here&#x27;s the whole picture. The course, the Jarvis build, the three services, the sales scripts, every bit of it is free. There&#x27;s no locked half, no premium tier, no upsell waiting at the end. There is nothing of mine to buy. The only money you&#x27;ll ever spend is the platform subscription your own Jarvis runs on, and you&#x27;d need that to run your own AI agency no matter who taught you. That money goes to the platform, not to me.</p></details><details data-acc="v13"><summary>What do I need to start?</summary><p>A laptop, a phone and about 30 minutes to build your Jarvis. If you can copy and paste, you&#x27;re qualified.</p></details><details data-acc="v13"><summary>I have zero experience. Is that a problem?</summary><p>No. Every step is copy and paste, in order, and your Jarvis does the building. The course was written for someone starting from nothing.</p></details><details data-acc="v13"><summary>What&#x27;s the catch?</summary><p>The platform pays me as a partner when you build on it, and only if you actually build and use it. If you register and do nothing, I make nothing. That&#x27;s the whole model. Nothing of mine to buy, ever.</p></details><details data-acc="v13"><summary>Does Jarvis do everything for me?</summary><p>No, and I&#x27;d rather say that now. Jarvis finds you the businesses and builds the thing you sell them. What he won&#x27;t do is talk to the business owner. You do that bit yourself.</p></details><details data-acc="v13"><summary>Why do you need my phone number?</summary><p>Because my team calls you to build your Jarvis with you, live, and hand you the full course. The call also makes sure you&#x27;re a fit, and helps you work out how you&#x27;ll land your first client.</p></details><details data-acc="v13"><summary>Why is registration limited?</summary><p>The platform sponsors a set number of people through the course, and my team can only take so many calls in a week. When those spots are used, registration closes.</p></details><details data-acc="v13"><summary>How long until I can land a client?</summary><p>Realistically you can land a client in your first day, but generally it takes 5 to 7 days to land your first client. Your Jarvis is built in about 30 minutes, and your leads list runs from the very first night. Results vary.</p></details></div></div>
+  </div>
+
+  <div class="endcard">
+    <div class="l">
+      <div><q>Certainly sir, I'll get started.</q><small>From Blake's demo</small></div>
+      <div><h2>Your Jarvis Is Waiting.</h2><p>My team can only take so many of these calls in a week. When we're full for the week, the button comes off.</p>
+        <div class="ticks"><span class="tick">No tech skills needed</span><span class="tick">Built in about 30 minutes</span><span class="tick">Yours to keep, forever</span></div></div>
+    </div>
+    <video src="/lp-assets/loop-build.mp4" poster="/lp-assets/loop-build.jpg" muted autoplay loop playsinline aria-label="A website Jarvis built, on the wall and the monitor in Blake's office"></video>
+  </div>
+  <div style="height:70px"></div>
+</div>
+
+<aside class="side">
+  <div class="sidecard">
+    <div class="vsl" data-media="oaxxctdtjw" data-aspect="1.7778"><div class="wbox" data-poster-media="oaxxctdtjw"><button class="vt-play" type="button" aria-label="Play video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="#04140f"/></svg></button></div></div>
+    <div class="sidein">
+      <div class="free">Free</div>
+      <a class="btn full" href="/register/?src=paid">Claim Your Free Jarvis + Course</a>
+      <div class="callnote"><span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11.4 11.4 0 003.6.57 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57a1 1 0 01-.25 1z" fill="currentColor"/></svg></span>My team calls you within 5 to 10 minutes to build your Jarvis with you.</div>
+      <div class="incl"><b>This course includes:</b><ul><li>Your own AI Super Agent (Jarvis)</li><li>The full AI Agency course</li><li>3 ready to sell AI services</li><li>The private community</li></ul></div>
+    </div>
+    <div class="by"><img src="/vsl-img/blake-founder.jpg" alt="Blake Stephens"><div><small>Created by</small><b>Blake Stephens</b><small>Founder, The AI Agency Builder</small></div></div>
+  </div>
+</aside>
+</div></div>
+
+<footer><div class="wrap">
+  <div class="row"><span class="logo"><span class="chip">AI</span> AGENCY</span><div class="links"><a href="/privacy/">Privacy Policy</a><a href="/terms/">Terms &amp; Conditions</a></div></div>
+  <p>Results shown are not typical and are not a guarantee of your results. Your outcome depends on your effort, your market and factors outside our control. This site is not part of, nor endorsed by, Meta Platforms, Inc.</p>
+  <p>Self reported student results. Individual results vary and are not typical.</p>
+  <p>&copy; 2026 BS Group Holdings Pty Ltd trading as The AI Agency Builder.</p>
+</div></footer>
+<div id="stickybar"><div class="in">
+  <span class="logo"><span class="chip">AI</span> AGENCY</span>
+  <div class="t">The $5,500 AI Agency course and your own Jarvis, free</div>
+  <span class="tick">No tech skills needed</span>
+  <a class="btn" href="/register/?src=paid">Claim Your Free Jarvis + Course</a>
+</div></div>
+
+<div id="mwrap" role="dialog" aria-modal="true" aria-labelledby="mtitle">
+  <div id="mcard">
+    <button id="mx" type="button" aria-label="Close">&times;</button>
+    <h3 id="mtitle">Claim your free Jarvis + course</h3>
+    <div id="merr"></div>
+    <input class="mf" id="mname" type="text" placeholder="Full name" autocomplete="name">
+    <input class="mf" id="memail" type="email" placeholder="Email address" autocomplete="email">
+    <div class="mrow">
+      <select class="mf" id="mcc" aria-label="Country code" style="padding:10px 6px">
+        <option value="+61">🇦🇺 AU +61</option>
+        <option value="+1">🇺🇸 US +1</option>
+        <option value="+44">🇬🇧 UK +44</option>
+        <option value="+1">🇨🇦 CA +1</option>
+        <option value="+64">🇳🇿 NZ +64</option>
+        <option value="+353">🇮🇪 IE +353</option>
+        <option value="+971">🇦🇪 UAE +971</option>
+        <option value="+54">🇦🇷 AR +54</option>
+        <option value="+43">🇦🇹 AT +43</option>
+        <option value="+880">🇧🇩 BD +880</option>
+        <option value="+32">🇧🇪 BE +32</option>
+        <option value="+359">🇧🇬 BG +359</option>
+        <option value="+55">🇧🇷 BR +55</option>
+        <option value="+973">🇧🇭 BH +973</option>
+        <option value="+591">🇧🇴 BO +591</option>
+        <option value="+855">🇰🇭 KH +855</option>
+        <option value="+56">🇨🇱 CL +56</option>
+        <option value="+86">🇨🇳 CN +86</option>
+        <option value="+57">🇨🇴 CO +57</option>
+        <option value="+506">🇨🇷 CR +506</option>
+        <option value="+225">🇨🇮 CI +225</option>
+        <option value="+357">🇨🇾 CY +357</option>
+        <option value="+420">🇨🇿 CZ +420</option>
+        <option value="+45">🇩🇰 DK +45</option>
+        <option value="+213">🇩🇿 DZ +213</option>
+        <option value="+593">🇪🇨 EC +593</option>
+        <option value="+20">🇪🇬 EG +20</option>
+        <option value="+372">🇪🇪 EE +372</option>
+        <option value="+358">🇫🇮 FI +358</option>
+        <option value="+33">🇫🇷 FR +33</option>
+        <option value="+995">🇬🇪 GE +995</option>
+        <option value="+49">🇩🇪 DE +49</option>
+        <option value="+233">🇬🇭 GH +233</option>
+        <option value="+30">🇬🇷 GR +30</option>
+        <option value="+852">🇭🇰 HK +852</option>
+        <option value="+385">🇭🇷 HR +385</option>
+        <option value="+36">🇭🇺 HU +36</option>
+        <option value="+354">🇮🇸 IS +354</option>
+        <option value="+91">🇮🇳 IN +91</option>
+        <option value="+62">🇮🇩 ID +62</option>
+        <option value="+964">🇮🇶 IQ +964</option>
+        <option value="+972">🇮🇱 IL +972</option>
+        <option value="+39">🇮🇹 IT +39</option>
+        <option value="+81">🇯🇵 JP +81</option>
+        <option value="+962">🇯🇴 JO +962</option>
+        <option value="+7">🇰🇿 KZ +7</option>
+        <option value="+254">🇰🇪 KE +254</option>
+        <option value="+965">🇰🇼 KW +965</option>
+        <option value="+371">🇱🇻 LV +371</option>
+        <option value="+961">🇱🇧 LB +961</option>
+        <option value="+370">🇱🇹 LT +370</option>
+        <option value="+352">🇱🇺 LU +352</option>
+        <option value="+853">🇲🇴 MO +853</option>
+        <option value="+60">🇲🇾 MY +60</option>
+        <option value="+960">🇲🇻 MV +960</option>
+        <option value="+356">🇲🇹 MT +356</option>
+        <option value="+52">🇲🇽 MX +52</option>
+        <option value="+212">🇲🇦 MA +212</option>
+        <option value="+95">🇲🇲 MM +95</option>
+        <option value="+977">🇳🇵 NP +977</option>
+        <option value="+31">🇳🇱 NL +31</option>
+        <option value="+234">🇳🇬 NG +234</option>
+        <option value="+47">🇳🇴 NO +47</option>
+        <option value="+968">🇴🇲 OM +968</option>
+        <option value="+92">🇵🇰 PK +92</option>
+        <option value="+507">🇵🇦 PA +507</option>
+        <option value="+595">🇵🇾 PY +595</option>
+        <option value="+51">🇵🇪 PE +51</option>
+        <option value="+63">🇵🇭 PH +63</option>
+        <option value="+48">🇵🇱 PL +48</option>
+        <option value="+351">🇵🇹 PT +351</option>
+        <option value="+974">🇶🇦 QA +974</option>
+        <option value="+40">🇷🇴 RO +40</option>
+        <option value="+7">🇷🇺 RU +7</option>
+        <option value="+250">🇷🇼 RW +250</option>
+        <option value="+966">🇸🇦 SA +966</option>
+        <option value="+221">🇸🇳 SN +221</option>
+        <option value="+381">🇷🇸 RS +381</option>
+        <option value="+65">🇸🇬 SG +65</option>
+        <option value="+421">🇸🇰 SK +421</option>
+        <option value="+386">🇸🇮 SI +386</option>
+        <option value="+27">🇿🇦 ZA +27</option>
+        <option value="+82">🇰🇷 KR +82</option>
+        <option value="+34">🇪🇸 ES +34</option>
+        <option value="+94">🇱🇰 LK +94</option>
+        <option value="+46">🇸🇪 SE +46</option>
+        <option value="+41">🇨🇭 CH +41</option>
+        <option value="+886">🇹🇼 TW +886</option>
+        <option value="+255">🇹🇿 TZ +255</option>
+        <option value="+66">🇹🇭 TH +66</option>
+        <option value="+216">🇹🇳 TN +216</option>
+        <option value="+90">🇹🇷 TR +90</option>
+        <option value="+256">🇺🇬 UG +256</option>
+        <option value="+380">🇺🇦 UA +380</option>
+        <option value="+598">🇺🇾 UY +598</option>
+        <option value="+998">🇺🇿 UZ +998</option>
+        <option value="+58">🇻🇪 VE +58</option>
+        <option value="+84">🇻🇳 VN +84</option>
+        <option value="+260">🇿🇲 ZM +260</option>
+      </select>
+      <input class="mf" id="mphone" type="tel" placeholder="Phone - e.g. 412 345 678" autocomplete="tel-national">
+    </div>
+    <div id="mphonehint" style="font-size:11.5px;color:#32d09f;font-weight:700;margin:1px 2px 6px;line-height:1.4">Make sure your number's correct: it's how we call to unlock your Jarvis.</div>
+    <label class="mlabel" for="mincome">What's your income right now?<span class="req">*</span></label>
+    <select class="mf" id="mincome" aria-label="What's your income right now?" required>
+      <option value="" selected disabled>Select your income range</option>
+      <option value="Under $2k">Under $2k a month</option>
+      <option value="$2k-$5k">$2k to $5k a month</option>
+      <option value="$5k-$10k">$5k to $10k a month</option>
+      <option value="$10k+">$10k+ a month</option>
+    </select>
+    <label class="mchk"><input type="checkbox" id="mcost"><span>I understand the platform Jarvis runs on is about $50/month, the only cost. If that's not possible right now, this isn't for me.</span></label>
+    <label class="mchk"><input type="checkbox" id="msms" checked><span>I agree to receive SMS messages from The AI Agency Builder about my access and setup. Message frequency varies. Msg &amp; data rates may apply. Reply HELP for help, STOP to opt out. Consent is not a condition of purchase.</span></label>
+    <button id="msend" type="button">Claim Your Free Jarvis + Course</button>
+    <div id="mnote"><svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M6 10V8a6 6 0 1112 0v2h1v11H5V10zm2 0h8V8a4 4 0 10-8 0z" fill="currentColor"/></svg> Your information is 100% secure.</div>
+    <div id="mfine">SMS is optional - you will only receive texts if the box above is ticked. Untick it if you do not want texts. It is not required to submit this form. By submitting, you agree to our <a href="/privacy/" target="_blank" style="color:#32d09f">Privacy Policy</a> and <a href="/terms/" target="_blank" style="color:#32d09f">Terms</a>.</div>
+  </div>
+</div>
+<script>
+(function(){var a=document.getElementById('expandall');if(!a)return;a.addEventListener('click',function(){var ds=document.querySelectorAll('.acc details'),open=[].some.call(ds,function(d){return !d.open});[].forEach.call(ds,function(d){d.open=open});a.textContent=open?'Collapse all sections':'Expand all sections';});})();
+</script>
+
+<script src="/lp-assets/claim.js"></script>
+<script src="/lp-assets/tmodal.js"></script>
+</body>
+</html>
