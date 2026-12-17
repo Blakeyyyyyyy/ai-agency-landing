@@ -183,6 +183,7 @@ background-color:var(--bg);background-image:url("data:image/svg+xml,%3Csvg xmlns
 .tbl .num{text-align:right;white-space:nowrap}
 .tbl .why{color:var(--mut);font-size:12px;margin-top:2px}
 .wrapx{overflow-x:auto}
+.tbl .mo{display:none}@media(max-width:600px){.tbl .mo{display:block}}
 @media(max-width:600px){.tbl .hm{display:none}.tbl{font-size:13px}.tbl td,.tbl th{padding-right:6px}.tbl .st{font-size:10px;padding:2px 5px}}
 .foot{text-align:center;color:var(--mut);font-family:var(--mono);font-size:11px;margin-top:20px}
 .skel{color:var(--mut);font-family:var(--mono);font-size:13px;padding:40px 0;text-align:center}
@@ -421,10 +422,10 @@ function payCard(){
   if(!P)return '<div class="card" style="margin-bottom:16px"><h2>Your pay by week</h2><div class="empty">Loading your pay...</div></div>';
   var h='<div class="card" style="margin-bottom:16px"><h2>Your pay by week <span class="tag">last '+P.weeks.length+' pay weeks, Mon to Sun</span></h2>';
   if(!P.weeks.length)return h+'<div class="empty">No pay weeks yet.</div></div>';
-  h+='<div class="wrapx"><table class="tbl"><thead><tr><th>Week</th><th class="num hm">Sales</th><th class="num">Verified comm.</th><th class="num">Bonus</th><th class="num">Paid out</th><th class="num">Status</th></tr></thead><tbody>';
+  h+='<div class="wrapx"><table class="tbl"><thead><tr><th>Week</th><th class="num hm">Sales</th><th class="num">Verified comm.</th><th class="num">Bonus</th><th class="num">Paid out</th><th class="num hm">Status</th></tr></thead><tbody>';
   P.weeks.forEach(function(w){
     var st=w.status==='paid'?'<span class="st ok">PAID</span>':w.status==='owed'?'<span class="st pend">Owed '+money(w.owed)+'</span>':'<span class="st no">'+(w.live?'Unpaid, still counting':'Unpaid')+'</span>';
-    h+='<tr class="r"><td style="white-space:nowrap"><b>'+esc(shortDay(w.period))+' - '+esc(shortDay(w.end))+'</b></td><td class="num hm">'+(w.monthly+w.yearly)+'</td><td class="num">'+money(w.commission)+'</td><td class="num">'+money(w.bonus)+'</td><td class="num">'+(w.paid?money(w.paid):'<span style="color:var(--mut)">-</span>')+'</td><td class="num">'+st+'</td></tr>';
+    h+='<tr class="r"><td style="white-space:nowrap"><b>'+esc(shortDay(w.period))+' - '+esc(shortDay(w.end))+'</b><div class="mo" style="margin-top:5px">'+st+'</div></td><td class="num hm">'+(w.monthly+w.yearly)+'</td><td class="num">'+money(w.commission)+'</td><td class="num">'+money(w.bonus)+'</td><td class="num">'+(w.paid?money(w.paid):'<span style="color:var(--mut)">-</span>')+'</td><td class="num hm">'+st+'</td></tr>';
   });
   return h+'</tbody></table></div><div style="margin-top:12px;font-size:13px;color:var(--dim);font-weight:500">Owed = sales Base44 verified after that week was paid. It\'s yours and gets added to a payout.</div></div>';
 }
