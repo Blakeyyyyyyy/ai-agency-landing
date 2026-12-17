@@ -151,6 +151,7 @@ background-color:var(--bg);background-image:url("data:image/svg+xml,%3Csvg xmlns
 .pills button{background:transparent;border:0;border-radius:999px;color:var(--dim);padding:7px 14px;font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;transition:background .2s,color .2s}
 .pills button:hover{color:#fff}
 .pills button.on{background:var(--acc);color:var(--ink)}
+.pills.per{max-width:100%;overflow-x:auto;scrollbar-width:none}.pills.per::-webkit-scrollbar{display:none}.pills.per button{white-space:nowrap;padding:7px 12px}
 .bar2{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 /* sortable tables */
 .tbl{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
@@ -307,7 +308,8 @@ var API='https://blake-discord-relay.vercel.app/api/cc2';
 var BASE='/command-center/v2/',HQ=BASE+'hq/';
 var K='cc2_session';
 var TABS=['overview','closers','constraints','verification'];
-var S={tab:'overview',which:'today',data:{},at:{},atLocal:{},inflight:{},sort:{},cm:'dials',vf:{status:'',rep:'',all:false},timer:null,seen:{},prev:{},lastTab:'',drawer:null,dcache:{}};
+var PERS=[['today','Today'],['week','This week'],['lastweek','Last week'],['month','This month'],['lastmonth','Last month']];
+var S={tab:'overview',per:(function(){try{return sessionStorage.getItem('cc2_hq_per')||'week';}catch(e){return 'week';}})(),which:'today',data:{},at:{},atLocal:{},inflight:{},sort:{},cm:'dials',vf:{status:'',rep:'',all:false},timer:null,seen:{},prev:{},lastTab:'',drawer:null,dcache:{}};
 var TT={},XH={},TTN=0;
 var RM=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 var C_VER='#32d09f',C_PEN='#e2e2e2',C_NO='#707070',C_TRACK='#262626',C_LOW='#4d4d4d';
@@ -420,7 +422,7 @@ function route(){
 }
 
 // ---------- data: one tab at a time, cached in this browser tab, refreshed in the background ----------
-function dkey(t){return t==='constraints'?'constraints_'+S.which:t;}
+function dkey(t){return t==='constraints'?'constraints_'+S.which:t==='overview'?'period_'+S.per:t;}
 function cacheKey(k){var s=sess();return 'cc2_hq_'+(s?mySlug(s):'')+'_'+k;}
 function fromCache(k){try{var c=JSON.parse(sessionStorage.getItem(cacheKey(k))||'null');if(c&&c.data){S.data[k]=c.data;S.at[k]=c.at;return true;}}catch(e){}return false;}
 function openTab(){
@@ -438,7 +440,8 @@ function load(t,quiet){
   if(S.inflight[k])return;var s=sess();if(!s)return logout();
   S.inflight[k]=true;
   var q='?tab='+t+'&as='+encodeURIComponent(urlSlug())+(t==='constraints'?'&which='+S.which:'');
-  fetch(API+'/lead/tab'+q,{headers:{Authorization:'Bearer '+s.token}})
+  var per=S.per,url=t==='overview'?API+'/lead/period?p='+per+'&as='+encodeURIComponent(urlSlug()):API+'/lead/tab'+q;
+  fetch(url,{headers:{Authorization:'Bearer '+s.token}})
    .then(function(r){
      if(r.status===401){S.inflight[k]=false;sessionStorage.removeItem(K);clearCache();showDoor('Your session ended. Log in again.');return null;}
      if(r.status===403){S.inflight[k]=false;showDoor('This HQ page belongs to someone else. Log in with your own PIN.');return null;}
@@ -446,10 +449,22 @@ function load(t,quiet){
    }).then(function(d){
      S.inflight[k]=false;if(!d)return;
      if(!d.ok){if(!S.data[k]&&dkey(S.tab)===k)$('body').innerHTML='<div class="skel">'+esc(d.error||'Could not load')+'</div>';return;}
-     S.data[k]=d.data;S.at[k]=d.at;S.atLocal[k]=Date.now();
-     try{sessionStorage.setItem(cacheKey(k),JSON.stringify({data:d.data,at:d.at}));}catch(e){}
+     var at=d.at||(d.data&&d.data.at);S.data[k]=d.data;S.at[k]=at;S.atLocal[k]=Date.now();
+     try{sessionStorage.setItem(cacheKey(k),JSON.stringify({data:d.data,at:at}));}catch(e){}
      if(dkey(S.tab)===k){render();document.body.setAttribute('data-loaded',k);}
+     if(t==='overview'&&!S.warmed){S.warmed=true;prefetchPeriods(s);}
    }).catch(function(){S.inflight[k]=false;if(!S.data[k]&&dkey(S.tab)===k)$('body').innerHTML='<div class="skel">Could not reach the server. Retrying...</div>';});
+}
+
+// the other periods load quietly in the background so switching the filter is instant
+function prefetchPeriods(s){
+  PERS.forEach(function(x,i){var k='period_'+x[0];if(S.data[k]||fromCache(k))return;
+    setTimeout(function(){fetch(API+'/lead/period?p='+x[0]+'&as='+encodeURIComponent(urlSlug()),{headers:{Authorization:'Bearer '+s.token}}).then(function(r){return r.ok?r.json():null;}).then(function(d){
+      if(!d||!d.ok||S.data[k])return;S.data[k]=d.data;S.at[k]=d.data.at;S.atLocal[k]=Date.now();try{sessionStorage.setItem(cacheKey(k),JSON.stringify({data:d.data,at:d.data.at}));}catch(e){}}).catch(function(){});},300*i);});
+}
+function perBar(d){
+  return '<div class="bar2"><div class="pills per" role="tablist">'+PERS.map(function(x){return '<button type="button" data-per="'+x[0]+'" class="'+(S.per===x[0]?'on':'')+'">'+x[1]+'</button>';}).join('')+'</div>'+
+    '<span class="mono" style="font-size:11px;color:var(--mut)">'+(d?esc(d.from===d.to?prettyDay(d.from):shortDay(d.from)+' to '+shortDay(d.to)):'')+'</span></div>';
 }
 
 // ---------- charts ----------
@@ -568,35 +583,34 @@ function missing(d){return d.missing&&d.missing.length?'<div class="note">Missin
 
 // ---------- tabs ----------
 function vOverview(d){
-  var t=d.today,g=d.goal,p=Math.min(100,Math.round(100*t.revenue/Math.max(1,g.day)));
-  var paceGoal=g.day*g.dayNo,mp=Math.min(100,Math.round(100*d.mtd.revenue/Math.max(1,g.month))),pacePct=Math.min(100,100*g.dayNo/g.daysInMonth);
-  var h='<div class="hero"><div><div class="hi">'+esc(prettyDay(t.shiftDay))+' shift · revenue logged</div>'+
-    '<div class="num acc">'+cu('o_rev',t.revenue,'money')+'<small>of '+money(g.day)+'</small></div>'+
-    '<div class="sub"><b>'+p+'% of the daily goal.</b> '+pl(t.sales,'sale')+' logged (team goal '+g.teamSales+') · '+(g.day-t.revenue>0?money(g.day-t.revenue)+' to go':'goal hit')+'</div>'+
-    '<div class="mile"><div class="mt"><span>Today vs '+money(g.day)+'</span><b>'+p+'%</b></div><div class="bar" style="margin-top:0"><div data-w="'+p+'"></div></div></div></div>'+
-    '<div class="side"><div class="stat" style="grid-column:span 2"><div class="k">Month to date, revenue</div><div class="v">'+cu('o_mtd',d.mtd.revenue,'money')+'<span class="delta '+(d.mtd.revenue>=paceGoal?'up':'')+'">'+mp+'% of '+kmoney(g.month)+'</span></div>'+
-    '<div class="bar" style="margin-top:10px"><div data-w="'+mp+'"></div><span class="goal" style="left:'+pacePct.toFixed(1)+'%" title="Pace today"></span></div><div class="s" style="margin-top:8px">White mark = pace target today '+money(paceGoal)+' ('+money(g.day)+' x '+g.dayNo+' days)</div></div>'+
-    '<div class="stat" style="grid-column:span 2"><div class="k">Month to date, cash (Base44 verified)</div><div class="v">'+cu('o_mtdc',d.mtd.cash,'money')+'</div></div></div></div>';
-  var good=t.roas!=null&&t.roas>=t.roasWarn;
+  var T=d.totals,good=T.roas!=null&&T.roas>=2.2,nd=d.series.length;
+  var h=perBar(d)+'<div class="hero"><div><div class="hi">'+esc(d.label)+' · revenue made</div>'+
+    '<div class="num acc">'+cu('o_rev_'+d.p,T.revenue,'money')+'</div>'+
+    '<div class="sub"><b>'+pl(T.sales,'sale')+'</b> logged'+(nd>1?' · '+money(T.revenue/nd)+' a day':'')+'</div></div>'+
+    '<div class="side"><div class="stat"><div class="k">Cash collected</div><div class="v">'+cu('o_cash_'+d.p,T.cash,'money')+'</div><div class="s">Base44 verified</div></div>'+
+    '<div class="stat"><div class="k">Ad spend</div><div class="v">'+cu('o_sp_'+d.p,T.spend,'money')+'</div><div class="s">ROAS '+xr(T.roas)+'</div></div></div></div>';
   h+='<div class="quad">'+
-    '<div class="stat"><div class="k">Cash collected</div><div class="v acc">'+cu('o_cash',t.cash,'money')+'</div><div class="s">'+pl(t.cashSales,'verified sale')+(t.pending?' · '+money(t.pending)+' pending ('+t.pendingSales+')':'')+'</div></div>'+
-    '<div class="stat"><div class="k">Ad spend</div><div class="v">'+cu('o_spend',t.spend,'money')+'</div><div class="s">Meta, Skal account, AUD to USD at '+(d.fx?d.fx.toFixed(3):'-')+'</div></div>'+
-    '<div class="stat"><div class="k">ROAS</div><div class="v'+(good?' acc':'')+'">'+cu('o_roas',t.roas,'x')+(t.roas!=null?'<span class="delta '+(good?'up':'down')+'">'+(good?'above':'below')+' '+t.roasWarn+'x</span>':'')+'</div><div class="s">verified cash / spend</div></div>'+
-    '<div class="stat"><div class="k">CPL</div><div class="v">'+(t.cpl==null?'-':money(t.cpl,2))+'</div><div class="s">'+num(t.leads)+' new Close leads · '+num(t.unclaimed30)+' unclaimed 30m+</div></div></div>';
-  var s=d.series,sum=function(k){return s.reduce(function(a,r){return a+(r[k]||0);},0);};
-  h+='<div class="grid"><div class="card span2"><h2>Last 14 days <span class="tag">hover or tap a day</span></h2>'+
-    '<div class="legend"><span><i style="background:'+C_VER+'"></i>Revenue (logged)<b>'+money(sum('revenue'))+'</b></span><span><i style="background:'+C_PEN+'"></i>Cash (verified)<b>'+money(sum('cash'))+'</b></span><span><i class="ln" style="background:#8a8a8a"></i>Ad spend<b>'+money(sum('spend'))+'</b></span></div>'+comboChart(s,t.roasWarn)+'</div>';
-  var rmax=Math.max(t.roasWarn*1.4,Math.max.apply(null,s.map(function(r){return r.roas||0;}))*1.15);
-  h+='<div class="card"><h2>ROAS by day <span class="tag">dashed = '+t.roasWarn+'x warning line</span></h2>'+colChart(s.map(function(r,i){var isT=i===s.length-1,ok=r.roas!=null&&r.roas>=t.roasWarn;
-      return {label:isT?'Today':(i%2===(s.length-1)%2?shortDay(r.date).split(' ')[1]:''),today:isT,top:r.roas==null?null:r.roas.toFixed(1),parts:[[r.roas||0,ok?C_VER:C_LOW]],
-        tip:{t:prettyDay(r.date)+(isT?' (today)':''),rows:[[ok?C_VER:C_LOW,xr(r.roas),'ROAS'],[C_PEN,money(r.cash),'cash'],['#8a8a8a',money(r.spend),'spend']],n:r.roas==null?'No spend that day':ok?'At or above '+t.roasWarn+'x':'Below '+t.roasWarn+'x'}};}),
-      {W:wpx('half'),H:180,gap:4,maxBw:30,max:rmax,goal:t.roasWarn,goalLabel:t.roasWarn+'x',aria:'ROAS per day, last 14 days'})+'</div>';
-  var by={};d.feed.forEach(function(f){var x=by[f.rep]||(by[f.rep]={n:0,rev:0});x.n++;x.rev+=f.revenue;});
-  var reps=Object.keys(by).sort(function(a,b){return by[b].rev-by[a].rev||by[b].n-by[a].n;});
-  h+='<div class="card"><h2>Revenue this shift by closer <span class="tag">'+pl(d.feed.length,'sale')+' in the feed</span></h2>'+(reps.length?hbars(reps.map(function(r){return {name:r,parts:[[by[r].rev,C_VER]],value:money(by[r].rev)+'<small>'+by[r].n+'</small>',tip:{t:r+' · this shift',rows:[[C_VER,money(by[r].rev),'revenue'],[C_PEN,by[r].n,by[r].n===1?'sale':'sales']]},attr:' data-closer="'+esc(r)+'"'};})):'<div class="empty">No sales logged yet this shift.</div>')+'</div></div>';
-  h+='<div class="card"><h2>Sales logged this shift <span class="tag">newest first · click a header to sort</span></h2>'+(d.feed.length?table('feed',[
-      {k:'rep',l:'Closer',f:function(r){return '<b>'+esc(r.rep)+'</b>';}},{k:'lead',l:'Lead'},{k:'plan',l:'Plan',hm:true},{k:'revenue',l:'Revenue',num:true,f:function(r){return money(r.revenue);}}],d.feed,{attr:function(r){return ' data-closer="'+esc(r.rep)+'"';}}):'<div class="empty">No sales logged yet this shift.</div>')+'</div>';
-  h+='<div class="note">Revenue = logged sales, shift day 4am to 4am LA. Cash, spend, ROAS and CPL are on the LA calendar day, same as #hourly-report.</div>'+missing(d);
+    '<div class="stat"><div class="k">Sales</div><div class="v">'+cu('o_s_'+d.p,T.sales)+'</div><div class="s">'+pl(T.cashSales,'verified purchase')+'</div></div>'+
+    '<div class="stat"><div class="k">Commission</div><div class="v">'+cu('o_c_'+d.p,T.commission,'money')+'</div><div class="s">'+money(T.verified)+' verified</div></div>'+
+    '<div class="stat"><div class="k">Paid out</div><div class="v">'+cu('o_p_'+d.p,T.paid,'money')+'</div><div class="s">'+(T.unpaid?money(T.unpaid)+' not paid yet':'all weeks paid')+'</div></div>'+
+    '<div class="stat"><div class="k">Owed to closers</div><div class="v'+(T.owed?' acc':'')+'">'+cu('o_o_'+d.p,T.owed,'money')+'</div><div class="s">verified after payout</div></div></div>';
+  if(nd>1){
+    var rmax=Math.max.apply(null,d.series.map(function(r){return r.revenue;}))*1.15||1,every=Math.ceil(nd/(window.innerWidth<600?7:16));
+    h+='<div class="card" style="margin-bottom:16px"><h2>Revenue by day <span class="tag">tap a day</span></h2>'+colChart(d.series.map(function(r,i){
+      return {label:(i%every===(nd-1)%every)?shortDay(r.date).split(' ')[1]:'',today:r.date===d.shiftDay,top:null,parts:[[r.revenue,C_VER]],
+        tip:{t:prettyDay(r.date),rows:[[C_VER,money(r.revenue),'revenue'],['#ffffff',r.sales,r.sales===1?'sale':'sales'],[C_PEN,money(r.cash),'cash'],['#8a8a8a',money(r.spend),'spend']]}};}),
+      {W:wpx('full'),H:200,gap:nd>20?3:6,maxBw:44,max:rmax,aria:'Revenue per day'})+'</div>';
+  }
+  h+='<div class="card"><h2>By closer <span class="tag">tap a row for their view</span></h2>'+(d.closers.length?table('pcl',[
+    {k:'name',l:'Closer',f:function(r){return '<b>'+esc(r.name)+'</b>';}},
+    {k:'sales',l:'Sales',num:true},
+    {k:'revenue',l:'Revenue',num:true,f:function(r){return money(r.revenue);}},
+    {k:'commission',l:'Commission',num:true,hm:true,f:function(r){return money(r.commission,2);}},
+    {k:'verified',l:'Verified',num:true,f:function(r){return '<span class="acc">'+money(r.verified,2)+'</span>';}},
+    {k:'paid',l:'Paid',num:true,hm:true,f:function(r){return r.paid?money(r.paid,2):'<span class="dim">-</span>';}},
+    {k:'owed',l:'Owed',num:true,f:function(r){return r.owed?'<b>'+money(r.owed,2)+'</b>':'<span class="dim">-</span>';}}],d.closers,
+    {foot:'<tr><td>Total</td><td class="num">'+T.sales+'</td><td class="num">'+money(T.revenue)+'</td><td class="num hm">'+money(T.commission,2)+'</td><td class="num">'+money(T.verified,2)+'</td><td class="num hm">'+money(T.paid,2)+'</td><td class="num">'+money(T.owed,2)+'</td></tr>',attr:function(r){return ' data-closer="'+esc(r.name)+'"';}}):'<div class="empty">No sales in this period.</div>')+'</div>';
+  h+='<div class="note">Revenue and sales = logged sales (shift day). Cash = Base44 verified. Paid and owed = pay weeks '+esc(shortDay(d.payWeeks.from))+' to '+esc(shortDay(addDay(d.payWeeks.to,6)))+', same as each closer\'s YOUR PAY message.</div>'+missing(d);
   return h;
 }
 var CM={dials:['Dials',function(c){return c.dials||0;},num],sales:['Sales',function(c){return c.sales;},num],revenue:['Revenue',function(c){return c.revenue;},money],convos:['Convos',function(c){return c.convos||0;},num],commission:['Commission',function(c){return c.commission;},money]};
@@ -608,35 +622,22 @@ function vClosers(d){
     '<div class="stat"><div class="k">New leads</div><div class="v">'+cu('c_leads',tm.leads)+'</div><div class="s">'+num(tm.claimed)+' claimed</div></div>'+
     '<div class="stat" style="grid-column:span 2"><div class="k">Unclaimed 30m+</div><div class="v">'+cu('c_unc',tm.unclaimed30)+'</div><div class="s">no Base44 Closer yet</div></div></div></div>';
   var m=CM[S.cm]||CM.dials,vals=cs.map(m[1]),mx=Math.max.apply(null,vals.concat([S.cm==='dials'?d.dialGoal:0]))*1.15||1,narrow=window.innerWidth<600;
-  h+='<div class="card" style="margin-bottom:16px"><h2>Today by closer <span class="tag">tap a bar for the numbers, a name in the table for their view</span></h2><div class="chips">'+
+  h+='<div class="card" style="margin-bottom:16px"><h2>Today by closer</h2><div class="chips">'+
     Object.keys(CM).map(function(k){return '<button type="button" data-cm="'+k+'" class="'+(S.cm===k?'on':'')+'">'+CM[k][0]+'</button>';}).join('')+'</div>'+
     colChart(cs.map(function(c,i){var v=vals[i],hit=S.cm==='dials'?v>=d.dialGoal:v>0&&v===Math.max.apply(null,vals);
       return {label:narrow?c.name.slice(0,5):c.name,top:S.cm==='revenue'||S.cm==='commission'?(v?kmoney(v):null):v,parts:[[v,hit?C_VER:(S.cm==='dials'?C_LOW:'#9a9a9a')]],attr:' data-closer="'+esc(c.name)+'"',
         tip:{t:c.name+' · today',rows:[[C_VER,num(c.dials),'dials'],[C_PEN,num(c.convos),'convos'],['#ffffff',c.sales,c.sales===1?'sale':'sales'],[C_VER,money(c.revenue),'revenue'],['#8a8a8a',c.firstDialMin==null?'-':c.firstDialMin+'m','first dial']],n:'Click to open '+c.name+"'s view"}};}),
       {W:wpx('full'),H:200,gap:narrow?6:14,maxBw:70,max:mx,goal:S.cm==='dials'?d.dialGoal:null,goalLabel:'goal '+d.dialGoal,allTop:true,aria:m[0]+' per closer today'})+'</div>';
-  var wmax=Math.max.apply(null,cs.map(function(c){return c.week.verified+c.week.pending+c.week.notVerified;}))||1,wk=cs.reduce(function(a,c){a.v+=c.week.verified;a.p+=c.week.pending;a.n+=c.week.notVerified;return a;},{v:0,p:0,n:0});
-  h+='<div class="card" style="margin-bottom:16px"><h2>Pay this week by closer <span class="tag">Base44 verification</span></h2>'+
-    '<div class="legend"><span><i style="background:'+C_VER+'"></i>Verified<b>'+money(wk.v)+'</b></span><span><i style="background:'+C_PEN+'"></i>Pending<b>'+money(wk.p)+'</b></span><span><i style="background:'+C_NO+'"></i>Not verified<b>'+money(wk.n)+'</b></span></div>'+
-    hbars(cs.slice().sort(function(a,b){return (b.week.verified+b.week.pending)-(a.week.verified+a.week.pending);}).map(function(c){var w=c.week;return {name:c.name,parts:[[w.verified,C_VER],[w.pending,C_PEN],[w.notVerified,C_NO]],value:money(w.verified),attr:' data-closer="'+esc(c.name)+'"',
-      tip:{t:c.name+' · this pay week',rows:[[C_VER,money(w.verified),'verified'],[C_PEN,money(w.pending),'pending'],[C_NO,money(w.notVerified),'not verified']],n:'Paid on verified only'}};}),wmax)+'</div>';
-  h+='<div class="card"><h2>All closers <span class="tag">click a header to sort, a row to open their view</span></h2>'+table('closers',[
+  h+='<div class="card"><h2>All closers today</h2>'+table('closers',[
     {k:'name',l:'Closer',f:function(c){return '<b>'+esc(c.name)+'</b>';}},
     {k:'dials',l:'Dials',num:true,f:function(c){return c.dials==null?'-':(c.dials>=d.dialGoal?'<span class="acc">'+num(c.dials)+'</span>':num(c.dials));}},
-    {k:'last14',l:'14 days',nosort:true,hm:true,f:function(c){return c.last14&&c.last14.length?spark(c.last14,d.dialGoal,c.name):'';}},
-    {k:'streak',l:'Streak',num:true,hm:true},
     {k:'convos',l:'Convos',num:true,f:function(c){return num(c.convos);}},
     {k:'sales',l:'Sales',num:true,f:function(c){return c.sales?'<b>'+c.sales+'</b>':'<span class="dim">0</span>';}},
     {k:'closeRate',l:'Close %',num:true,f:function(c){return pct(c.closeRate);}},
     {k:'revenue',l:'Revenue',num:true,f:function(c){return money(c.revenue);}},
-    {k:'commission',l:'Commission',num:true,hm:true,f:function(c){return money(c.commission,2);}},
-    {k:'claimed',l:'Claimed',num:true,hm:true,f:function(c){return num(c.claimed);}},
-    {k:'firstDialMin',l:'1st dial',num:true,hm:true,f:function(c){return c.firstDialMin==null?'-':c.firstDialMin+'m';}},
-    {k:'waiting',l:'Never called',num:true,f:function(c){return c.waiting==null?'-':c.waiting>50?'<span class="st alert">'+c.waiting+'</span>':num(c.waiting);}},
-    {k:'wv',l:'Wk verified',num:true,hm:true,v:function(c){return c.week.verified;},f:function(c){return '<span class="acc">'+money(c.week.verified,2)+'</span>';}},
-    {k:'wp',l:'Wk pending',num:true,hm:true,v:function(c){return c.week.pending;},f:function(c){return money(c.week.pending,2);}},
-    {k:'wn',l:'Wk not ver.',num:true,hm:true,v:function(c){return c.week.notVerified;},f:function(c){return c.week.notVerified?money(c.week.notVerified,2):'<span class="dim">$0.00</span>';}}
+    {k:'waiting',l:'Never called',num:true,f:function(c){return c.waiting==null?'-':c.waiting>50?'<span class="st alert">'+c.waiting+'</span>':num(c.waiting);}}
   ],cs,{tight:true,attr:function(c){return ' data-closer="'+esc(c.name)+'"';}})+'</div>';
-  h+='<div class="note">Dials, convos, claims and first dial: Close, LA day so far. Sales: shift day. Pay: Base44 verification, this pay week. Never called = leads they claimed and never called.</div>';
+  h+='<div class="note">Dials and convos: Close, LA day so far. Sales: shift day. Pay by period is on Overview.</div>';
   return h;
 }
 function vConstraints(d){
@@ -654,11 +655,9 @@ function vConstraints(d){
       '<div class="stat"><div class="k">Dials</div><div class="v">'+cu('k_dials',R.today.dials)+delta(R.today.dials,R.bench.dials,true)+'</div><div class="s">avg '+num(R.bench.dials)+' · speed median '+(R.today.speedMed==null?'-':Math.round(R.today.speedMed)+'m')+'</div></div>'+
       '<div class="stat"><div class="k">Verified sales</div><div class="v">'+cu('k_ver',R.today.verified)+delta(R.today.verified,R.bench.verified,true)+'</div><div class="s">avg '+(R.bench.verified==null?'-':R.bench.verified.toFixed(1))+' · '+num(R.today.convos)+' convos</div></div></div>';
     var cands=R.candidates.slice().sort(function(a,b){return (b.skip?-1:b.lost||0)-(a.skip?-1:a.lost||0);}),cmax=Math.max.apply(null,cands.map(function(c){return c.skip?0:c.lost||0;}))||1;
-    h+='<div class="grid"><div class="card"><h2>Sales lost vs benchmark <span class="tag">every candidate</span></h2>'+hbars(cands.map(function(c){var top1=top&&c.key===top.key;
+    h+='<div class="card" style="margin-bottom:16px"><h2>Sales lost vs benchmark</h2>'+hbars(cands.map(function(c){var top1=top&&c.key===top.key;
         return {name:c.label,parts:c.skip?[]:[[c.lost||0,top1?C_VER:(c.lost>0.05?C_PEN:C_LOW)]],value:c.skip?'<span class="st no">n/a</span>':(c.lost||0).toFixed(2),
           tip:{t:c.label,rows:c.skip?[]:[[top1?C_VER:C_PEN,(c.lost||0).toFixed(2),'verified sales lost'],[C_LOW,money((c.lost||0)*R.usdPerSale),'at '+money(R.usdPerSale)+' a sale']],n:c.skip?'Skipped: '+c.skip:top1?'Biggest constraint':(c.lost>0.05?'Below benchmark':'At or above benchmark')}};}),cmax)+'</div>';
-    var flags=[];R.reps.forEach(function(r){r.flags.forEach(function(f){flags.push('<div class="flag"><b>'+esc(r.name)+':</b> '+esc(f.text)+'.</div>');});});
-    h+='<div class="card"><h2>Flags for Ellis <span class="tag">'+pl(flags.length,'flag')+'</span></h2>'+('<div class="flags">'+flags.join('')+'</div>'||'')+(flags.length?'':'<div class="empty">No flags.</div>')+'</div></div>';
     h+='<div class="card" style="margin-bottom:16px"><h2>Base44 Closers, grade vs '+(R.partial?'pace target '+Math.round(R.target):'150')+' <span class="tag">click a header to sort</span></h2>'+table('grades',[
       {k:'name',l:'Closer',f:function(r){return '<b>'+esc(r.name)+'</b>';}},
       {k:'grade',l:'Grade',v:function(r){return r.grade||'Z';},f:function(r){return gradeTag(r.grade);}},
@@ -669,22 +668,6 @@ function vConstraints(d){
       {k:'verified',l:'Verified',num:true,f:function(r){return r.verified?'<span class="acc">'+num(r.verified)+'</span>':num(r.verified);}},
       {k:'benchDials',l:'7d avg dials',num:true,hm:true,f:function(r){return num(r.benchDials);}}],R.reps,{attr:function(r){return ' data-closer="'+esc(r.name)+'"';}})+'</div>';
   }
-  if(d.leads14){
-    var L=d.leads14,tot=L.reduce(function(a,r){return {l:a.l+r.leads,u:a.u+r.unclaimed,n:a.n+r.neverCalled};},{l:0,u:0,n:0}),lmax=Math.max.apply(null,L.map(function(r){return r.leads;}))*1.15||1;
-    h+='<div class="card" style="margin-bottom:16px"><h2>Leads per day, last 14 days <span class="tag">hover or tap a day</span></h2>'+
-      '<div class="legend"><span><i style="background:'+C_VER+'"></i>Claimed<b>'+num(tot.l-tot.u)+'</b></span><span><i style="background:'+C_PEN+'"></i>Unclaimed (missed)<b>'+num(tot.u)+'</b></span><span><i style="background:'+C_LOW+'"></i>Never called<b>'+num(tot.n)+'</b></span></div>'+
-      colChart(L.map(function(r,i){var isT=i===L.length-1,narrow=window.innerWidth<600;return {label:isT&&r.partial?'Today':(!narrow||i%2===(L.length-1)%2?shortDay(r.day).split(' ')[1]:''),today:isT,top:r.unclaimed||null,parts:[[r.claimed,C_VER],[r.unclaimed,C_PEN]],
-        tip:{t:prettyDay(r.day)+(r.partial?' (so far)':''),rows:[[C_VER,r.claimed,'claimed'],[C_PEN,r.unclaimed,'unclaimed'],[C_LOW,r.neverCalled,'never called']],n:r.leads+' new leads · '+pct(r.unclaimed/Math.max(1,r.leads))+' unclaimed'}};}),
-        {W:wpx('full'),H:220,gap:6,maxBw:48,max:lmax,allTop:true,aria:'Leads per day, claimed and unclaimed'})+
-      '<div style="margin-top:14px">'+table('leads14',[
-        {k:'day',l:'LA day',f:function(r){return esc(prettyDay(r.day))+(r.partial?' <span class="st pend">so far</span>':'');}},
-        {k:'leads',l:'New leads',num:true},{k:'claimed',l:'Claimed',num:true},
-        {k:'unclaimed',l:'Unclaimed',num:true,f:function(r){return r.unclaimed/Math.max(1,r.leads)>.25?'<span class="st alert">'+r.unclaimed+'</span>':'<b>'+r.unclaimed+'</b>';}},
-        {k:'up',l:'Unclaimed %',num:true,hm:true,v:function(r){return r.unclaimed/Math.max(1,r.leads);},f:function(r){return pct(r.unclaimed/Math.max(1,r.leads));}},
-        {k:'neverCalled',l:'Never called',num:true}],L,{def:{k:'day',d:-1},foot:'<tr><td>14 days</td><td class="num">'+tot.l+'</td><td class="num">'+(tot.l-tot.u)+'</td><td class="num">'+tot.u+'</td><td class="num hm">'+pct(tot.u/Math.max(1,tot.l))+'</td><td class="num">'+tot.n+'</td></tr>'})+'</div>'+
-      '<div class="note">Unclaimed = created that LA day and still no Base44 Closer claim now (the hourly report method, applied to past days). Never called = no call on the lead at all yet.</div></div>';
-  }
-  if(R)h+='<div class="card"><details class="txt"><summary>Full report text</summary><pre>'+esc(R.text)+'</pre></details></div>';
   return h+missing(d);
 }
 function vVerification(d){
@@ -698,24 +681,9 @@ function vVerification(d){
     '<div class="stat"><div class="k">Pending</div><div class="v">'+cu('v_p',T.pending)+'</div><div class="s">waiting on Base44, up to 8 days</div></div>'+
     '<div class="stat"><div class="k">Not verified</div><div class="v">'+cu('v_n',T.notVerified)+'</div><div class="s">'+money(T.atStake,2)+' commission at stake</div></div>'+
     '<div class="stat"><div class="k">Verify rate</div><div class="v">'+rate+'%</div><div class="s">verified / logged</div></div></div>';
-  // per day status split, from the rows (rules start to the latest row)
-  var by={},dates=d.rows.map(function(r){return r.date;}).filter(Boolean).sort();
-  d.rows.forEach(function(r){var x=by[r.date]||(by[r.date]={v:0,p:0,n:0,rev:0});if(r.status==='Verified'){x.v++;x.rev+=Number(r.revenue)||0;}else if(r.status==='Pending')x.p++;else x.n++;});
-  var days=[];if(dates.length){for(var k=dates[0];k<=dates[dates.length-1];k=addDay(k,1))days.push(k);}
-  var dmax=Math.max.apply(null,days.map(function(k){var x=by[k];return x?x.v+x.p+x.n:0;}))*1.15||1,narrow=window.innerWidth<600,every=Math.ceil(days.length/(narrow?6:12));
-  h+='<div class="grid"><div class="card"><h2>Sales by day, by status <span class="tag">hover or tap a day</span></h2>'+(days.length?colChart(days.map(function(k,i){var x=by[k]||{v:0,p:0,n:0,rev:0},isT=i===days.length-1;
-      return {label:(i%every===(days.length-1)%every)?shortDay(k).split(' ')[1]:'',today:isT,top:x.v+x.p+x.n||null,parts:[[x.v,C_VER],[x.p,C_PEN],[x.n,C_NO]],
-        tip:{t:prettyDay(k),rows:[[C_VER,x.v,'verified'],[C_PEN,x.p,'pending'],[C_NO,x.n,'not verified']],n:'Verified revenue '+money(x.rev)}};}),
-      {W:wpx('half'),H:260,gap:days.length>20?2:4,maxBw:26,max:dmax,aria:'Sales per day by verification status'}):'<div class="empty">No sales yet.</div>')+'</div>';
   var reps=d.reps.slice().sort(function(a,b){return b.payable-a.payable;}),rmax=Math.max.apply(null,reps.map(function(r){return r.verified+r.pending+r.notVerified;}))||1;
-  h+='<div class="card"><h2>By closer <span class="tag">click to filter the sales list</span></h2>'+hbars(reps.map(function(r){return {name:r.rep,parts:[[r.verified,C_VER],[r.pending,C_PEN],[r.notVerified,C_NO]],value:money(r.payable),attr:' data-rep="'+esc(r.rep)+'"',
-      tip:{t:r.rep,rows:[[C_VER,r.verified,'verified'],[C_PEN,r.pending,'pending'],[C_NO,r.notVerified,'not verified'],['#ffffff',money(r.payable,2),'payable']],n:money(r.atStake,2)+' at stake · '+r.logged+' logged'}};}),rmax)+'</div></div>';
-  h+='<div class="card" style="margin-bottom:16px"><h2>By closer, totals <span class="tag">click a header to sort</span></h2>'+table('vreps',[
-    {k:'rep',l:'Closer',f:function(r){return '<b>'+esc(r.rep)+'</b>';}},{k:'logged',l:'Logged',num:true},
-    {k:'verified',l:'Verified',num:true,f:function(r){return '<span class="acc">'+r.verified+'</span>';}},{k:'pending',l:'Pending',num:true},
-    {k:'notVerified',l:'Not verified',num:true,f:function(r){return r.notVerified?'<span class="st alert">'+r.notVerified+'</span>':'<span class="dim">0</span>';}},
-    {k:'atStake',l:'At stake',num:true,hm:true,f:function(r){return money(r.atStake,2);}},
-    {k:'payable',l:'Payable',num:true,f:function(r){return '<b>'+money(r.payable,2)+'</b>';}}],d.reps,{attr:function(r){return ' data-rep="'+esc(r.rep)+'"';}})+'</div>';
+  h+='<div class="card" style="margin-bottom:16px"><h2>By closer <span class="tag">tap to filter the sales list</span></h2>'+hbars(reps.map(function(r){return {name:r.rep,parts:[[r.verified,C_VER],[r.pending,C_PEN],[r.notVerified,C_NO]],value:money(r.payable),attr:' data-rep="'+esc(r.rep)+'"',
+      tip:{t:r.rep,rows:[[C_VER,r.verified,'verified'],[C_PEN,r.pending,'pending'],[C_NO,r.notVerified,'not verified'],['#ffffff',money(r.payable,2),'payable']],n:money(r.atStake,2)+' at stake · '+r.logged+' logged'}};}),rmax)+'</div>';
   var f=S.vf,rows=d.rows.filter(function(r){return (!f.status||r.status===f.status)&&(!f.rep||r.rep===f.rep);});
   var base=d.rows.filter(function(r){return !f.rep||r.rep===f.rep;});
   h+='<div class="card" style="margin-bottom:16px"><h2>Sales <span class="tag">from '+esc(prettyDay(d.rulesFrom))+' · paid on Verified only</span></h2><div class="chips">'+
@@ -735,11 +703,6 @@ function vVerification(d){
     if(rows.length>60)h+='<button class="more" id="vall" type="button">'+(f.all?'Show the latest 60':'Show all '+rows.length)+'</button>';
   }
   h+='</div>';
-  var U=d.unattributed.filter(function(u){return !u.decided&&!u.reversed;});
-  h+='<div class="card"><h2>Unattributed purchases <span class="tag">'+U.length+' open</span></h2>'+(U.length?table('unattr',[
-    {k:'date',l:'Day',f:function(u){return esc(shortDay(u.date));}},{k:'plan',l:'Plan'},{k:'country',l:'Country',hm:true},
-    {k:'shared',l:'Link',hm:true,f:function(u){return esc(u.shared||'none');}},{k:'revenue',l:'Revenue',num:true,f:function(u){return money(u.revenue);}},
-    {k:'matches',l:'Possible matches',num:true}],U.slice(0,100),{def:{k:'date',d:-1}})+'<div class="note">Assign and credit still happen on the current Command Center until cutover.</div>':'<div class="empty">None open.</div>')+'</div>';
   return h;
 }
 
@@ -848,6 +811,7 @@ root.addEventListener('click',function(e){
   if((el=e.target.closest('th[data-sort]'))){var p=el.getAttribute('data-sort').split('|'),cur=S.sort[p[0]];
     var numCol=el.classList.contains('num');S.sort[p[0]]={k:p[1],d:cur&&cur.k===p[1]?-cur.d:(numCol?-1:1)};render();return;}
   if((el=e.target.closest('[data-cm]'))){S.cm=el.getAttribute('data-cm');render();return;}
+  if((el=e.target.closest('[data-per]'))){var pv=el.getAttribute('data-per');if(pv!==S.per){S.per=pv;try{sessionStorage.setItem('cc2_hq_per',pv);}catch(e2){}openTab();}return;}
   if((el=e.target.closest('[data-which]'))){var w=el.getAttribute('data-which');if(w!==S.which){S.which=w;openTab();}return;}
   if((el=e.target.closest('[data-vs]'))){S.vf.status=el.getAttribute('data-vs');render();return;}
   if((el=e.target.closest('[data-rep]'))){S.vf.rep=el.getAttribute('data-rep');S.vf.all=false;render();if(S.vf.rep){var c=root.querySelector('[data-vs]');if(c)c.closest('.card').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});}return;}
@@ -863,7 +827,7 @@ function render(){
   var t=S.tab,k=dkey(t),v=S.data[k],switched=S.lastTab!==k,body=$('body');
   if(TTN>4000){TT={};XH={};TTN=0;}
   pinned=null;hideTip();
-  if(!v){body.className='';body.innerHTML=skeleton(t);$('foot').textContent='';S.lastTab=k;return;}
+  if(!v){body.className='';body.innerHTML=(t==='overview'?perBar(null):'')+skeleton(t);$('foot').textContent='';S.lastTab=k;return;}
   var first=!S.seen[k];
   body.innerHTML=({overview:vOverview,closers:vClosers,constraints:vConstraints,verification:vVerification})[t](v);
   body.className=(switched||first?'enter ':'')+(first&&!RM?'anim':'');

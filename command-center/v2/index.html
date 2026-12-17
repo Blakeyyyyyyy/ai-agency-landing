@@ -404,8 +404,29 @@ function load(t,quiet){
      S.data[t]=d.view;S.at[t]=d.at;(S.atLocal||(S.atLocal={}))[t]=Date.now();
      try{sessionStorage.setItem(cacheKey(t),JSON.stringify({view:d.view,at:d.at}));}catch(e){}
      if(t==='today'&&d.view.leaderboardOn)fetch(API+'/leaderboard',{headers:{Authorization:'Bearer '+s.token}}).then(function(r){return r.json();}).then(function(l){S.lb=l.ok?l:null;if(S.tab==='today')render();}).catch(function(){});
+     if(t==='commission')loadPay();
      if(S.tab===t){render();document.body.setAttribute('data-loaded',t);}
    }).catch(function(){S.inflight[t]=false;if(!S.data[t]&&S.tab===t)$('body').innerHTML='<div class="skel">Could not reach the server. Retrying...</div>';});
+}
+
+// YOUR PAY per week (same numbers as the bot's message in the closer's Discord 1:1)
+function loadPay(){
+  var s=sess();if(!s||S.payBusy)return;S.payBusy=true;
+  fetch(API+'/pay?as='+encodeURIComponent(urlSlug()),{headers:{Authorization:'Bearer '+s.token}}).then(function(r){return r.json();})
+   .then(function(d){S.payBusy=false;if(d&&d.ok){S.pay=d;try{sessionStorage.setItem(cacheKey('pay'),JSON.stringify(d));}catch(e){}if(S.tab==='commission')render();}})
+   .catch(function(){S.payBusy=false;});
+}
+function payCard(){
+  var P=S.pay;if(!P){try{P=S.pay=JSON.parse(sessionStorage.getItem(cacheKey('pay'))||'null');}catch(e){}}
+  if(!P)return '<div class="card" style="margin-bottom:16px"><h2>Your pay by week</h2><div class="empty">Loading your pay...</div></div>';
+  var h='<div class="card" style="margin-bottom:16px"><h2>Your pay by week <span class="tag">last '+P.weeks.length+' pay weeks, Mon to Sun</span></h2>';
+  if(!P.weeks.length)return h+'<div class="empty">No pay weeks yet.</div></div>';
+  h+='<div class="wrapx"><table class="tbl"><thead><tr><th>Week</th><th class="num hm">Sales</th><th class="num">Verified comm.</th><th class="num">Bonus</th><th class="num">Paid out</th><th class="num">Status</th></tr></thead><tbody>';
+  P.weeks.forEach(function(w){
+    var st=w.status==='paid'?'<span class="st ok">PAID</span>':w.status==='owed'?'<span class="st pend">Owed '+money(w.owed)+'</span>':'<span class="st no">'+(w.live?'Unpaid, still counting':'Unpaid')+'</span>';
+    h+='<tr class="r"><td style="white-space:nowrap"><b>'+esc(shortDay(w.period))+' - '+esc(shortDay(w.end))+'</b></td><td class="num hm">'+(w.monthly+w.yearly)+'</td><td class="num">'+money(w.commission)+'</td><td class="num">'+money(w.bonus)+'</td><td class="num">'+(w.paid?money(w.paid):'<span style="color:var(--mut)">-</span>')+'</td><td class="num">'+st+'</td></tr>';
+  });
+  return h+'</tbody></table></div><div style="margin-top:12px;font-size:13px;color:var(--dim);font-weight:500">Owed = sales Base44 verified after that week was paid. It\'s yours and gets added to a payout.</div></div>';
 }
 
 // ---------- pieces ----------
@@ -543,10 +564,11 @@ function vLeads(v){
 }
 function vCommission(v){
   var m=v.money,tw=m.thisWeek,bon=(m.bonuses||[]).reduce(function(a,b){return a+b.amount;},0),today=v.shiftDay;
-  var h='<div class="hero"><div><div class="hi">Verified this week · week of '+esc(shortDay(m.week))+'</div><div class="num acc">'+cu('wver',tw.verified,'money')+'</div>'+
-    '<div class="sub">verified and payable'+(tw.pending?' · <b>'+money(tw.pending)+'</b> still pending':'')+' · '+pl(tw.sales,'sale')+' logged</div></div>'+
-    '<div class="side"><div class="stat"><div class="k">Pending</div><div class="v">'+cu('wpen',tw.pending,'money')+'</div><div class="s">waiting on Base44</div></div>'+
-    '<div class="stat"><div class="k">Last week</div><div class="v">'+cu('lver',m.lastWeek.verified,'money')+'</div><div class="s">verified · '+pl(m.lastWeek.sales,'sale')+'</div></div></div></div>';
+  var P=S.pay,owed=P?P.totalOwed:null;
+  var h='<div class="hero"><div><div class="hi">Owed to you · verified after payout</div><div class="num acc">'+(owed==null?'<span>-</span>':cu('owed',owed,'money'))+'</div>'+
+    '<div class="sub">'+(owed?'Base44 verified more of your sales after those weeks were paid. <b>It gets added to a payout.</b>':owed===0?'Nothing owed. Every paid week is fully paid.':'Loading your pay...')+'</div></div>'+
+    '<div class="side"><div class="stat"><div class="k">Verified this week</div><div class="v">'+cu('wver',tw.verified,'money')+'</div><div class="s">'+pl(tw.sales,'sale')+' logged</div></div>'+
+    '<div class="stat"><div class="k">Pending</div><div class="v">'+cu('wpen',tw.pending,'money')+'</div><div class="s">waiting on Base44</div></div></div></div>'+payCard();
   h+='<div class="grid"><div class="card span2"><h2>Your money this week <span class="tag">hover or tap a day</span></h2>'+
      '<div class="legend"><span><i style="background:'+C_VER+'"></i>Verified<b>'+money(tw.verified)+'</b></span><span><i style="background:'+C_PEN+'"></i>Pending<b>'+money(tw.pending)+'</b></span><span><i style="background:'+C_NO+'"></i>Not verified<b>'+money(tw.notVerified)+'</b></span></div>'+weekChart(m.days,today)+'</div>';
   h+='<div class="card"><h2>This week vs last week</h2>'+
