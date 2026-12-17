@@ -50,3 +50,32 @@
   to = "/masterclass/confirmed/"
   status = 301
   force = true
+
+# Command Center (live 17 Dec 2026, Sarhan). Login + closer site = /command-center/, leadership = /command-center/hq/.
+# First match wins, so the order matters. Old addresses first: the preview ones and the temporary EOD page.
+[[redirects]]
+  from = "/command-center/v2/hq/*"
+  to = "/command-center/hq/:splat"
+  status = 302
+  force = true
+[[redirects]]
+  from = "/command-center/v2/*"
+  to = "/command-center/:splat"
+  status = 302
+  force = true
+[[redirects]]
+  from = "/command-center/eod/*"
+  to = "/command-center/"
+  status = 302
+  force = true
+
+# /command-center/hq/<person>/ serves HQ and /command-center/<closer>/ serves the closer site. The page shows data only with
+# that person's own session, everyone else gets the PIN screen. Not forced, so real files (hq/more.js) still win.
+[[redirects]]
+  from = "/command-center/hq/*"
+  to = "/command-center/hq/index.html"
+  status = 200
+[[redirects]]
+  from = "/command-center/*"
+  to = "/command-center/index.html"
+  status = 200
