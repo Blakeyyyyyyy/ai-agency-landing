@@ -129,6 +129,8 @@ background-color:var(--bg);background-image:url("data:image/svg+xml,%3Csvg xmlns
 .stat .v{font-size:28px;font-weight:900;letter-spacing:-.025em;margin-top:2px;line-height:1.1;font-variant-numeric:tabular-nums}
 .stat .v.acc{color:var(--acc)}
 .stat .s{font-size:12px;color:var(--mut);font-weight:500;margin-top:3px;line-height:1.35}
+.lev .ln{font-size:12px;white-space:normal}
+@media(max-width:700px){.lev .tbl{table-layout:fixed;width:100%;min-width:0}.lev .tbl th,.lev .tbl td{padding-left:3px;padding-right:3px;white-space:normal;font-size:12px;letter-spacing:0}.lev .tbl td{font-size:13px}.lev .tbl th:first-child{width:31%}.lev .delta{margin-left:0}}
 .quad{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px}
 @media(min-width:860px){.quad{grid-template-columns:repeat(4,1fr)}}
 .more{width:100%;margin-top:12px;background:transparent;border:1px solid var(--line);color:#fff;padding:12px;font-weight:700;transition:border-color .15s}
@@ -969,22 +971,16 @@ root0().addEventListener('change',function(e){if(e.target.id==='pfFrom'||e.targe
 function root0(){return $('body');}
 function vConstraints(d){
   var R=d.report,h='<div class="bar2"><div class="pills" role="tablist"><button type="button" data-which="today" class="'+(S.which==='today'?'on':'')+'">Today so far</button><button type="button" data-which="yesterday" class="'+(S.which==='yesterday'?'on':'')+'">Yesterday</button></div>'+
-    '<span class="mono" style="font-size:11px;color:var(--mut)">'+(R?'LA day '+esc(prettyDay(R.day))+(R.partial?', partial to '+esc(R.cutoffLa)+' LA':', full day')+' vs 7-day avg '+esc(shortDay(R.base[0]))+' to '+esc(shortDay(R.base[1])):'Constraint report unavailable right now')+'</span></div>';
+    '<span class="mono" style="font-size:11px;color:var(--mut)">'+(R?'LA day '+esc(prettyDay(R.day))+(R.partial?', partial to '+esc(R.cutoffLa)+' LA':', full day'):'Constraint report unavailable right now')+'</span></div>';
   if(R){
-    var top=R.top,cl=R.closest,ro=d.roas||{};
-    h+='<div class="hero"><div><div class="hi">Biggest constraint</div><div class="num txt'+(top?' acc':'')+'">'+(top?esc(top.label):'None that matters')+'</div>'+
-      '<div class="sub">'+(top?'About <b>'+top.lost.toFixed(1)+' verified sales ('+money(top.lost*R.usdPerSale)+')</b> lost against the 7-day benchmark.':cl?'Nothing is meaningfully below its 7-day benchmark. Closest: <b>'+esc(cl.label)+'</b>.':'Nothing is worse than its 7-day benchmark.')+'</div></div>'+
+    var L=R.levers,top=L&&L.top,ro=d.roas||{};
+    h+='<div class="hero"><div><div class="hi">Biggest constraint</div><div class="num txt'+(top?' acc':'')+'">'+(top?esc(top.label):L?'None that matters':'Not available')+'</div>'+
+      '<div class="sub">'+(L?esc(L.why)+(top?' That is about <b>'+money(top.lost*L.usdPerSale,0)+'</b>.':''):'The levers could not be read right now. They load again within 10 minutes.')+'</div></div>'+
       '<div class="side"><div class="stat"><div class="k">ROAS</div><div class="v'+(ro.bench!=null&&ro.today!=null&&ro.today>=ro.bench?' acc':'')+'">'+cu('k_roas',ro.today,'x')+'</div><div class="s">7-day avg '+xr(ro.bench)+delta(ro.today,ro.bench,true)+'</div></div>'+
       '<div class="stat"><div class="k">Cash / spend</div><div class="v" style="font-size:20px;margin-top:6px">'+money(ro.cash)+'</div><div class="s">'+money(ro.spend)+' spend</div></div></div></div>';
-    h+='<div class="quad">'+
-      '<div class="stat"><div class="k">CPL (Cortana)</div><div class="v">'+money(R.today.cpl,2)+delta(R.today.cpl,R.bench.cpl,false)+'</div><div class="s">avg '+money(R.bench.cpl,2)+' · target $5.00</div></div>'+
-      '<div class="stat"><div class="k">New leads</div><div class="v">'+cu('k_leads',R.today.leads)+delta(R.today.leads,R.bench.leads,true)+'</div><div class="s">avg '+num(R.bench.leads)+' · '+num(R.today.notCalled)+' not called yet</div></div>'+
-      '<div class="stat"><div class="k">Dials</div><div class="v">'+cu('k_dials',R.today.dials)+delta(R.today.dials,R.bench.dials,true)+'</div><div class="s">avg '+num(R.bench.dials)+' · speed median '+(R.today.speedMed==null?'-':Math.round(R.today.speedMed)+'m')+'</div></div>'+
-      '<div class="stat"><div class="k">Verified sales</div><div class="v">'+cu('k_ver',R.today.verified)+delta(R.today.verified,R.bench.verified,true)+'</div><div class="s">avg '+(R.bench.verified==null?'-':R.bench.verified.toFixed(1))+' · '+num(R.today.convos)+' convos</div></div></div>';
-    var cands=R.candidates.slice().sort(function(a,b){return (b.skip?-1:b.lost||0)-(a.skip?-1:a.lost||0);}),cmax=Math.max.apply(null,cands.map(function(c){return c.skip?0:c.lost||0;}))||1;
-    h+='<div class="card" style="margin-bottom:16px"><h2>Sales lost vs benchmark</h2>'+hbars(cands.map(function(c){var top1=top&&c.key===top.key;
-        return {name:c.label,parts:c.skip?[]:[[c.lost||0,top1?C_VER:(c.lost>0.05?C_PEN:C_LOW)]],value:c.skip?'<span class="st no">n/a</span>':(c.lost||0).toFixed(2),
-          tip:{t:c.label,rows:c.skip?[]:[[top1?C_VER:C_PEN,(c.lost||0).toFixed(2),'verified sales lost'],[C_LOW,money((c.lost||0)*R.usdPerSale),'at '+money(R.usdPerSale)+' a sale']],n:c.skip?'Skipped: '+c.skip:top1?'Biggest constraint':(c.lost>0.05?'Below benchmark':'At or above benchmark')}};}),cmax)+'</div>';
+    if(L)h+='<div class="quad">'+[['dials','Dials'],['convos','Conversations'],['logged','Logged sales'],['verified','Verified sales']].map(function(x){var t=L.totals[x[0]];
+      return '<div class="stat"><div class="k">'+x[1]+'</div><div class="v">'+cu('k_'+x[0],t[0])+delta(t[0],t[1],true)+'</div><div class="s">14-day avg '+(t[1]<100?t[1].toFixed(1):num(t[1]))+'</div></div>';}).join('')+'</div>';
+    if(L)h+=leverCard(L,R);
     h+='<div class="card" style="margin-bottom:16px"><h2>Base44 Closers, grade vs '+(R.partial?'pace target '+Math.round(R.target):'150')+' <span class="tag">click a header to sort</span></h2>'+table('grades',[
       {k:'name',l:'Closer',f:function(r){return '<b>'+esc(r.name)+'</b>';}},
       {k:'grade',l:'Grade',v:function(r){return r.grade||'Z';},f:function(r){return gradeTag(r.grade);}},
@@ -996,6 +992,25 @@ function vConstraints(d){
       {k:'benchDials',l:'7d avg dials',num:true,hm:true,f:function(r){return num(r.benchDials);}}],R.reps,{attr:function(r){return ' data-closer="'+esc(r.name)+'"';}})+'</div>';
   }
   return h+missedCard(d.leads14)+missing(d);
+}
+// the funnel in order; numbers and rules come from api/_levers.js
+function leverVal(c,v){if(v==null||isNaN(v))return '-';return c.fmt==='usd'?money(v,0):c.fmt==='usd2'?money(v,2):c.fmt==='pct'?Math.round(v*100)+'%':c.fmt==='hours'?(Math.round(v*10)/10)+'h':num(v);}
+function leverWait(m){return m==null?'-':m<60?Math.round(m)+'m':Math.floor(m/60)+'h '+('0'+Math.round(m%60)).slice(-2)+'m';}
+function leverCard(L,R){
+  var sp=L.speed,top=L.top;
+  var gap=function(c){if(c.off==null)return '<span class="dim">-</span>';var g=Math.round(c.off*100);if(c.key==='cpl')return g<=0?'<span class="dim">under target</span>':'<span class="delta down">+'+g+'%</span>';
+    return '<span class="delta '+(g>=15?'down':g<=-3?'up':'')+'">'+(g>0?'-':g<0?'+':'')+Math.abs(g)+'%</span>';};
+  var h='<div class="card lev" style="margin-bottom:16px"><h2>The funnel, lever by lever</h2>'+table('levers',[
+    {k:'label',l:'Lever',nosort:true,f:function(c){return '<b'+(top&&c.key===top.key?' class="acc"':'')+'>'+esc(c.label)+'</b>'+(c.note?'<div class="dim ln">'+esc(c.note)+'</div>':'');}},
+    {k:'today',l:R.partial?'Today':'Day',num:true,nosort:true,f:function(c){return leverVal(c,c.today);}},
+    {k:'bench',l:'Bench&shy;mark',num:true,nosort:true,f:function(c){return leverVal(c,c.bench);}},
+    {k:'off',l:'Gap',num:true,nosort:true,f:gap},
+    {k:'lost',l:'Sales lost',num:true,nosort:true,f:function(c){return !c.volume?'<span class="dim">too few</span>':c.lost<0.05?'<span class="dim">0</span>':(top&&c.key===top.key?'<span class="acc">':'<span>')+c.lost.toFixed(1)+'</span>';}}],L.levers,{tight:true})+
+    '<div class="note" style="margin:12px 0 0">Benchmark: the 14 days '+esc(shortDay(L.base[0]))+' to '+esc(shortDay(L.base[1]))+(R.partial?', each cut at '+esc(R.cutoffLa)+' LA':'')+'. CPL is judged on the $5.00 target. Sales lost: verified sales missed if only that lever was back at benchmark. A lever is named when it costs 1 sale or more, is 15% or more off, and has enough behind it: 20+ leads or 100+ dials, 30+ conversations for close rate, 10+ logged sales for verified rate.</div></div>';
+  return h+'<div class="card" style="margin-bottom:16px"><h2>Speed to lead</h2><div class="quad" style="margin:0;grid-template-columns:1fr 1fr">'+
+    '<div class="stat"><div class="k">Staffed</div><div class="v">'+leverWait(sp.staffed)+'</div><div class="s">usual '+leverWait(sp.staffedBench)+' · '+pl(sp.nStaffed,'lead')+'</div></div>'+
+    '<div class="stat"><div class="k">Overnight</div><div class="v">'+leverWait(sp.overnight)+'</div><div class="s">usual '+leverWait(sp.overnightBench)+' · '+pl(sp.nOvernight,'lead')+', '+num(sp.overnightUncalled)+' not called</div></div></div>'+
+    '<div class="note" style="margin:12px 0 0">Middle wait to the first call. Staffed: a closer had dialled in the 30 minutes before the lead came in. Overnight: nobody was dialling, so the wait starts at the next dial. Only staffed can be the constraint.</div></div>';
 }
 // missed = no Base44 Closer 30+ minutes after the lead came in, never called = no call from anyone, both as they stand now
 function missedCard(rows){
