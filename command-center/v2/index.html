@@ -106,7 +106,7 @@ a{color:inherit}
 .tbl .num{text-align:right;white-space:nowrap}
 .tbl .why{color:var(--mut);font-size:12px;margin-top:2px}
 .wrapx{overflow-x:auto}
-@media(max-width:600px){.tbl .hm{display:none}}
+@media(max-width:600px){.tbl .hm{display:none}.tbl{font-size:13px}.tbl td,.tbl th{padding-right:6px}.tbl .st{font-size:10px;padding:2px 5px}}
 .foot{text-align:center;color:var(--mut);font-family:var(--mono);font-size:11px;margin-top:20px}
 .skel{color:var(--mut);font-family:var(--mono);font-size:13px;padding:40px 0;text-align:center}
 .empty{color:var(--dim);font-weight:500;font-size:14px;padding:6px 0}
@@ -324,7 +324,7 @@ function vVerification(v){
   if(!list.length)h+='<div class="empty">No sales here yet.</div>';
   else{
     h+='<div class="wrapx"><table class="tbl"><tr><th>Date</th><th>Lead</th><th class="hm">Plan</th><th>Status</th><th class="num">Commission</th></tr>';
-    shown.forEach(function(r){h+='<tr><td style="white-space:nowrap">'+esc(prettyDay(r.date))+'</td><td><b>'+esc(r.lead)+'</b>'+(r.why?'<div class="why">'+esc(r.why)+(r.deadline?' · until '+esc(prettyDay(r.deadline.slice(0,10))):'')+'</div>':'')+'</td><td class="hm">'+esc(r.plan)+(r.verifiedPlan?'<div class="why">Base44: '+esc(r.verifiedPlan)+'</div>':'')+'</td><td>'+stTag(r.status)+'</td><td class="num">'+(r.status==='Verified'||r.approved?money(r.payable):'<span style="color:var(--mut)">'+money(r.commission)+'</span>')+'</td></tr>';});
+    shown.forEach(function(r){var pd=prettyDay(r.date).split(', ');h+='<tr><td style="white-space:nowrap"><span class="hm">'+esc(pd[0])+', </span>'+esc(pd[1]||'')+'</td><td><b>'+esc(r.lead)+'</b>'+(r.why?'<div class="why">'+esc(r.why)+(r.deadline?' · until '+esc(prettyDay(r.deadline.slice(0,10))):'')+'</div>':'')+'</td><td class="hm">'+esc(r.plan)+(r.verifiedPlan?'<div class="why">Base44: '+esc(r.verifiedPlan)+'</div>':'')+'</td><td>'+stTag(r.status)+'</td><td class="num">'+(r.status==='Verified'||r.approved?money(r.payable):'<span style="color:var(--mut)">'+money(r.commission)+'</span>')+'</td></tr>';});
     h+='</table></div>';
     if(list.length>60)h+='<button class="more" id="vMore" type="button">'+(S.vAll?'Show latest 60':'Show all '+list.length)+'</button>';
   }
