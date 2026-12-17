@@ -50,3 +50,11 @@
   to = "/masterclass/confirmed/"
   status = 301
   force = true
+
+# Command Center v2 PREVIEW (Sarhan 16 Dec 2026): /command-center/v2/<closer>/ serves the closer site. The page shows
+# that closer's data only with that closer's own session, everyone else gets the PIN screen. Not forced, so the real
+# files (/command-center/v2/ and /command-center/v2/hq/) still win.
+[[redirects]]
+  from = "/command-center/v2/*"
+  to = "/command-center/v2/index.html"
+  status = 200
