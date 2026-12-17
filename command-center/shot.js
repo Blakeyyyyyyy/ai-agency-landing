@@ -119,7 +119,7 @@ function key(e){if(e.key!=='Escape')return;e.stopPropagation();if(el.classList.c
 function close(){if(!el)return;st.seq++;drop();document.removeEventListener('keydown',key,true);el.remove();el=null;document.body.style.overflow=prevOver;if(prevFocus&&prevFocus.focus)try{prevFocus.focus();}catch(e){}}
 // opts: {api, as, per, token:function, expired:function}
 window.CCShot={open:function(opts){
-  if(el)close();o=opts;css();st.per=opts.per||'today';st.d=null;prevFocus=document.activeElement;prevOver=document.body.style.overflow;document.body.style.overflow='hidden';
+  if(el)close();o=opts;css();st.per=opts.per||'today';if(opts.from&&opts.to){st.from=opts.from;st.to=opts.to;}st.d=null;prevFocus=document.activeElement;prevOver=document.body.style.overflow;document.body.style.overflow='hidden';
   el=document.createElement('div');el.id='shot';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Screenshot card');
   el.innerHTML='<div class="sb">'+PERS.map(function(x){return '<button type="button" data-p="'+x[0]+'">'+x[1]+'</button>';}).join('')+
     '<div class="dt"><input type="date" id="shA" aria-label="From"><span>to</span><input type="date" id="shB" aria-label="To"></div></div><div class="st" aria-live="polite"></div>'+
@@ -130,6 +130,6 @@ window.CCShot={open:function(opts){
     else if(b.hasAttribute('data-f')){st.fmt=b.getAttribute('data-f');ui();show();}
     else if(b.id==='shHide')el.classList.add('clean');else if(b.id==='shSave')save();else if(b.id==='shX')close();});
   ['shA','shB'].forEach(function(id){$('#'+id).onchange=function(){st.from=$('#shA').value;st.to=$('#shB').value;if(st.per==='custom')load();};});
-  $('#shX').focus();load();
+  if(opts.from&&opts.to){$('#shA').value=opts.from;$('#shB').value=opts.to;}$('#shX').focus();load();
 }};
 })();

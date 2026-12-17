@@ -294,12 +294,17 @@ textarea.in{min-height:88px;resize:vertical;line-height:1.4}
 }
 /* Phones: the tabs are a bar at the bottom, in reach of the thumb. It steps aside while something is being typed. */
 .tabs .ic{display:none}
+.bar2{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}.bar2 .rt{display:flex;align-items:center;gap:14px;margin-left:auto;color:var(--dim);font-family:var(--mono);font-size:13.5px}
+.pills{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}.pills button{background:transparent;border:0;border-radius:999px;color:var(--dim);padding:9px 15px;font-family:var(--mono);font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;transition:background .2s,color .2s}
+.pills button:hover{color:#fff}.pills button.on{background:var(--acc);color:var(--ink)}.stat .v.plans{font-size:16px;line-height:1.35;margin-top:6px;letter-spacing:0}
+@media(max-width:860px){.pills.per{display:grid;grid-template-columns:repeat(3,1fr);width:100%;border-radius:22px}.pills.per button{min-height:42px;padding:8px 2px;font-size:12.5px;letter-spacing:0;text-transform:none}.bar2 .rt{width:100%;justify-content:space-between}.bar2 .rt .btn:only-child{margin-left:auto}}
 @media(max-width:700px){
 .app{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
 .tabs{position:fixed;top:auto;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:30;margin:0;padding:4px;border-radius:24px;background:#141414;border-color:var(--line2);box-shadow:0 8px 28px rgba(0,0,0,.6)}
 .tabs .ind{border-radius:20px}
 .tabs button,.tabs.many button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:52px;padding:6px 0;font-family:var(--display);font-size:10.5px;font-weight:700;letter-spacing:0;text-transform:none;color:#d0d0d0}
 .tabs button.hide{display:none}.tabs button.on{color:var(--ink)}
+.tabs.many button[data-tab=today]{font-size:9.3px;letter-spacing:-.02em}
 .tabs .ic{display:block;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tabs .lg{display:none}.tabs .sh{display:inline}
 body.typing .tabs{display:none}
@@ -339,7 +344,7 @@ body.typing .tabs{display:none}
   <div class="top"><div class="logo"><span class="chip">AI</span> AGENCY</div><div class="r"><div class="who"><i class="live" title="Live, refreshes every 2 minutes"></i><span id="who"></span></div><button id="outBtn" class="btn" type="button">Log out</button></div></div>
   <nav class="tabs" id="tabs" aria-label="Tabs">
     <span class="ind" id="ind"></span>
-    <button data-tab="today" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="4"/></svg>Today</button><button data-tab="leads" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-4 3-6 6.500-6s5.900 2 6.500 6M17 5.500a3 3 0 0 1 0 6M18.500 14.500c1.800.8 2.800 2.600 3 5"/></svg>Leads</button><button data-tab="eod" type="button" title="End of day report"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM9.500 13l2 2 4-4"/></svg>EOD</button><button data-tab="stats" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11M10 20V4M16 20v-7M21 20H3"/></svg>Stats</button><button data-tab="commission" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.500"/></svg><span class="lg">Commission</span><span class="sh">Pay</span></button><button data-tab="verification" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.500-3.200 7.800-8 9-4.800-1.200-8-4.500-8-9V6zM8.500 12l2.500 2.500 4.500-4.500"/></svg><span class="lg">Verification</span><span class="sh">Verify</span></button><button data-tab="ht" type="button" class="hide" title="High ticket"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10l4 5-9 11L3 9zM3 9h18"/></svg><span class="lg">High ticket</span><span class="sh">HT</span></button>
+    <button data-tab="today" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="4"/></svg>Dashboard</button><button data-tab="leads" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-4 3-6 6.500-6s5.900 2 6.500 6M17 5.500a3 3 0 0 1 0 6M18.500 14.500c1.800.8 2.800 2.600 3 5"/></svg>Leads</button><button data-tab="eod" type="button" title="End of day report"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM9.500 13l2 2 4-4"/></svg>EOD</button><button data-tab="stats" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11M10 20V4M16 20v-7M21 20H3"/></svg>Stats</button><button data-tab="commission" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.500"/></svg><span class="lg">Commission</span><span class="sh">Pay</span></button><button data-tab="verification" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.500-3.200 7.800-8 9-4.800-1.200-8-4.500-8-9V6zM8.500 12l2.500 2.500 4.500-4.500"/></svg><span class="lg">Verification</span><span class="sh">Verify</span></button><button data-tab="ht" type="button" class="hide" title="High ticket"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10l4 5-9 11L3 9zM3 9h18"/></svg><span class="lg">High ticket</span><span class="sh">HT</span></button>
   </nav>
   <div id="body"></div>
   <div class="foot" id="foot"></div>
@@ -354,7 +359,7 @@ var BASE='/command-center/';
 var K='cc2_session';
 var TABS=['today','leads','eod','stats','commission','verification'];
 var WORK={eod:1,stats:1,ht:1,pipeline:1}; // answered by /api/cc2/work, the rest by /api/cc2/tab
-var S={tab:'today',data:{},at:{},inflight:{},old:{},vf:'',vAll:false,lAll:false,lb:null,timer:null,seen:{},prev:{},lastTab:'',g:null,rg:{stats:'month',verification:'all',ht:'all'},cs:'',ce:'',msg:{},dr:null,edRow:null,eAll:false,sAll:false,dAll:false,vq:'',hs:'call',hf:'mine',hq:'',hAll:false,busy:false};
+var S={tab:'today',per:'today',data:{},at:{},inflight:{},old:{},vf:'',vAll:false,lAll:false,lb:null,timer:null,seen:{},prev:{},lastTab:'',g:null,rg:{stats:'month',verification:'all',ht:'all'},cs:'',ce:'',msg:{},dr:null,edRow:null,eAll:false,sAll:false,dAll:false,vq:'',hs:'call',hf:'mine',hq:'',hAll:false,busy:false};
 var TT={};          // tooltip registry for the current render: id -> {t, rows:[[color,value,label]], n}
 var XH={};          // crosshair charts: id -> {xs:[], tips:[], ys:[]}
 var RM=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -667,8 +672,8 @@ function skeleton(t){
 
 // ---------- tabs ----------
 // Screenshot card: its own file (/command-center/shot.js), fetched the first time the button is pressed
-function openShot(btn,per){
-  var go=function(){window.CCShot.open({api:API,as:urlSlug(),per:per,token:function(){var s=sess();return s?s.token:'';},expired:logout});};
+function openShot(btn,per,from,to){
+  var go=function(){window.CCShot.open({api:API,as:urlSlug(),per:per,from:from,to:to,token:function(){var s=sess();return s?s.token:'';},expired:logout});};
   if(window.CCShot)return go();
   btn.disabled=true;var j=document.createElement('script');j.src='/command-center/shot.js';
   j.onload=function(){btn.disabled=false;go();};j.onerror=function(){btn.disabled=false;btn.textContent='Could not open, try again';j.remove();};document.head.appendChild(j);
@@ -679,17 +684,55 @@ function topLine(){
   var L=S.data.leads,n=L?L.total:0;if(!n)return SHOT;
   return '<div class="tline"><button class="wait" type="button" data-go="leads"><b><i>'+n+'</i> lead'+(n===1?'':'s')+' waiting</b><span>'+(L.leads&&L.leads[0]?'oldest '+ago(L.leads[0].created):'')+'</span><em>Open</em></button>'+SBTN+'</div>';
 }
+// period switch, same six as HQ. Own numbers only: the server sends this closer's totals per period and one row per day.
+var PERS=[['today','Today'],['yesterday','Yesterday'],['week','This week'],['lastweek','Last week'],['month','This month'],['lastmonth','Last month']];
+function perBar(x,btn){
+  return '<div class="bar2"><div class="pills per" role="group" aria-label="Period">'+PERS.map(function(p){var on=S.per===p[0];return '<button type="button" data-per="'+p[0]+'" aria-pressed="'+on+'" class="'+(on?'on':'')+'">'+p[1]+'</button>';}).join('')+'</div>'+
+    (btn?'<div class="rt">'+(x?'<span>'+esc(x.from===x.to?prettyDay(x.from):shortDay(x.from)+' to '+shortDay(x.to))+'</span>':'')+SBTN+'</div>':'')+'</div>';
+}
+function planTxt(a){return a.length?a.map(function(x){return x.n+' '+esc(x.plan);}).join('<br>'):'<span style="color:var(--mut)">None</span>';}
+function vPeriod(v){
+  var D=v.dash,P=S.per,x=D&&D.periods[P],s=sess(),name=esc(String((s&&s.viewing)||v.name).split(' ')[0]);
+  if(!x)return perBar(null,false)+'<div class="card"><div class="empty">Loading these days...</div></div>';
+  var lab=PERS.filter(function(p){return p[0]===P;})[0][1].toLowerCase(),old=x.to<D.rulesFrom,mix=!old&&x.from<D.rulesFrom,bon=x.bonus+x.bonusPending,n=x.notVerified;
+  var h=perBar(x,true)+'<div class="hero"><div><div class="hi">'+esc(lab)+' · '+name+'</div><div class="num">'+cu('sales',x.sales)+'<small>sale'+(x.sales===1?'':'s')+' '+esc(lab)+'</small></div>'+
+    '<div class="sub">'+(n?'<b>'+money(n)+' not verified.</b> Base44 did not confirm it, so it is not counted.':x.sales?'':'No sales logged.')+'</div></div>'+
+    '<div class="side"><div class="stat"><div class="k">You earned</div><div class="v acc">'+cu('earned',x.total,'money')+'</div><div class="s">'+(old||mix?'Logged commission':'Verified + pending')+(bon?' + '+money(bon)+' bonus':'')+'</div></div>'+
+    '<div class="stat"><div class="k">Plans sold</div><div class="v plans">'+planTxt(x.plans)+'</div></div></div></div>';
+  h+='<div class="quad" style="margin-bottom:16px">'+(old?st3('Commission',money(x.logged),'before Base44 checks',1)+st3('Bonus',money(bon),x.bonusPending?money(x.bonusPending)+' still pending':'on top'):
+      st3('Verified',money(x.verified),'Base44 confirmed',1)+st3('Pending',money(x.pending),'waiting on Base44'))+
+    st3('Dials',x.dials==null?'-':nf(x.dials),x.dials==null?'no numbers from Close':x.from===x.to?'Close, LA day':pl(x.daysDialled,'day')+' on the phone')+
+    st3('Convos',x.convos==null?'-':nf(x.convos),x.dials?pc(x.convos,x.dials)+' of dials':'60 seconds or more')+'</div>';
+  // per day: a single day is shown as the last bar of its week; a running week shows the days still to come
+  var from=P==='yesterday'?addD(x.to,-6):x.from,to=P==='week'?addD(x.from,6):x.to,by={},L=[];D.days.forEach(function(d){by[d.date]=d;});
+  for(var d=from;d<=to;d=addD(d,1))L.push(by[d]||{date:d,sales:0,logged:0,verified:0,pending:0,notVerified:0,fut:true});
+  var few=L.length<=7,every=window.innerWidth<860?5:2,o={W:wpx('full'),H:180,gap:few?10:3,maxBw:few?84:44,allTop:few||window.innerWidth>=860};
+  var cols=function(parts,top,tipf){return L.map(function(d,i){var hi=P==='yesterday'?d.date===x.to:d.date===v.shiftDay,dn=Number(d.date.slice(8));
+    return {label:few?(d.date===v.shiftDay?'Today':dayName(d.date)):(hi?String(dn):dn===1||dn%every===0?String(dn):''),today:hi,future:d.fut,top:top(d),parts:parts(d),tip:{t:prettyDay(d.date),rows:d.fut?[]:tipf(d),n:d.fut?'Still to come':(d.dials==null?'':nf(d.dials)+' dials, '+pl(d.convos,'convo'))}};});};
+  var mS=Math.max.apply(null,L.map(function(d){return d.sales;})),tot=function(d){return d.logged+d.verified+d.pending;},mC=Math.max.apply(null,L.map(tot));
+  var tag=P==='yesterday'?'7 days to yesterday':esc(shortDay(from)+' to '+shortDay(to));
+  h+='<div class="grid"><div class="card span2"><h2>Sales per day <span class="tag">'+tag+'</span></h2>'+
+    colChart(cols(function(d){return [[d.sales,C_VER]];},function(d){return d.sales||null;},function(d){return [[C_VER,d.sales,d.sales===1?'sale':'sales']];}),Object.assign({max:Math.max(4,mS*1.15),aria:'Your sales per day'},o))+'</div>'+
+    '<div class="card span2"><h2>Commission per day <span class="tag">'+tag+'</span></h2>'+
+    (old?'':'<div class="legend"><span><i style="background:'+C_VER+'"></i>Verified</span><span><i style="background:'+C_PEN+'"></i>Pending</span></div>')+
+    colChart(cols(function(d){return [[d.logged+d.verified,C_VER],[d.pending,C_PEN]];},function(d){return tot(d)?(few?money(tot(d)):String(Math.round(tot(d)))):null;},function(d){
+      var r=d.date<D.rulesFrom?[[C_VER,money(d.logged),'logged']]:[[C_VER,money(d.verified),'verified']];if(d.pending)r.push([C_PEN,money(d.pending),'pending']);if(d.notVerified)r.push([C_NO,money(d.notVerified),'not verified, not counted']);return r;}),Object.assign({max:Math.max(100,mC*1.15),aria:'Your commission per day'},o))+
+    '<div class="stat plain" style="margin-top:10px"><div class="s">By the day of the sale, shift runs 4am to 4am LA.'+(bon?' The '+money(bon)+' bonus is not in the bars.':'')+' What lands in each pay week is on the Commission tab.</div></div></div></div>';
+  return h;
+}
 function vToday(v){
+  if(S.per!=='today')return vPeriod(v);
+  var E=v.dash&&v.dash.periods.today,waiting=S.data.leads&&S.data.leads.total;
   var t=v.today,s=sess(),first=(s&&s.viewing)||v.name,name=esc(String(first).split(' ')[0]),nx=v.next||{};
-  var h=topLine()+'<div class="hero"><div><div class="hi">'+esc(prettyDay(v.shiftDay))+' shift · '+name+'</div>'+
+  var h=perBar(null,!waiting)+(waiting?topLine():'')+'<div class="hero"><div><div class="hi">'+esc(prettyDay(v.shiftDay))+' shift · '+name+'</div>'+
     '<div class="num">'+cu('sales',t.sales)+'<small>sale'+(t.sales===1?'':'s')+' today</small></div>'+
     '<div class="sub"><b>'+esc(nx.text||'')+'.</b></div>';
   if(nx.at&&nx.more!=null&&nx.at<=30){
     var done=Math.max(0,nx.at-nx.more),seg='';for(var i=0;i<nx.at;i++)seg+='<i'+(i<done?' class="f"':'')+'></i>';
     h+='<div class="mile"><div class="mt"><span>'+done+' of '+nx.at+'</span><b>'+(nx.usd?money(nx.usd):'')+'</b></div><div class="steps">'+seg+'</div></div>';
   }
-  h+='</div><div class="side"><div class="stat"><div class="k">You earned</div><div class="v acc">'+cu('earned',t.earned+(t.bonus||0),'money')+'</div><div class="s">'+(t.bonus?money(t.earned)+' + '+money(t.bonus)+' bonus':'Paid once Base44 verifies')+'</div></div>'+
-    '<div class="stat"><div class="k">Plans</div><div class="v" style="font-size:16px;line-height:1.3;margin-top:6px">'+(t.plans.length?esc(t.plans.join(', ')):'<span style="color:var(--mut)">None yet</span>')+'</div><div class="s">Shift runs 4am to 4am LA</div></div></div></div><div class="grid">';
+  h+='</div><div class="side"><div class="stat"><div class="k">You earned</div><div class="v acc">'+cu('earned',E?E.total:t.earned+(t.bonus||0),'money')+'</div><div class="s">'+(E?(E.total||E.notVerified?money(E.verified)+' verified<br>'+money(E.pending)+' pending'+(E.bonus+E.bonusPending?'<br>'+money(E.bonus+E.bonusPending)+' bonus':'')+(E.notVerified?'<br>'+money(E.notVerified)+' not verified, not counted':''):'Paid once Base44 verifies'):t.bonus?money(t.earned)+' + '+money(t.bonus)+' bonus':'Paid once Base44 verifies')+'</div></div>'+
+    '<div class="stat"><div class="k">Plans sold</div><div class="v plans">'+(E&&E.plans.length?planTxt(E.plans):t.plans.length?esc(t.plans.join(', ')):'<span style="color:var(--mut)">None yet</span>')+'</div><div class="s">Shift runs 4am to 4am LA</div></div></div></div><div class="grid">';
   h+='<div class="card"><h2>Dials <span class="tag">Close, LA day</span></h2><div class="todayrow">'+ring(t.dials,t.dialGoal)+'<div class="stats">'+
      '<div class="stat"><div class="k">To '+t.dialGoal+'</div><div class="v">'+cu('togo',t.dials==null?null:Math.max(0,t.dialGoal-t.dials))+'</div></div>'+
      '<div class="stat"><div class="k">Convos</div><div class="v">'+cu('convos',t.convos)+'</div></div></div></div>'+
@@ -1008,6 +1051,7 @@ function loadGroups(){
 function wantTab(){
   var t=(location.hash||'').replace('#','').toLowerCase();
   if(S.g&&S.g.ht){if(t==='eoc'||t==='agreement'){S.hs=t==='eoc'?'call':'agr';t='ht';}else if(t==='eod'&&!S.g.b44){S.hs='eod';t='ht';}}
+  if(t==='dashboard')t='today';
   return TABS.indexOf(t)<0?TABS[0]:t;
 }
 function moveInd(){$('ind').style.transform='translateX('+(Math.max(0,TABS.indexOf(S.tab))*100)+'%)';}
@@ -1094,7 +1138,8 @@ function render(){
   $('foot').textContent='Updated '+new Date(S.at[t]).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})+' · refreshes every 2 minutes · only your own numbers are shown';
   Array.prototype.forEach.call(document.querySelectorAll('[data-vf]'),function(b){b.onclick=function(){S.vf=b.getAttribute('data-vf');render();};});
   var wl=body.querySelector('[data-go]');if(wl)wl.onclick=function(){location.hash=wl.getAttribute('data-go');window.scrollTo(0,0);};
-  var sb=body.querySelector('[data-shot]');if(sb)sb.onclick=function(){openShot(sb,t==='commission'?'week':'today');};
+  var sb=body.querySelector('[data-shot]');if(sb)sb.onclick=function(){var p=S.per,d=S.data.today&&S.data.today.dash,x=t==='today'&&d&&/^last/.test(p)?d.periods[p]:null;openShot(sb,x?'custom':t==='commission'?'week':t==='today'?p:'today',x&&x.from,x&&x.to);};
+  Array.prototype.forEach.call(body.querySelectorAll('[data-per]'),function(b){b.onclick=function(){S.per=b.getAttribute('data-per');render();var n=body.querySelector('[data-per="'+S.per+'"]');if(n)n.focus({preventScroll:true});};});
   bindNew(t);preload();
   if($('vMore'))$('vMore').onclick=function(){S.vAll=!S.vAll;render();};
   if($('lMore'))$('lMore').onclick=function(){S.lAll=!S.lAll;render();};
