@@ -493,7 +493,7 @@ function openMore(p){
   if(window.HQMore){window.HQMore.open(p);return;}
   $('body').className='';$('body').innerHTML='<div class="skg"><div class="sk" style="height:90px"></div><div class="sk" style="height:220px"></div></div>';$('foot').textContent='';
   if(S.moreJs)return;S.moreJs=true;
-  var x=document.createElement('script');x.src=HQ+'more.js?v=1';
+  var x=document.createElement('script');x.src=HQ+'more.js?v=2';
   x.onload=function(){if(S.tab==='more')openTab();};
   x.onerror=function(){S.moreJs=false;x.remove();if(S.tab==='more')$('body').innerHTML='<div class="skel">Could not load this part. Tap More to try again.</div>';};
   document.head.appendChild(x);

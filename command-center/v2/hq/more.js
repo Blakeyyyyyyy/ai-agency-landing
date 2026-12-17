@@ -20,7 +20,7 @@ const PAGES=[
  ['con','Constraint detail','First call speed, flags and high ticket, per closer',['con']],
  ['hts','Closer call stats','Show, offer and close rates from closer daily reports',['base'],1],
  ['settings','Settings','Team names, packages, plan prices, Discord links',['base']]];
-const M={page:'',d:{},at:{},err:{},fly:{},per:get('per')||'this_month',cs:get('cs')||'',ce:get('ce')||'',sub:{},msg:'',bad:false,dirty:false,ed:null,all:{},sel:{},lb:{tracker:{c:['closes','rev','closeR'],w:[40,20,40]},hts:{c:['cl','cv','clR'],w:[40,20,40]}},vf:{rep:'',status:'',q:''},days:7,set:null,con:'yesterday',how:false};
+const M={tries:{},page:'',d:{},at:{},err:{},fly:{},per:get('per')||'this_month',cs:get('cs')||'',ce:get('ce')||'',sub:{},msg:'',bad:false,dirty:false,ed:null,all:{},sel:{},lb:{tracker:{c:['closes','rev','closeR'],w:[40,20,40]},hts:{c:['cl','cv','clR'],w:[40,20,40]}},vf:{rep:'',status:'',q:''},days:7,set:null,con:'yesterday',how:false};
 function get(k){try{return sessionStorage.getItem('cc2_hqm_'+k);}catch(e){return '';}}
 function put(k,v){try{sessionStorage.setItem('cc2_hqm_'+k,v);}catch(e){}}
 
@@ -160,7 +160,9 @@ V.ht=function(){
   const D=M.d.ht,sub=M.sub.ht||'pipe',p0=x=>(x*100).toFixed(0)+'%';
   let h='<div class="bar2" style="margin-bottom:0">'+subs('ht',[['pipe','Pipeline'],['calls','Call reports'],['eods','Closer EODs'],['agr','Agreements']])+'<a class="mk" style="text-decoration:none;margin-bottom:16px" href="#more/forms">Fill in a form</a></div>';
   if(D.missing&&D.missing.length)h+='<div class="note" style="margin:0 0 12px">Missing right now: '+esc(D.missing.join(', '))+'</div>';
+  if(sub==='pipe'&&!D.stats)return h+empty('Close did not answer, so the pipeline cannot be shown right now. Tap Refresh in a minute.');
   if(sub==='pipe'){
+    if(D.stats.unread)h+='<div class="note" style="margin:0 0 12px">'+pl(D.stats.unread,'lead')+' could not be read in Close, so paid, organic and Base44 before may be slightly off.</div>';
     const x=htCalc(D),pc=Math.min(100,x.month/HT_TARGET*100);
     h+=rangeBar()+hero('High ticket revenue',cu('mh_r',x.rev,'money'),'<b>'+pl(x.won.length,'close')+'</b> · '+pl(x.down.length,'Base44 downsell'),stat('Open pipeline',money(x.pipe),'call booked or later')+stat('Close rate',p0(x.closeRate),'of calls that showed'));
     h+=card('This month against '+money(HT_TARGET),'<div class="row" style="border:0;padding-top:0"><b>'+money(x.month)+'</b><span>'+pc.toFixed(1)+'%</span></div><div class="bar" style="margin-top:4px"><div data-w="'+pc+'"></div></div>');
@@ -281,7 +283,7 @@ function call(u,body){const s=H.sess();if(!s){H.logout();return Promise.reject(n
 function load(d,quiet){const k=key(d);if(M.fly[k])return M.fly[k];delete M.err[k];
   return M.fly[k]=call(url(d)).then(x=>{if(!x.ok)throw new Error(x.error||'Could not load');
     const v=x.data;if(d==='base'){v.signups.forEach(r=>{r.date=normDate(r.date);});v.setter_reports.forEach(r=>{r.date=normDate(r.date);});}
-    M.d[k]=v;M.at[k]=Date.now();}).catch(e=>{if(!quiet||!M.d[k])M.err[k]=e.message==='Failed to fetch'?'Could not reach the server.':e.message;}).then(()=>{delete M.fly[k];const P=page();if(P&&P[3].some(x=>key(x)===k)&&!(M.dirty||S.pay))render();});}
+    M.d[k]=v;M.at[k]=Date.now();M.tries[k]=0;}).catch(e=>{if(e.message==='login')return;if(!M.d[k]&&(M.tries[k]=(M.tries[k]||0)+1)<3){delete M.fly[k];return new Promise(ok=>setTimeout(ok,4000)).then(()=>load(d,quiet));}M.tries[k]=0;if(!quiet||!M.d[k])M.err[k]=e.message==='Failed to fetch'?'Could not reach the server.':e.message;}).then(()=>{delete M.fly[k];const P=page();if(P&&P[3].some(x=>key(x)===k)&&!(M.dirty||S.pay))render();});}
 const page=()=>PAGES.find(p=>p[0]===M.page);
 function ensure(force){const P=page();if(P)P[3].forEach(d=>{const k=key(d),old=Date.now()-(M.at[k]||0);if(!M.d[k]||force||old>(d==='src'?600000:60000))load(d,!!M.d[k]);});}
 
@@ -304,7 +306,7 @@ function ask(o){S.drawer='ask';S.pay={busy:false};M.q=o;H.hideTip();$('drawer').
 function paintAsk(err,again){const o=M.q;$('drawerIn').className='in';$('drawerIn').innerHTML='<div class="dh"><div><h3 style="font-size:26px">'+esc(o.title)+'</h3>'+(o.big?'<div class="s" style="font-size:15px;color:'+(o.off?'#fff':'var(--acc)')+'">'+esc(o.big)+'</div>':'')+'</div><button class="btn" type="button" data-dx>Close</button></div>'+(o.off?'<div class="frm"><div class="wn" style="margin:0 0 14px;color:#fff">'+esc(o.off)+'</div></div>':'')+
   '<form class="card frm" id="askForm">'+(o.lines||[]).map((l,i)=>'<div class="row"'+(i?'':' style="border-top:0;padding-top:0"')+'><span>'+esc(l[0])+'</span><b style="text-align:right;overflow-wrap:anywhere">'+esc(l[1])+'</b></div>').join('')+(o.extra||'')+(o.warn?'<div class="wn">'+esc(o.warn)+'</div>':'')+'<div class="msg bad'+(err?'':' hide')+'" id="askMsg" role="alert">'+esc(err)+'</div><div class="act"><button class="mk big" type="submit">'+esc(again?'Save it anyway':o.yes)+'</button></div><div class="act" style="margin-top:8px"><button class="mk ln big" type="button" data-dx>'+(o.no||'Go back')+'</button></div></form>';M.again=!!again;}
 function send(b,reload){
-  const f=$('askForm'),x=S.pay,ex=vals(f);if(x.busy)return;x.busy=true;
+  const f=$('askForm'),x=S.pay,ex=vals(f);if(x.busy)return;x.busy=true;$('askMsg').classList.add('hide');
   Array.prototype.forEach.call(f.querySelectorAll('button,input,select'),e=>e.disabled=true);f.querySelector('[type=submit]').textContent='Saving...';
   const done=(ok,msg,d)=>{x.busy=false;if(!ok){paintAsk(msg,d&&d.dup);return;}
     H.closeDrawer();M.msg=msg;M.bad=false;M.ed=null;M.dirty=false;M.set=null;M.sub.eod=M.sub.enroll='';if(M.page==='verify'){H.dropData('verification');H.dropData('payouts');H.dropData('period_');S.warmed=false;}render();window.scrollTo(0,0);(reload||['base']).forEach(k=>load(k,true));};
