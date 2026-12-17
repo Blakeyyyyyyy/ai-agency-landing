@@ -283,7 +283,7 @@ details.txt pre{white-space:pre-wrap;font-family:var(--mono);font-size:12px;colo
 .frm .act{display:flex;gap:8px;margin-top:16px}
 .frm .msg{font-size:13px;line-height:1.45;margin-top:12px;color:#fff}.frm .msg.bad{border-left:2px solid #ff5d5d;padding-left:10px}
 .tbl .sm{display:none}
-@media(max-width:600px){.tbl .sm{display:inline}.tbl .lg{display:none}.mk{padding:7px 10px}}
+@media(max-width:600px){.tbl .sm{display:inline}.tbl .lg{display:none}.mk{padding:7px 10px}.hero .side .stat{padding:12px 10px}.hero .side .stat .v{font-size:22px}.dr2 span:first-child{width:100%}.dr2 .fld{flex:1 1 0}}
 
 /* rounded login (Sarhan 17 Dec) */
 .door-box{border-radius:20px}.door-box::before,.door-box::after{display:none}.door .slot{border-radius:12px}.go{border-radius:999px}.door .note{border-radius:10px}.door .kick i{border-radius:50%}
@@ -688,7 +688,7 @@ function vClosersP(d){
     colChart(list.map(function(c){return {label:c.name.length>8&&list.length>10?c.name.slice(0,8):c.name,top:fv(c[raw]),parts:[[c[raw],col(c[raw])]],attr:at(c),tip:tp(c)};}),{W:wpx('full'),H:200,gap:14,maxBw:70,max:top*1.15||1,allTop:true,aria:m[0]+' per closer, '+d.label}))+'</div>';
   var nn=function(k){return function(c){return c[k]==null?NA:num(c[k]);};};
   h+='<div class="card"><h2>All closers <span class="tag">'+esc(d.label.toLowerCase())+'</span></h2>'+table('closersp',[
-    {k:'name',l:'Closer',f:function(c){return '<b>'+esc(c.name)+'</b>'+(c.active?'':'<span class="dim lg"> left</span>');}},
+    {k:'name',l:'Closer',f:function(c){return '<b>'+esc(c.name)+'</b>';}},
     {k:'dials',l:'Dials',num:true,f:nn('dials')},
     {k:'convos',l:'Convos',num:true,f:nn('convos')},
     {k:'sales',l:'Sales',num:true,f:function(c){return c.sales?'<b>'+c.sales+'</b>':'<span class="dim">0</span>';}},
