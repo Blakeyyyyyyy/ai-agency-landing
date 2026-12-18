@@ -297,7 +297,8 @@ textarea.in{min-height:88px;resize:vertical;line-height:1.4}
 .bar2{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}.bar2 .rt{display:flex;align-items:center;gap:14px;margin-left:auto;color:var(--dim);font-family:var(--mono);font-size:13.5px}
 .pills{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}.pills button{background:transparent;border:0;border-radius:999px;color:var(--dim);padding:9px 15px;font-family:var(--mono);font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;transition:background .2s,color .2s}
 .pills button:hover{color:#fff}.pills button.on{background:var(--acc);color:var(--ink)}.stat .v.plans{font-size:16px;line-height:1.35;margin-top:6px;letter-spacing:0}
-@media(max-width:860px){.pills.per{display:grid;grid-template-columns:repeat(3,1fr);width:100%;border-radius:22px}.pills.per button{min-height:42px;padding:8px 2px;font-size:12.5px;letter-spacing:0;text-transform:none}.bar2 .rt{width:100%;justify-content:space-between}.bar2 .rt .btn:only-child{margin-left:auto}}
+@media(max-width:860px){.pills.per{display:grid;grid-template-columns:repeat(3,1fr);width:100%;border-radius:22px}.pills.per button{min-height:42px;padding:8px 2px;font-size:12.5px;letter-spacing:0;text-transform:none}.bar2 .rt{width:100%;justify-content:space-between}.bar2 .rt .btn:only-child{margin-left:auto}.pills.per button[data-per="custom"]{grid-column:1/-1}.bar2 .rdates{max-width:none;width:100%}}
+.bar2 .rdates{margin:0}.crm{color:#ff8f8f;font-size:13px;font-weight:600}.crm:empty{display:none}
 @media(max-width:700px){
 .app{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
 .tabs{position:fixed;top:auto;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:30;margin:0;padding:4px;border-radius:24px;background:#141414;border-color:var(--line2);box-shadow:0 8px 28px rgba(0,0,0,.6)}
@@ -520,7 +521,7 @@ function load(t,quiet){
      if(t==='today'&&d.view.leaderboardOn)fetch(API+'/leaderboard',{headers:{Authorization:'Bearer '+s.token}}).then(function(r){return r.json();}).then(function(l){S.lb=l.ok?l:null;if(S.tab==='today')render();}).catch(function(){});
      if(t==='commission'&&!S.pay)loadPay();
      if(S.tab===t){if(!(S.lastTab===t&&S.shown===t&&typing(t)))render();document.body.setAttribute('data-loaded',t);}
-     else if((t==='stats'&&S.tab==='verification')||(t==='pipeline'&&S.tab==='ht'&&S.hs==='pipe')){render();document.body.setAttribute('data-aux',t);}
+     else if((t==='stats'&&S.tab==='verification')||(t==='today'&&S.tab==='commission')||(t==='pipeline'&&S.tab==='ht'&&S.hs==='pipe')){render();document.body.setAttribute('data-aux',t);}
    }).catch(function(){S.inflight[t]=false;if(!S.data[t]&&S.tab===t)$('body').innerHTML='<div class="skel">Could not reach the server. Retrying...</div>';});
 }
 
@@ -535,7 +536,7 @@ function apply(b){
     S.at[k]=x.at;
     if(k==='pay'){S.pay=x.d;try{sessionStorage.setItem(cacheKey('pay'),JSON.stringify(x.d));}catch(e){}}
     else{S.data[k]=x.d;try{sessionStorage.setItem(cacheKey(k),JSON.stringify({view:x.d,at:x.at}));}catch(e){}}
-    if(k===S.tab||(k==='leads'&&S.tab==='today')||(k==='pay'&&S.tab==='commission')||(k==='stats'&&S.tab==='verification')||(k==='pipeline'&&S.tab==='ht'&&S.hs==='pipe'))hit=true;
+    if(k===S.tab||(k==='leads'&&S.tab==='today')||(k==='pay'&&S.tab==='commission')||(k==='today'&&S.tab==='commission')||(k==='stats'&&S.tab==='verification')||(k==='pipeline'&&S.tab==='ht'&&S.hs==='pipe'))hit=true;
   });
   Object.keys(S.data).forEach(function(k){S.atLocal[k]=now;});
   return hit;
@@ -685,16 +686,40 @@ function topLine(){
   return '<div class="tline"><button class="wait" type="button" data-go="leads"><b><i>'+n+'</i> lead'+(n===1?'':'s')+' waiting</b><span>'+(L.leads&&L.leads[0]?'oldest '+ago(L.leads[0].created):'')+'</span><em>Open</em></button>'+SBTN+'</div>';
 }
 // period switch, same six as HQ. Own numbers only: the server sends this closer's totals per period and one row per day.
-var PERS=[['today','Today'],['yesterday','Yesterday'],['week','This week'],['lastweek','Last week'],['month','This month'],['lastmonth','Last month']];
+var PERS=[['today','Today'],['yesterday','Yesterday'],['week','This week'],['lastweek','Last week'],['month','This month'],['lastmonth','Last month'],['custom','Custom']];
+// Custom dates (18 Dec 2026): any LA shift days up to today, at most 366. The server (/api/cc2/tab?tab=range) uses the Dashboard's own maths.
+(function(){var c=null;try{c=JSON.parse(sessionStorage.getItem('cc2_cr')||'null');}catch(e){}S.pf=c&&c.f||'';S.pt=c&&c.t||'';})();
+function crErr(f,t){if(!/^\d{4}-\d{2}-\d{2}$/.test(f)||!/^\d{4}-\d{2}-\d{2}$/.test(t))return 'Pick a start and an end date.';if(t<f)return 'The end date is before the start date.';if(t>shiftNow())return 'Pick an end date no later than today.';if((Date.parse(t)-Date.parse(f))/864e5+1>366)return 'Pick at most 366 days.';return '';}
+function crKey(){return S.pf+'|'+S.pt;}
+function crData(){return S.crd&&S.crd.k===crKey()?S.crd.v:null;}
+function loadCr(){
+  if(!S.pf||!S.pt||crErr(S.pf,S.pt)){S.pt=shiftNow();S.pf=addD(S.pt,-6);}
+  var k=crKey(),s=sess();if(crData()||S.crBusy===k||S.crFail===k||!s)return;
+  S.crBusy=k;S.crErr='';
+  fetch(API+'/tab?tab=range&from='+S.pf+'&to='+S.pt+'&as='+encodeURIComponent(urlSlug()),{headers:{Authorization:'Bearer '+s.token}})
+   .then(function(r){if(r.status===401){logout();return null;}return r.json();})
+   .then(function(d){S.crBusy='';if(!d)return;if(d.ok)S.crd={k:k,v:d.view};else{S.crFail=k;S.crErr=d.error||'Could not load these dates.';}if(S.per==='custom'&&crKey()===k)render();})
+   .catch(function(){S.crBusy='';S.crFail=k;S.crErr='Could not reach the server. Pick the dates again to retry.';if(S.per==='custom')render();});
+}
+document.addEventListener('change',function(e){
+  var el=e.target;if(!el||(el.id!=='crF'&&el.id!=='crT'))return;
+  var f=$('crF')?$('crF').value:'',t=$('crT')?$('crT').value:'',err=crErr(f,t),m=$('crMsg');
+  if(err){if(m)m.textContent=err;return;}
+  S.pf=f;S.pt=t;S.crFail='';S.crErr='';try{sessionStorage.setItem('cc2_cr',JSON.stringify({f:f,t:t}));}catch(e2){}
+  render();
+});
 function perBar(x,btn){
+  var cus=S.per==='custom';if(cus&&(!S.pf||!S.pt))loadCr();
   return '<div class="bar2"><div class="pills per" role="group" aria-label="Period">'+PERS.map(function(p){var on=S.per===p[0];return '<button type="button" data-per="'+p[0]+'" aria-pressed="'+on+'" class="'+(on?'on':'')+'">'+p[1]+'</button>';}).join('')+'</div>'+
+    (cus?'<div class="rdates"><input class="in" type="date" id="crF" aria-label="From" value="'+esc(S.pf)+'" max="'+shiftNow()+'"><span>to</span><input class="in" type="date" id="crT" aria-label="To" value="'+esc(S.pt)+'" max="'+shiftNow()+'"></div><div class="crm" id="crMsg" role="status">'+esc(S.crErr||'')+'</div>':'')+
+    (!btn&&x?'<div class="rt"><span>'+esc(x.from===x.to?prettyDay(x.from):shortDay(x.from)+' to '+shortDay(x.to))+'</span></div>':'')+
     (btn?'<div class="rt">'+(x?'<span>'+esc(x.from===x.to?prettyDay(x.from):shortDay(x.from)+' to '+shortDay(x.to))+'</span>':'')+SBTN+'</div>':'')+'</div>';
 }
 function planTxt(a){return a.length?a.map(function(x){return x.n+' '+esc(x.plan);}).join('<br>'):'<span style="color:var(--mut)">None</span>';}
 function vPeriod(v){
-  var D=v.dash,P=S.per,x=D&&D.periods[P],s=sess(),name=esc(String((s&&s.viewing)||v.name).split(' ')[0]);
-  if(!x)return perBar(null,false)+'<div class="card"><div class="empty">Loading these days...</div></div>';
-  var lab=PERS.filter(function(p){return p[0]===P;})[0][1].toLowerCase(),old=x.to<D.rulesFrom,mix=!old&&x.from<D.rulesFrom,bon=x.bonus+x.bonusPending,n=x.notVerified;
+  var P=S.per,C=P==='custom'?(loadCr(),crData()):null,D=C||v.dash,x=C?C.period:P==='custom'?null:D&&D.periods[P],s=sess(),name=esc(String((s&&s.viewing)||v.name).split(' ')[0]);
+  if(!x)return perBar(null,false)+'<div class="card"><div class="empty">'+(P==='custom'&&S.crErr?esc(S.crErr):'Loading these days...')+'</div></div>';
+  var lab=P==='custom'?(x.from===x.to?prettyDay(x.from):shortDay(x.from)+' to '+shortDay(x.to)):PERS.filter(function(p){return p[0]===P;})[0][1].toLowerCase(),old=x.to<D.rulesFrom,mix=!old&&x.from<D.rulesFrom,bon=x.bonus+x.bonusPending,n=x.notVerified;
   var h=perBar(x,true)+'<div class="hero"><div><div class="hi">'+esc(lab)+' · '+name+'</div><div class="num">'+cu('sales',x.sales)+'<small>sale'+(x.sales===1?'':'s')+' '+esc(lab)+'</small></div>'+
     '<div class="sub">'+(n?'<b>'+money(n)+' not verified.</b> Base44 did not confirm it, so it is not counted.':x.sales?'':'No sales logged.')+'</div></div>'+
     '<div class="side"><div class="stat"><div class="k">You earned</div><div class="v acc">'+cu('earned',x.total,'money')+'</div><div class="s">'+(old||mix?'Logged commission':'Verified + pending')+(bon?' + '+money(bon)+' bonus':'')+'</div></div>'+
@@ -704,13 +729,13 @@ function vPeriod(v){
     st3('Dials',x.dials==null?'-':nf(x.dials),x.dials==null?'no numbers from Close':x.from===x.to?'Close, LA day':pl(x.daysDialled,'day')+' on the phone')+
     st3('Convos',x.convos==null?'-':nf(x.convos),x.dials?pc(x.convos,x.dials)+' of dials':'60 seconds or more')+'</div>';
   // per day: a single day is shown as the last bar of its week; a running week shows the days still to come
-  var from=P==='yesterday'?addD(x.to,-6):x.from,to=P==='week'?addD(x.from,6):x.to,by={},L=[];D.days.forEach(function(d){by[d.date]=d;});
+  var one=P!=='today'&&x.from===x.to,from=one?addD(x.to,-6):x.from,to=P==='week'?addD(x.from,6):x.to,by={},L=[];D.days.forEach(function(d){by[d.date]=d;});
   for(var d=from;d<=to;d=addD(d,1))L.push(by[d]||{date:d,sales:0,logged:0,verified:0,pending:0,notVerified:0,fut:true});
   var few=L.length<=7,every=window.innerWidth<860?5:2,o={W:wpx('full'),H:180,gap:few?10:3,maxBw:few?84:44,allTop:few||window.innerWidth>=860};
-  var cols=function(parts,top,tipf){return L.map(function(d,i){var hi=P==='yesterday'?d.date===x.to:d.date===v.shiftDay,dn=Number(d.date.slice(8));
+  var cols=function(parts,top,tipf){return L.map(function(d,i){var hi=one?d.date===x.to:d.date===v.shiftDay,dn=Number(d.date.slice(8));
     return {label:few?(d.date===v.shiftDay?'Today':dayName(d.date)):(hi?String(dn):dn===1||dn%every===0?String(dn):''),today:hi,future:d.fut,top:top(d),parts:parts(d),tip:{t:prettyDay(d.date),rows:d.fut?[]:tipf(d),n:d.fut?'Still to come':(d.dials==null?'':nf(d.dials)+' dials, '+pl(d.convos,'convo'))}};});};
   var mS=Math.max.apply(null,L.map(function(d){return d.sales;})),tot=function(d){return d.logged+d.verified+d.pending;},mC=Math.max.apply(null,L.map(tot));
-  var tag=P==='yesterday'?'7 days to yesterday':esc(shortDay(from)+' to '+shortDay(to));
+  var tag=P==='yesterday'?'7 days to yesterday':one?'7 days to '+esc(shortDay(x.to)):esc(shortDay(from)+' to '+shortDay(to));
   h+='<div class="grid"><div class="card span2"><h2>Sales per day <span class="tag">'+tag+'</span></h2>'+
     colChart(cols(function(d){return [[d.sales,C_VER]];},function(d){return d.sales||null;},function(d){return [[C_VER,d.sales,d.sales===1?'sale':'sales']];}),Object.assign({max:Math.max(4,mS*1.15),aria:'Your sales per day'},o))+'</div>'+
     '<div class="card span2"><h2>Commission per day <span class="tag">'+tag+'</span></h2>'+
@@ -766,13 +791,25 @@ function vLeads(v){
   if(list.length>25)h+='<button class="more" id="lMore" type="button">'+(S.lAll?'Show less':'Show all '+list.length)+'</button>';
   return h+'</div>';
 }
+// Commission for any dates (Sarhan, 18 Dec 2026): the same numbers as the Dashboard's "You earned" for that period
+function commPeriod(){
+  var P=S.per,T=S.data.today,C=P==='custom'?(loadCr(),crData()):null,D=C||(T&&T.dash),x=C?C.period:P==='custom'?null:D&&D.periods[P];
+  var h='<div class="card" style="margin-bottom:16px"><h2>Your commission by dates <span class="tag">by the day of the sale</span></h2>'+perBar(x,false);
+  if(!x){if(!T&&P!=='custom')load('today',true);return h+'<div class="empty">'+(P==='custom'&&S.crErr?esc(S.crErr):'Loading these days...')+'</div></div>';}
+  var old=x.to<D.rulesFrom,mix=!old&&x.from<D.rulesFrom,bon=x.bonus+x.bonusPending;
+  h+='<div class="quad">'+st3('You earned',money(x.total),(old||mix?'logged commission':'verified + pending')+(bon?' + bonus':''),1)+
+    (old?st3('Commission',money(x.logged),'before Base44 checks'):st3('Verified',money(x.verified),mix&&x.logged?money(x.logged)+' logged before Dec 1':'Base44 confirmed')+st3('Pending',money(x.pending),'waiting on Base44'))+
+    st3('Bonus',money(bon),x.bonusPending?money(x.bonusPending)+' still pending':pl(x.sales,'sale')+' logged')+'</div>';
+  if(x.notVerified)h+='<div style="margin-top:12px;font-size:13px;color:var(--dim);font-weight:500"><b>'+money(x.notVerified)+' not verified.</b> Base44 did not confirm it, so it is not counted.</div>';
+  return h+'</div>';
+}
 function vCommission(v){
   var m=v.money,tw=m.thisWeek,bon=(m.bonuses||[]).reduce(function(a,b){return a+b.amount;},0),today=v.shiftDay;
   var P=S.pay,owed=P?P.totalOwed:null;
   var h=SHOT+'<div class="hero"><div><div class="hi">Owed to you · verified after payout</div><div class="num acc">'+(owed==null?'<span>-</span>':cu('owed',owed,'money'))+'</div>'+
     '<div class="sub">'+(owed?'Base44 verified more of your sales after those weeks were paid. <b>It gets added to a payout.</b>':owed===0?'Nothing owed. Every paid week is fully paid.':'Loading your pay...')+'</div></div>'+
     '<div class="side"><div class="stat"><div class="k">Verified this week</div><div class="v">'+cu('wver',tw.verified,'money')+'</div><div class="s">'+pl(tw.sales,'sale')+' logged</div></div>'+
-    '<div class="stat"><div class="k">Pending</div><div class="v">'+cu('wpen',tw.pending,'money')+'</div><div class="s">waiting on Base44</div></div></div></div>'+payCard();
+    '<div class="stat"><div class="k">Pending</div><div class="v">'+cu('wpen',tw.pending,'money')+'</div><div class="s">waiting on Base44</div></div></div></div>'+commPeriod()+payCard();
   h+='<div class="grid"><div class="card span2"><h2>Your money this week <span class="tag">hover or tap a day</span></h2>'+
      '<div class="legend"><span><i style="background:'+C_VER+'"></i>Verified<b>'+money(tw.verified)+'</b></span><span><i style="background:'+C_PEN+'"></i>Pending<b>'+money(tw.pending)+'</b></span><span><i style="background:'+C_NO+'"></i>Not verified<b>'+money(tw.notVerified)+'</b></span></div>'+weekChart(m.days,today)+'</div>';
   h+='<div class="card"><h2>This week vs last week</h2>'+
@@ -1139,7 +1176,7 @@ function render(){
   $('foot').textContent='Updated '+new Date(S.at[t]).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})+' · refreshes every 2 minutes · only your own numbers are shown';
   Array.prototype.forEach.call(document.querySelectorAll('[data-vf]'),function(b){b.onclick=function(){S.vf=b.getAttribute('data-vf');render();};});
   var wl=body.querySelector('[data-go]');if(wl)wl.onclick=function(){location.hash=wl.getAttribute('data-go');window.scrollTo(0,0);};
-  var sb=body.querySelector('[data-shot]');if(sb)sb.onclick=function(){var p=S.per,d=S.data.today&&S.data.today.dash,x=t==='today'&&d&&/^last/.test(p)?d.periods[p]:null;openShot(sb,x?'custom':t==='commission'?'week':t==='today'?p:'today',x&&x.from,x&&x.to);};
+  var sb=body.querySelector('[data-shot]');if(sb)sb.onclick=function(){var p=S.per,d=S.data.today&&S.data.today.dash,x=t==='today'&&d&&/^last/.test(p)?d.periods[p]:t==='today'&&p==='custom'&&crData()?crData().period:null;openShot(sb,x?'custom':t==='commission'?'week':t==='today'?p:'today',x&&x.from,x&&x.to);};
   Array.prototype.forEach.call(body.querySelectorAll('[data-per]'),function(b){b.onclick=function(){S.per=b.getAttribute('data-per');render();var n=body.querySelector('[data-per="'+S.per+'"]');if(n)n.focus({preventScroll:true});};});
   bindNew(t);preload();
   if($('vMore'))$('vMore').onclick=function(){S.vAll=!S.vAll;render();};

@@ -161,8 +161,9 @@ background-color:var(--bg);background-image:url("data:image/svg+xml,%3Csvg xmlns
 .pills button:hover{color:#fff}
 .pills button.on{background:var(--acc);color:var(--ink)}
 .pills.per{max-width:100%;overflow-x:auto;scrollbar-width:none}.pills.per::-webkit-scrollbar{display:none}.pills.per button{white-space:nowrap;padding:7px 12px}
-@media(max-width:600px){.pills.per{display:flex;width:100%}.pills.per button{flex:1 1 auto;font-size:10px;letter-spacing:0;padding:9px 3px}}
+@media(max-width:600px){.pills.per{display:grid;grid-template-columns:repeat(3,1fr);width:100%;border-radius:18px}.pills.per button[data-per="custom"]{grid-column:1/-1}.pills.per button{font-size:10px;letter-spacing:0;padding:9px 3px}.bar2 .crng{width:100%}.bar2 .crng .fld{flex:1 1 0}.bar2 .crng .crm{width:100%}}
 .bar2{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.bar2 .crng{margin:0}.crm{color:#ff8f8f;font-family:var(--mono);font-size:12px}.crm:empty{display:none}
 /* sortable tables */
 .tbl{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
 .tbl th{font-family:var(--mono);font-size:11px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--line);white-space:nowrap;user-select:none}
@@ -401,8 +402,10 @@ var K='cc2_session';
 var TABS=['overview','closers','payouts','constraints','verification','more'];
 var EOD_SM=['ellis','blake','sarhan','liam'];   // who sees the "EOD Report Sales Manager" tab; the server (lead/eodsm) checks it again
 var OLD={eoc:'more/forms',eod:'more/forms',agreement:'more/forms'};   // links from the old Command Center
-var PERS=[['today','Today'],['week','This week'],['lastweek','Last week'],['month','This month'],['lastmonth','Last month']];
+var PERS=[['today','Today'],['yesterday','Yesterday'],['week','This week'],['lastweek','Last week'],['month','This month'],['lastmonth','Last month'],['custom','Custom']];
+var PRE=PERS.filter(function(x){return x[0]!=='custom';});   // the ones the server keeps a ready copy of
 var S={tab:'overview',per:(function(){try{return sessionStorage.getItem('cc2_hq_per')||'week';}catch(e){return 'week';}})(),which:'today',picked:false,data:{},at:{},atLocal:{},inflight:{},fail:{},tries:{},gen:0,sort:{},cm:'dials',vf:{status:'',rep:'',all:false},timer:null,seen:{},prev:{},lastTab:'',drawer:null,dcache:{},pf:{st:'open',from:'',to:'',all:false},pay:null};
+(function(){var c=null;try{c=JSON.parse(sessionStorage.getItem('cc2_hq_cr')||'null');}catch(e){}S.cf=c&&c.f||'';S.ct=c&&c.t||'';})();
 var TT={},XH={},TTN=0;
 var RM=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 var C_VER='#32d09f',C_PEN='#e2e2e2',C_NO='#707070',C_TRACK='#262626',C_LOW='#4d4d4d';
@@ -550,12 +553,17 @@ function route(){
 function laHour(){return Number(new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',hour:'2-digit',hourCycle:'h23'}).format(new Date()));}
 function early(){return laHour()<4;}
 function autoWhich(){if(!S.picked)S.which=early()?'yesterday':'today';}
-function dkey(t,per,which){per=per||S.per;return t==='constraints'?'constraints_'+(which||S.which):t==='overview'?'period_'+per:t==='closers'&&per!=='today'?'closersp_'+per:t;}
+function dkey(t,per,which){per=per||S.per;if(per==='custom')per='custom_'+S.cf+'_'+S.ct;return t==='constraints'?'constraints_'+(which||S.which):t==='overview'?'period_'+per:t==='closers'&&per!=='today'?'closersp_'+per:t;}
+// Custom dates: LA shift days (4am start), up to today, at most 366 days. The server checks the same.
+function shiftToday(){return new Date(Date.now()-4*3600e3).toLocaleDateString('en-CA',{timeZone:'America/Los_Angeles'});}
+function crErr(f,t){if(!/^\d{4}-\d{2}-\d{2}$/.test(f)||!/^\d{4}-\d{2}-\d{2}$/.test(t))return 'Pick a start and an end date.';if(t<f)return 'The end date is before the start date.';if(t>shiftToday())return 'Pick an end date no later than today.';if((Date.parse(t)-Date.parse(f))/864e5+1>366)return 'Pick at most 366 days.';return '';}
+function crDefault(){if(!S.cf||!S.ct||crErr(S.cf,S.ct)){S.ct=shiftToday();S.cf=addDay(S.ct,-6);}}
 function urlFor(t,per,which){
   var as='&as='+encodeURIComponent(urlSlug());
-  if(t==='overview')return API+'/lead/period?p='+per+as;
+  var cr=per==='custom'?'&from='+S.cf+'&to='+S.ct:'';
+  if(t==='overview')return API+'/lead/period?p='+per+cr+as;
   if(t==='payouts')return API+'/lead/payouts?v=1'+as;
-  if(t==='closers'&&per!=='today')return API+'/lead/cperiod?p='+per+as;
+  if(t==='closers'&&per!=='today')return API+'/lead/cperiod?p='+per+cr+as;
   return API+'/lead/tab?tab='+t+as+(t==='constraints'?'&which='+which:'');
 }
 function moveInd(){document.documentElement.style.setProperty('--tabh',$('tabs').offsetHeight+'px');var b=document.querySelector('#tabs button.on');if(b&&b.offsetWidth){$('ind').style.width=b.offsetWidth+'px';$('ind').style.transform='translateX('+b.offsetLeft+'px)';}}
@@ -569,9 +577,11 @@ function openTab(){
   if(t==='more'){S.lastTab='more';openMore(h[1]||'');preload();return;}
   if(t==='eodsm'){S.lastTab='eodsm';openEod();preload();return;}
   if(t==='constraints')autoWhich();
+  if(S.per==='custom')crDefault();
   var k=dkey(t);
   if(!S.data[k])fromCache(k);
   render();
+  if(S.per==='custom'&&(t==='overview'||t==='closers')){if(!S.data[k]||Date.now()-(S.atLocal[k]||0)>120000)load(t);return;}   // custom dates have no saved copy: asked for on their own
   if(!S.data[k]||Date.now()-(S.atLocal[k]||0)>120000)boot();
 }
 // More (high ticket, forms, reports, settings...) is its own file, fetched the first time it is opened
@@ -612,7 +622,7 @@ function load(t,quiet,per,which){
    }).then(function(d){
      S.inflight[k]=false;if(!d)return;
      if(gen!==S.gen)return load(t,quiet,per,which);   // a payment was saved meanwhile, this copy is from before it
-     if(!d.ok){S.fail[k]=true;if(S.data[k]&&dkey(S.tab)===k)foot(k);if(!S.data[k]&&dkey(S.tab)===k)$('body').innerHTML='<div class="skel">'+esc(d.error||'Could not load')+'</div>';return;}
+     if(!d.ok){S.fail[k]=true;if(S.data[k]&&dkey(S.tab)===k)foot(k);if(!S.data[k]&&dkey(S.tab)===k)$('body').innerHTML=(per==='custom'&&(t==='overview'||t==='closers')?perBar(null):'')+'<div class="skel">'+esc(d.error||'Could not load')+'</div>';return;}
      var at=d.at||(d.data&&d.data.at);S.data[k]=d.data;S.at[k]=at;S.atLocal[k]=Date.now();S.fail[k]=false;
      // the server hands out its last copy at once and rebuilds it behind it: when that copy is old, go back for the new one
      var old=isOld(k),n=S.tries[k]=old?(S.tries[k]||0)+1:0;
@@ -625,7 +635,7 @@ function load(t,quiet,per,which){
 // Every tab and period in ONE request, from the copy the server rebuilds every 2 minutes. The login answer already carries it, so
 // the first click on any tab has its data. The server sends back only what changed; what it has no copy of is loaded on its own.
 // After a payment or a match is saved, copies from before it (S.minAt) are not accepted.
-var KEYS=PERS.map(function(x){return ['overview',x[0]];}).concat([['closers','today'],['payouts'],['verification'],['constraints',null,'today'],['constraints',null,'yesterday']],PERS.slice(1).map(function(x){return ['closers',x[0]];}));
+var KEYS=PRE.map(function(x){return ['overview',x[0]];}).concat([['closers','today'],['payouts'],['verification'],['constraints',null,'today'],['constraints',null,'yesterday']],PRE.slice(1).map(function(x){return ['closers',x[0]];}));
 function apply(b){
   var hit=false,now=Date.now();S.skew=b.now?Date.parse(b.now)-now:S.skew||0;
   Object.keys(b.tabs||{}).forEach(function(k){
@@ -673,16 +683,26 @@ function foot(k){
   $('foot').textContent='Updated '+new Date(S.at[k]).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+(isOld(k)?' ('+ago+' ago, '+(S.fail[k]||S.tries[k]>3?'the last refresh did not go through, trying again':'getting new numbers now')+')':'')+' · refreshes every 2 minutes · leadership only';
 }
 // Screenshot card: its own file (/command-center/shot.js), fetched the first time the button is pressed
-function openShot(btn,per){
-  var go=function(){window.CCShot.open({api:API,as:urlSlug(),per:per,token:function(){var s=sess();return s?s.token:'';},expired:function(){window.HQX.expired();}});};
+function openShot(btn,per,from,to){
+  var go=function(){window.CCShot.open({api:API,as:urlSlug(),per:per,from:from,to:to,token:function(){var s=sess();return s?s.token:'';},expired:function(){window.HQX.expired();}});};
   if(window.CCShot)return go();
   btn.disabled=true;var j=document.createElement('script');j.src='/command-center/shot.js';
   j.onload=function(){btn.disabled=false;go();};j.onerror=function(){btn.disabled=false;btn.textContent='Could not open, try again';j.remove();};document.head.appendChild(j);
 }
 function perBar(d,shot){
+  var cus=S.per==='custom',mx=shiftToday();
   return '<div class="bar2"><div class="pills per" role="tablist">'+PERS.map(function(x){return '<button type="button" data-per="'+x[0]+'" class="'+(S.per===x[0]?'on':'')+'">'+x[1]+'</button>';}).join('')+'</div>'+
-    '<span class="mono" style="font-size:11px;color:var(--mut)">'+(d?esc(d.from===d.to?prettyDay(d.from):shortDay(d.from)+' to '+shortDay(d.to)):'')+'</span>'+(shot?'<button class="btn" type="button" data-shot style="border-radius:999px">Screenshot</button>':'')+'</div>';
+    (cus?'<div class="dr2 crng"><input class="fld" type="date" id="crF" aria-label="From" value="'+esc(S.cf)+'" max="'+mx+'"><span>to</span><input class="fld" type="date" id="crT" aria-label="To" value="'+esc(S.ct)+'" max="'+mx+'"><span class="crm" id="crMsg" role="status"></span></div>':'')+
+    '<span class="mono" style="font-size:11px;color:var(--mut)">'+(d&&!cus?esc(d.from===d.to?prettyDay(d.from):shortDay(d.from)+' to '+shortDay(d.to)):'')+'</span>'+(shot?'<button class="btn" type="button" data-shot style="border-radius:999px">Screenshot</button>':'')+'</div>';
 }
+// a custom date was changed: check it here first, then load those dates (the bar and its message stay on screen)
+document.addEventListener('change',function(e){
+  var el=e.target;if(!el||(el.id!=='crF'&&el.id!=='crT'))return;
+  var f=$('crF')?$('crF').value:'',t=$('crT')?$('crT').value:'',m=$('crMsg'),err=crErr(f,t);
+  if(err){if(m)m.textContent=err;return;}
+  S.cf=f;S.ct=t;try{sessionStorage.setItem('cc2_hq_cr',JSON.stringify({f:f,t:t}));}catch(e2){}
+  openTab();
+});
 
 // ---------- charts ----------
 // interactive column chart. cols: [{label, parts:[[value,color]], tip:{...}, today:bool, top:text}]
@@ -832,7 +852,7 @@ function vOverview(d){
     {k:'paid',l:'Paid',num:true,hm:true,f:function(r){return r.paid?money(r.paid,2):'<span class="dim">-</span>';}},
     {k:'owed',l:'Owed',num:true,f:function(r){return r.owed?'<b>'+money(r.owed,2)+'</b>':'<span class="dim">-</span>';}}],d.closers,
     {foot:'<tr><td>Total</td><td class="num">'+T.sales+'</td><td class="num">'+money(T.revenue)+'</td><td class="num hm">'+money(T.commission,2)+'</td><td class="num">'+money(T.verified,2)+'</td><td class="num hm">'+money(T.paid,2)+'</td><td class="num">'+money(T.owed,2)+'</td></tr>',attr:function(r){return ' data-closer="'+esc(r.name)+'"';}}):'<div class="empty">No sales in this period.</div>')+'</div>';
-  h+='<div class="note">Revenue and sales = logged sales (shift day). Cash = Base44 verified. Paid and owed = pay weeks '+esc(shortDay(d.payWeeks.from))+' to '+esc(shortDay(addDay(d.payWeeks.to,6)))+', the same maths as Payouts: from Nov 30 only commission Base44 verified is owed. Quarters, year to date and custom dates are in <a class="acc" href="#more/sales">More, Sales</a>.</div>'+missing(d);
+  h+='<div class="note">Revenue and sales = logged sales (shift day). Cash = Base44 verified. Paid and owed = pay weeks '+esc(shortDay(d.payWeeks.from))+' to '+esc(shortDay(addDay(d.payWeeks.to,6)))+', the same maths as Payouts: from Nov 30 only commission Base44 verified is owed. Quarters and year to date are also in <a class="acc" href="#more/sales">More, Sales</a>.</div>'+missing(d);
   return h;
 }
 var CM={dials:['Dials',function(c){return c.dials||0;},num],sales:['Sales',function(c){return c.sales;},num],revenue:['Revenue',function(c){return c.revenue;},money],convos:['Convos',function(c){return c.convos||0;},num],commission:['Commission',function(c){return c.commission;},money]};
@@ -1201,7 +1221,7 @@ root.addEventListener('focusout',function(){clearHov();hideTip();});
 root.addEventListener('click',function(e){
   var el;
   if((el=e.target.closest('[data-dx]'))||e.target.id==='drawer'){closeDrawer();return;}
-  if((el=e.target.closest('[data-shot]'))){openShot(el,/^(today|week|month)$/.test(S.per)?S.per:'today');return;}
+  if((el=e.target.closest('[data-shot]'))){var sd=S.data[dkey(S.tab)];if(/^(today|yesterday|week|month)$/.test(S.per)||!sd||!sd.from)openShot(el,/^(today|yesterday|week|month)$/.test(S.per)?S.per:'today');else openShot(el,'custom',sd.from,sd.to);return;}
   if((el=e.target.closest('[data-pm]'))){if(S.pay&&!S.pay.busy){S.pay.mode=el.getAttribute('data-pm');S.pay.msg='';S.pay.bad=false;paintPay();$('drawerIn').scrollTop=0;}return;}
   if((el=e.target.closest('[data-mark]'))){openPay(el.getAttribute('data-mark'),'paid');return;}
   if((el=e.target.closest('[data-pay]'))){openPay(el.getAttribute('data-pay'));return;}
@@ -1214,7 +1234,7 @@ root.addEventListener('click',function(e){
   if((el=e.target.closest('th[data-sort]'))){var p=el.getAttribute('data-sort').split('|'),cur=S.sort[p[0]];
     var numCol=el.classList.contains('num');S.sort[p[0]]={k:p[1],d:cur&&cur.k===p[1]?-cur.d:(numCol?-1:1)};render();return;}
   if((el=e.target.closest('[data-cm]'))){S.cm=el.getAttribute('data-cm');render();return;}
-  if((el=e.target.closest('[data-per]'))){var pv=el.getAttribute('data-per');if(pv!==S.per){S.per=pv;try{sessionStorage.setItem('cc2_hq_per',pv);}catch(e2){}openTab();}return;}
+  if((el=e.target.closest('[data-per]'))){var pv=el.getAttribute('data-per');if(pv==='custom'&&S.per==='custom'&&!S.data[dkey(S.tab)]){openTab();return;}if(pv!==S.per){S.per=pv;try{sessionStorage.setItem('cc2_hq_per',pv);}catch(e2){}openTab();}return;}
   if((el=e.target.closest('[data-which]'))){var w=el.getAttribute('data-which');S.picked=true;if(w!==S.which){S.which=w;openTab();}return;}
   if((el=e.target.closest('[data-vs]'))){S.vf.status=el.getAttribute('data-vs');render();return;}
   if((el=e.target.closest('[data-rep]'))){S.vf.rep=el.getAttribute('data-rep');S.vf.all=false;render();if(S.vf.rep){var c=root.querySelector('[data-vs]');if(c)c.closest('.card').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});}return;}
