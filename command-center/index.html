@@ -822,6 +822,7 @@ function vVerification(v){
 // ---------- forms, stats, discrepancy and high ticket (feature parity with the old page, 17 Dec 2026) ----------
 // The server (api/cc2/work) fixes the closer's name and only ever returns or changes their own rows.
 var RANGES=[['today','Today'],['yesterday','Yesterday'],['week','This week'],['month','This month'],['lastmonth','Last month'],['all','All time'],['custom','Custom']];
+function nextDay(d){var x=new Date(d+'T12:00:00Z');x.setUTCDate(x.getUTCDate()+1);return x.toISOString().slice(0,10);}
 function shiftNow(){return new Date(Date.now()-4*3600e3).toLocaleDateString('en-CA',{timeZone:'America/Los_Angeles'});}
 function addD(d,n){var x=new Date(d+'T12:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10);}
 function rangeOf(k){
@@ -905,7 +906,7 @@ function bindEod(){
     if(N5.some(function(k){return isNaN(Number(val(k)))||Number(val(k))<0;}))return say('eod','Use numbers only.');
     if(numv('e-di')<numv('e-ul'))return say('eod','Total dials ('+numv('e-di')+') cannot be less than unique leads dialed ('+numv('e-ul')+').',0,'e-di');
     var rows=S.data.eod.rows||[],dt=val('e-d'),row=S.edRow,was=row?(rows.filter(function(r){return r.row===row;})[0]||{}).date:'',note='';
-    if(dt>shiftNow())return say('eod','The work date is in the future.',0,'e-d');
+    if(dt>nextDay(shiftNow()))return say('eod','The work date is in the future.',0,'e-d');
     var same=rows.filter(function(r){return r.date===dt&&r.row!==row;})[0];
     if(same&&row)return say('eod','You already have another report for that day.',0,'e-d');
     if(same){row=same.row;was=same.date;note='You already filed a report for this day. This replaces it.';}
