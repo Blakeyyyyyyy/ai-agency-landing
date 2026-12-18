@@ -27,7 +27,25 @@ function closerTable(L){
     h+='<tr><td><b>'+esc(o.name)+'</b></td><td class="num'+(o.closes?' acc':'')+'"><b>'+int(o.closes)+'</b></td>'+PL.map(p=>'<td class="num">'+(pl[p[0]]?int(pl[p[0]]):'<span class="dim">0</span>')+'</td>').join('')+(other?'<td class="num">'+int(pl.Other||0)+'</td>':'')+'<td class="num">'+usd(o.revenue)+'</td><td class="num">'+int(o.dials)+'</td>'+(unv?'<td class="num">'+(o.unverified?int(o.unverified):'<span class="dim">0</span>')+'</td>':'')+'</tr>';
   }
   h+='<tr><td><b>Team</b></td><td class="num"><b>'+int(tot.closes)+'</b></td>'+PL.map(p=>'<td class="num"><b>'+int(tot.plans[p[0]])+'</b></td>').join('')+(other?'<td class="num"><b>'+int(tot.plans.Other)+'</b></td>':'')+'<td class="num"><b>'+usd(tot.revenue)+'</b></td><td class="num"><b>'+int(tot.dials)+'</b></td>'+(unv?'<td class="num"><b>'+int(tot.unverified)+'</b></td>':'')+'</tr>';
-  return '<b style="display:block;margin-top:14px;color:var(--acc);font-size:12px;font-family:var(--mono)">BY CLOSER</b>'+h+'</tbody></table></div>';
+  return '<b style="display:block;margin-top:14px;color:var(--acc);font-size:12px;font-family:var(--mono)">BY CLOSER</b>'+h+'</tbody></table></div>'+dealLines(L);
+}
+// Deal lines per closer (18 Dec 2026, Ellis): one line per sale they closed that shift, from the same logged sales, so the
+// lines always equal the closer's closes. Time is Los Angeles (when the sale card was posted). Old reports have no deals.
+const tLA=iso=>{const t=Date.parse(iso);return isNaN(t)?'':new Date(t).toLocaleTimeString('en-US',{timeZone:'America/Los_Angeles',hour:'numeric',minute:'2-digit'})+' LA';};
+const usd2=n=>{const v=Number(n);return isNaN(v)?'-':'USD '+v.toLocaleString('en-US',{minimumFractionDigits:Number.isInteger(v)?0:2,maximumFractionDigits:2});};
+function dealLines(L){
+  const C=L.filter(o=>Array.isArray(o.deals)&&o.deals.length);
+  if(!C.length)return '';
+  let h='<b style="display:block;margin-top:14px;color:var(--acc);font-size:12px;font-family:var(--mono)">DEALS BY CLOSER</b><div style="margin-top:6px">';
+  for(const o of C){
+    const n=o.deals.length,u=o.deals.filter(d=>d.unverified).length;
+    h+='<details style="border-bottom:1px solid var(--line,rgba(127,127,127,.25));padding:6px 0"><summary style="cursor:pointer"><b>'+esc(o.name)+'</b> <span class="dim">'+n+' deal'+(n===1?'':'s')+', '+usd2(o.deals.reduce((s,d)=>s+(Number(d.revenue)||0),0))+(u?', '+u+' unverified':'')+'</span></summary><div style="padding:4px 0 2px 14px">';
+    for(const d of o.deals){
+      h+='<div style="display:flex;flex-wrap:wrap;gap:4px 12px;padding:3px 0;font-size:13px"><span style="min-width:120px"><b>'+esc(d.plan||'Other')+'</b></span><span class="num" style="min-width:80px">'+usd2(d.revenue)+'</span><span class="dim" style="min-width:76px">'+(d.at?esc(tLA(d.at)):'time n/a')+'</span>'+(d.first?'<span>'+esc(d.first)+'</span>':'')+(d.unverified?'<span class="tag" title="Logged but not yet Base44-verified">unverified</span>':'')+'</div>';
+    }
+    h+='</div></details>';
+  }
+  return h+'</div>';
 }
 function req(path,opt){
   const s=H.sess();if(!s){H.logout();return Promise.reject(new Error('login'));}
