@@ -12,6 +12,23 @@ const when=iso=>{const t=Date.parse(iso);return isNaN(t)?'':new Date(t).toLocale
 const card=(h,b,tag)=>'<div class="card" style="margin-bottom:16px"><h2>'+h+(tag?' <span class="tag">'+tag+'</span>':'')+'</h2>'+b+'</div>';
 const stat=(k,v,s,acc)=>'<div class="stat"><div class="k">'+k+'</div><div class="v'+(acc?' acc':'')+'">'+v+'</div>'+(s?'<div class="s">'+s+'</div>':'')+'</div>';
 const para=t=>esc(t).replace(/\n/g,'<br>');
+// Per closer for the shift (18 Dec 2026, Ellis): closes, plan split, revenue (our cut), dials, not yet verified.
+// Same logged sales as the totals, so the closes column adds up to the team total. Old reports have no list: section left out.
+const PL=[['Builder Monthly','B. Monthly'],['Builder Yearly','B. Yearly'],['Starter Yearly','S. Yearly']];
+function closerTable(L){
+  if(!Array.isArray(L)||!L.length)return '';
+  const other=L.some(o=>o.plans&&o.plans.Other>0),unv=L.some(o=>o.unverified!=null);
+  const tot={closes:0,revenue:0,dials:0,unverified:0,plans:{}};
+  let h='<div class="wrapx" style="margin-top:12px"><table class="tbl"><thead><tr><th>Closer</th><th class="num">Closes</th>'+PL.map(p=>'<th class="num" title="'+p[0]+'">'+p[1]+'</th>').join('')+(other?'<th class="num">Other</th>':'')+'<th class="num">Revenue</th><th class="num">Dials</th>'+(unv?'<th class="num" title="Logged but not yet Base44-verified">Unverified</th>':'')+'</tr></thead><tbody>';
+  for(const o of L){
+    const pl=o.plans||{};
+    tot.closes+=o.closes||0;tot.revenue+=Number(o.revenue)||0;tot.dials+=o.dials||0;tot.unverified+=o.unverified||0;
+    for(const k of [...PL.map(p=>p[0]),'Other'])tot.plans[k]=(tot.plans[k]||0)+(pl[k]||0);
+    h+='<tr><td><b>'+esc(o.name)+'</b></td><td class="num'+(o.closes?' acc':'')+'"><b>'+int(o.closes)+'</b></td>'+PL.map(p=>'<td class="num">'+(pl[p[0]]?int(pl[p[0]]):'<span class="dim">0</span>')+'</td>').join('')+(other?'<td class="num">'+int(pl.Other||0)+'</td>':'')+'<td class="num">'+usd(o.revenue)+'</td><td class="num">'+int(o.dials)+'</td>'+(unv?'<td class="num">'+(o.unverified?int(o.unverified):'<span class="dim">0</span>')+'</td>':'')+'</tr>';
+  }
+  h+='<tr><td><b>Team</b></td><td class="num"><b>'+int(tot.closes)+'</b></td>'+PL.map(p=>'<td class="num"><b>'+int(tot.plans[p[0]])+'</b></td>').join('')+(other?'<td class="num"><b>'+int(tot.plans.Other)+'</b></td>':'')+'<td class="num"><b>'+usd(tot.revenue)+'</b></td><td class="num"><b>'+int(tot.dials)+'</b></td>'+(unv?'<td class="num"><b>'+int(tot.unverified)+'</b></td>':'')+'</tr>';
+  return '<b style="display:block;margin-top:14px;color:var(--acc);font-size:12px;font-family:var(--mono)">BY CLOSER</b>'+h+'</tbody></table></div>';
+}
 function req(path,opt){
   const s=H.sess();if(!s){H.logout();return Promise.reject(new Error('login'));}
   opt=opt||{};opt.headers=Object.assign({Authorization:'Bearer '+s.token},opt.body?{'Content-Type':'application/json'}:{});
@@ -60,6 +77,7 @@ function numsBlock(day){
     stat('Leads in',int(n.leads),n.avg7.leads==null?'':'7-day avg '+int(n.avg7.leads))+
     '</div>';
   h+='<div class="s" style="color:var(--mut);font-size:12px;margin-top:8px">From the numbers: <b style="color:'+(n.hit?'var(--acc)':'#fff')+'">'+(n.hit?'HIT':'MISSED')+'</b>. Closes 7-day avg '+int(n.avg7.closes)+'. '+(n.unverified?int(n.unverified)+' of the logged sales not yet Base44-verified. ':'')+(n.partial?'This shift is still running, numbers are so far.':'')+'</div>';
+  h+=closerTable(n.byCloser);
   if((n.suggest.why||[]).length||(n.suggest.todo||[]).length)h+='<details style="margin-top:10px"><summary style="cursor:pointer;font-size:13px;color:var(--dim)">What the numbers point to (suggestion only)</summary><div style="font-size:13px;line-height:1.5;margin-top:8px;color:var(--dim)">'+
     (n.suggest.why.length?'<b style="color:#fff">Why</b><br>'+n.suggest.why.map(esc).join('<br>')+'<br>':'')+(n.suggest.todo.length?'<b style="color:#fff">Changes</b><br>'+n.suggest.todo.map(esc).join('<br>'):'')+'</div></details>';
   return h;
@@ -87,6 +105,7 @@ function historyCard(){
     h+='<tr class="r click" data-eopen="'+esc(r.day)+'"><td><b>'+esc(pday(r.day))+'</b></td><td'+(r.result==='HIT'?' class="acc"':'')+'><b>'+esc(r.result)+'</b>'+(r.auto&&r.auto!==r.result?' <span class="dim" style="font-size:11px">(numbers said '+esc(r.auto)+')</span>':'')+'</td><td class="num">'+usd(r.revenue)+'</td><td class="num">'+int(r.closes)+(r.closeTarget!=null?' <span class="dim">/ '+int(r.closeTarget)+'</span>':'')+'</td></tr>';
     if(on)h+='<tr><td colspan="4" style="white-space:normal;padding:12px 8px 16px;line-height:1.5;font-size:14px">'+
       '<div class="s" style="color:var(--mut);font-size:12px;margin-bottom:8px">Base44 '+usd(r.b44)+', high ticket cash '+usd(r.ht)+'. Dials '+int(r.dials)+', leads in '+int(r.leads)+', '+int(r.dialers)+' closers dialed. Saved '+esc(when(r.updatedAt))+' by '+esc(r.updatedBy)+(r.edits?', edited '+r.edits+'x':'')+'.</div>'+
+      (Array.isArray(r.byCloser)&&r.byCloser.length?'<div style="margin-bottom:12px">'+closerTable(r.byCloser)+'</div>':'')+
       '<b style="color:var(--acc);font-size:12px;font-family:var(--mono)">WHY WE '+(r.result==='HIT'?'HIT':'MISSED')+'</b><div style="margin:2px 0 10px">'+para(r.why)+'</div>'+
       '<b style="color:var(--acc);font-size:12px;font-family:var(--mono)">WHAT CHANGES TOMORROW</b><div style="margin:2px 0 10px">'+para(r.changes)+'</div>'+
       (r.notes?'<b style="color:var(--acc);font-size:12px;font-family:var(--mono)">NOTES</b><div style="margin:2px 0 10px">'+para(r.notes)+'</div>':'')+
