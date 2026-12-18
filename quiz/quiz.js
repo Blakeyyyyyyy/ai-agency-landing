@@ -72,15 +72,14 @@ const back = label => `<button type="button" class="back">← ${label}</button>`
 const arrow = '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function intro() {
   const [first, focus, last = ''] = headlines[headline-1];
-  const howTo = headline === 4;
   show('intro', `<div class="copy"><h1>${first} <mark>${focus}</mark> ${last}</h1>
-    <p>${howTo ? 'Find out what to sell and who to pitch first.' : 'Take the 60-second test. Find out your type and your first move.'}</p></div>
+    <p>${subheads[headline-1]}</p></div>
     <div class="fan">
       <figure><img src="media/landscape-phone.jpg" alt="Fern & Stone landscaping website"><figcaption>Build it</figcaption></figure>
       <figure><img src="media/jarvis-wall.jpg" alt="Blake Stephens in front of the Jarvis wall"><figcaption>With Jarvis</figcaption></figure>
       <figure><img src="media/payments.png" alt="Successful client payments in Australian dollars"><figcaption>Get paid</figcaption></figure>
     </div>
-    <div class="actions"><button class="primary">${howTo ? 'START NOW' : 'TAKE THE TEST'} ${arrow}</button>
+    <div class="actions"><button class="primary">TAKE THE TEST ${arrow}</button>
     <footer>Payments shown are from Blake’s own clients. Your results will vary. 18+ only. No income is guaranteed. Course and setup are free. You pay the platform about US$50 a month. We may earn a commission.
     <div><a href="/privacy/" target="_blank" rel="noopener">Privacy Policy</a><a href="/terms/" target="_blank" rel="noopener">Terms</a></div></footer></div>`, 'intro');
   find('.primary').onclick = () => { paid.log('quiz_start'); quiz(0); };
