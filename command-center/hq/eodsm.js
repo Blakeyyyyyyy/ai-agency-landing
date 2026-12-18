@@ -1,0 +1,154 @@
+// HQ tab "EOD Report Sales Manager" (Ellis, for Blake, 18 Dec 2026). Ellis fills in one report per shift day (4am to 4am
+// Los Angeles); Blake reads them. The server (relay api/cc2/lead/eodsm.js) decides who may open, read and save: everyone
+// else gets 403 there, whatever this page shows. Numbers for a shift come from the same maths as the old EOD report.
+(function(){
+'use strict';
+const H=window.HQX,$=H.$,esc=H.esc,API=H.API;
+const E={list:null,me:null,day:'',nums:{},numsErr:{},loading:false,open:'',msg:'',bad:false,busy:false,res:'',dirty:false,form:{}};
+const usd=n=>n==null||isNaN(n)?'-':'USD '+Math.round(Number(n)).toLocaleString('en-US');
+const int=n=>n==null||n===''||isNaN(n)?'-':Math.round(Number(n)).toLocaleString('en-US');
+const pday=d=>{try{return new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',weekday:'short',month:'short',day:'numeric',year:'numeric'});}catch(e){return d;}};
+const when=iso=>{const t=Date.parse(iso);return isNaN(t)?'':new Date(t).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});};
+const card=(h,b,tag)=>'<div class="card" style="margin-bottom:16px"><h2>'+h+(tag?' <span class="tag">'+tag+'</span>':'')+'</h2>'+b+'</div>';
+const stat=(k,v,s,acc)=>'<div class="stat"><div class="k">'+k+'</div><div class="v'+(acc?' acc':'')+'">'+v+'</div>'+(s?'<div class="s">'+s+'</div>':'')+'</div>';
+const para=t=>esc(t).replace(/\n/g,'<br>');
+function req(path,opt){
+  const s=H.sess();if(!s){H.logout();return Promise.reject(new Error('login'));}
+  opt=opt||{};opt.headers=Object.assign({Authorization:'Bearer '+s.token},opt.body?{'Content-Type':'application/json'}:{});
+  return fetch(API+'/lead/eodsm?'+path+'&as='+encodeURIComponent(H.urlSlug()),opt).then(r=>{
+    if(r.status===401){H.expired();throw new Error('login');}
+    return r.json().then(d=>{if(r.status===403&&!opt.body){d.denied=true;}return d;});
+  });
+}
+function cur(){return (E.list||[]).find(r=>r.day===E.day)||null;}
+function load(){
+  E.loading=true;
+  return req('d=list').then(d=>{
+    E.loading=false;
+    if(d.denied){E.denied=true;render();return;}
+    if(!d.ok){E.msg=d.error||'Could not load';E.bad=true;render();return;}
+    E.list=d.reports;E.me=d.me;E.today=d.today;E.target=d.target;
+    if(!E.day){E.day=d.defaultDay;pick(E.day);}
+    render();
+  }).catch(e=>{E.loading=false;if(e.message!=='login'){E.msg='Could not reach the server. Try again.';E.bad=true;render();}});
+}
+function numbers(day){
+  if(E.nums[day]||E.nums[day]===0)return;
+  E.nums[day]=0;delete E.numsErr[day];
+  req('d=numbers&day='+day).then(d=>{
+    if(d.ok){E.nums[day]=d.numbers;}else{delete E.nums[day];E.numsErr[day]=d.error||'Could not load the numbers';}
+    if(E.day===day){if(!E.res&&d.ok&&!cur())E.res=d.numbers.hit?'HIT':'MISSED';render();}
+  }).catch(()=>{delete E.nums[day];E.numsErr[day]='Could not reach the server.';if(E.day===day)render();});
+}
+function pick(day){
+  E.day=day;E.msg='';E.dirty=false;const c=cur();
+  E.form=c?{why:c.why,changes:c.changes,notes:c.notes}:{why:'',changes:'',notes:''};
+  E.res=c?c.result:(E.nums[day]?(E.nums[day].hit?'HIT':'MISSED'):'');
+  if(E.me&&E.me.canWrite)numbers(day);
+}
+function numsBlock(day){
+  const n=E.nums[day];
+  if(E.numsErr[day])return '<div class="msg bad">'+esc(E.numsErr[day])+' <button class="mk ln" type="button" data-eretry>Try again</button></div>';
+  if(!n)return '<div class="skg"><div class="sk" style="height:84px"></div></div><div class="s" style="color:var(--mut);font-size:12px;margin-top:6px">Pulling this shift\'s numbers from Close and the sheets (about 15 seconds)...</div>';
+  const gap=n.revenue-n.target;
+  let h='<div class="mgrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px">'+
+    stat('Revenue',usd(n.revenue),'of '+usd(n.target)+' target, '+(gap>=0?'over by '+usd(gap):'short by '+usd(-gap)),n.hit)+
+    stat('Base44 (our cut)',usd(n.b44),int(n.closes)+' sale'+(n.closes===1?'':'s')+' logged')+
+    stat('High ticket cash',usd(n.ht),n.htN?int(n.htN)+' payment'+(n.htN===1?'':'s'):'collected this shift')+
+    stat('Closes',int(n.closes)+' <small style="font-size:14px;color:var(--mut)">of '+int(n.closeTarget)+'</small>','5 each for '+int(n.dialers)+' closer'+(n.dialers===1?'':'s')+' who dialed ('+int(n.roster)+' on roster)')+
+    stat('Dials',int(n.dials),'7-day avg '+int(n.avg7.dials))+
+    stat('Leads in',int(n.leads),n.avg7.leads==null?'':'7-day avg '+int(n.avg7.leads))+
+    '</div>';
+  h+='<div class="s" style="color:var(--mut);font-size:12px;margin-top:8px">From the numbers: <b style="color:'+(n.hit?'var(--acc)':'#fff')+'">'+(n.hit?'HIT':'MISSED')+'</b>. Closes 7-day avg '+int(n.avg7.closes)+'. '+(n.unverified?int(n.unverified)+' of the logged sales not yet Base44-verified. ':'')+(n.partial?'This shift is still running, numbers are so far.':'')+'</div>';
+  if((n.suggest.why||[]).length||(n.suggest.todo||[]).length)h+='<details style="margin-top:10px"><summary style="cursor:pointer;font-size:13px;color:var(--dim)">What the numbers point to (suggestion only)</summary><div style="font-size:13px;line-height:1.5;margin-top:8px;color:var(--dim)">'+
+    (n.suggest.why.length?'<b style="color:#fff">Why</b><br>'+n.suggest.why.map(esc).join('<br>')+'<br>':'')+(n.suggest.todo.length?'<b style="color:#fff">Changes</b><br>'+n.suggest.todo.map(esc).join('<br>'):'')+'</div></details>';
+  return h;
+}
+function formCard(){
+  const c=cur(),f=E.form,max=E.today||'';
+  let h='<form class="frm" id="eForm" novalidate>';
+  h+='<label for="eDay">Shift date</label><input class="fld" type="date" id="eDay" value="'+esc(E.day)+'" max="'+esc(max)+'">';
+  h+='<div class="s" style="color:var(--mut);font-size:12px;margin-top:4px">Shift runs 4am to 4am Los Angeles. '+(c?'Saved '+esc(when(c.updatedAt))+' by '+esc(c.updatedBy)+(c.edits?', edited '+c.edits+' time'+(c.edits===1?'':'s'):'')+'. Saving again updates it.':'No report saved for this shift yet.')+'</div>';
+  h+='<div style="margin-top:14px">'+numsBlock(E.day)+'</div>';
+  h+='<label>Hit or missed</label><div class="pills" role="group" aria-label="Hit or missed"><button type="button" data-eres="HIT" class="'+(E.res==='HIT'?'on':'')+'">Hit</button><button type="button" data-eres="MISSED" class="'+(E.res==='MISSED'?'on':'')+'">Missed</button></div>';
+  h+='<label for="eWhy">Why we hit or missed</label><textarea class="fld" rows="4" id="eWhy" data-ef="why">'+esc(f.why)+'</textarea>';
+  h+='<label for="eChg">What changes tomorrow</label><textarea class="fld" rows="4" id="eChg" data-ef="changes">'+esc(f.changes)+'</textarea>';
+  h+='<label for="eNotes">Notes (optional)</label><textarea class="fld" rows="3" id="eNotes" data-ef="notes">'+esc(f.notes)+'</textarea>';
+  if(E.msg)h+='<div class="msg'+(E.bad?' bad':'')+'" role="status">'+esc(E.msg)+'</div>';
+  h+='<div class="act"><button class="mk big" type="submit"'+(E.busy?' disabled':'')+'>'+(E.busy?'Saving...':c?'Save changes':'Save report')+'</button>'+(c?'<button class="mk ln" type="button" data-edel'+(E.busy?' disabled':'')+'>Delete</button>':'')+'</div>';
+  return card('Fill in a shift',h+'</form>','one report per shift day');
+}
+function historyCard(){
+  const L=E.list||[];
+  if(!L.length)return card('Past reports','<div class="empty">No reports saved yet.</div>');
+  let h='<div class="wrapx"><table class="tbl"><thead><tr><th>Shift</th><th>Result</th><th class="num">Revenue</th><th class="num">Closes</th></tr></thead><tbody>';
+  for(const r of L){
+    const on=E.open===r.day;
+    h+='<tr class="r click" data-eopen="'+esc(r.day)+'"><td><b>'+esc(pday(r.day))+'</b></td><td'+(r.result==='HIT'?' class="acc"':'')+'><b>'+esc(r.result)+'</b>'+(r.auto&&r.auto!==r.result?' <span class="dim" style="font-size:11px">(numbers said '+esc(r.auto)+')</span>':'')+'</td><td class="num">'+usd(r.revenue)+'</td><td class="num">'+int(r.closes)+(r.closeTarget!=null?' <span class="dim">/ '+int(r.closeTarget)+'</span>':'')+'</td></tr>';
+    if(on)h+='<tr><td colspan="4" style="white-space:normal;padding:12px 8px 16px;line-height:1.5;font-size:14px">'+
+      '<div class="s" style="color:var(--mut);font-size:12px;margin-bottom:8px">Base44 '+usd(r.b44)+', high ticket cash '+usd(r.ht)+'. Dials '+int(r.dials)+', leads in '+int(r.leads)+', '+int(r.dialers)+' closers dialed. Saved '+esc(when(r.updatedAt))+' by '+esc(r.updatedBy)+(r.edits?', edited '+r.edits+'x':'')+'.</div>'+
+      '<b style="color:var(--acc);font-size:12px;font-family:var(--mono)">WHY WE '+(r.result==='HIT'?'HIT':'MISSED')+'</b><div style="margin:2px 0 10px">'+para(r.why)+'</div>'+
+      '<b style="color:var(--acc);font-size:12px;font-family:var(--mono)">WHAT CHANGES TOMORROW</b><div style="margin:2px 0 10px">'+para(r.changes)+'</div>'+
+      (r.notes?'<b style="color:var(--acc);font-size:12px;font-family:var(--mono)">NOTES</b><div style="margin:2px 0 10px">'+para(r.notes)+'</div>':'')+
+      (E.me&&E.me.canWrite?'<button class="mk ln" type="button" data-eedit="'+esc(r.day)+'">Edit this report</button>':'')+'</td></tr>';
+  }
+  return card('Past reports',h+'</tbody></table></div>','newest first, tap one to read it');
+}
+function render(){
+  if(H.S.tab!=='eodsm')return;
+  const b=$('body');b.className='';
+  const a=document.activeElement,fid=a&&a.id&&b.contains(a)?a.id:'',ss=fid&&a.selectionStart!=null?[a.selectionStart,a.selectionEnd]:null;
+  if(E.denied){b.innerHTML='<div class="skel">This page is only for Ellis and Blake.</div>';$('foot').textContent='';return;}
+  if(!E.list){b.innerHTML=E.msg?'<div class="skel">'+esc(E.msg)+'</div>':'<div class="skg"><div class="sk" style="height:90px"></div><div class="sk" style="height:320px"></div></div>';$('foot').textContent='';return;}
+  const last=E.list[0];
+  let h='<div class="hero"><div><div class="hi">EOD Report Sales Manager</div><div class="num txt">'+(last?esc(last.result)+' <small>'+esc(pday(last.day))+'</small>':'No reports yet')+'</div><div class="sub">'+(last?'Revenue <b>'+usd(last.revenue)+'</b> of '+usd(E.target)+', closes <b>'+int(last.closes)+'</b> of '+int(last.closeTarget)+'.':'Ellis fills in one report per shift.')+'</div></div></div>';
+  if(E.me&&E.me.canWrite)h+=formCard();
+  h+=historyCard();
+  b.innerHTML=h;
+  $('foot').textContent='Visible to Ellis and Blake only'+(E.me&&E.me.canWrite?'':' · read only');
+  if(fid){const x=$(fid);if(x){x.focus();if(ss)try{x.setSelectionRange(ss[0],ss[1]);}catch(e){}}}
+}
+function save(){
+  if(E.busy)return;
+  const c=cur();
+  if(!E.res){E.msg='Pick Hit or Missed.';E.bad=true;render();return;}
+  if(!E.form.why.trim()||!E.form.changes.trim()){E.msg='Fill in why we hit or missed and what changes tomorrow.';E.bad=true;render();return;}
+  E.busy=true;E.msg='';render();
+  req('x=1',{method:'POST',body:JSON.stringify({action:'save',day:E.day,result:E.res,why:E.form.why,changes:E.form.changes,notes:E.form.notes,base:c?c.updatedAt:''})}).then(d=>{
+    E.busy=false;
+    if(!d.ok){E.msg=d.error||'The save failed.';E.bad=true;render();return;}
+    E.dirty=false;E.msg='Saved.';E.bad=false;E.open=E.day;
+    const day=E.day;load().then(()=>{if(E.day===day){E.msg='Saved.';E.bad=false;render();}});
+  }).catch(e=>{E.busy=false;if(e.message!=='login'){E.msg='Could not reach the server. Nothing was saved.';E.bad=true;render();}});
+}
+function del(){
+  const c=cur();if(!c||E.busy)return;
+  if(!confirm('Delete the report for '+pday(c.day)+'?'))return;
+  E.busy=true;render();
+  req('x=1',{method:'POST',body:JSON.stringify({action:'delete',day:c.day,base:c.updatedAt})}).then(d=>{
+    E.busy=false;
+    if(!d.ok){E.msg=d.error||'Delete failed.';E.bad=true;render();return;}
+    load().then(()=>{pick(E.day);E.msg='Deleted.';E.bad=false;render();});
+  }).catch(()=>{E.busy=false;E.msg='Could not reach the server.';E.bad=true;render();});
+}
+document.addEventListener('click',e=>{
+  if(H.S.tab!=='eodsm')return;let el;
+  if((el=e.target.closest('[data-eres]'))){E.res=el.getAttribute('data-eres');E.dirty=true;render();return;}
+  if((el=e.target.closest('[data-eedit]'))){if(E.dirty&&!confirm('Drop the changes you have not saved?'))return;pick(el.getAttribute('data-eedit'));render();window.scrollTo({top:0,behavior:'smooth'});return;}
+  if((el=e.target.closest('[data-eopen]'))){const d=el.getAttribute('data-eopen');E.open=E.open===d?'':d;render();return;}
+  if(e.target.closest('[data-edel]')){del();return;}
+  if(e.target.closest('[data-eretry]')){delete E.numsErr[E.day];numbers(E.day);render();return;}
+});
+document.addEventListener('input',e=>{
+  if(H.S.tab!=='eodsm')return;const k=e.target.getAttribute&&e.target.getAttribute('data-ef');
+  if(k){E.form[k]=e.target.value;E.dirty=true;}
+});
+document.addEventListener('change',e=>{
+  if(H.S.tab!=='eodsm'||e.target.id!=='eDay')return;const v=e.target.value;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(v)||(E.today&&v>E.today)){e.target.value=E.day;return;}
+  if(E.dirty&&!confirm('Drop the changes you have not saved?')){e.target.value=E.day;return;}
+  pick(v);render();
+});
+document.addEventListener('submit',e=>{if(H.S.tab==='eodsm'&&e.target.id==='eForm'){e.preventDefault();save();}});
+window.HQEod={open(){if(!E.list&&!E.loading)load();render();},render};
+})();
