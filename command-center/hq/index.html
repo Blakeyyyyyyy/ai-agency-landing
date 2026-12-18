@@ -384,7 +384,7 @@ body.typing .tabs{display:none}
   <div class="top"><div class="logo"><span class="chip">AI</span> AGENCY <span class="hq">LEADERSHIP HQ</span></div><div class="r"><div class="who"><i class="live" title="Live, refreshes every 2 minutes"></i><span id="who"></span></div><button id="outBtn" class="btn" type="button">Log out</button></div></div>
   <nav class="tabs" id="tabs" aria-label="Tabs">
     <span class="ind" id="ind"></span>
-    <button data-tab="overview" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11M10 20V4M16 20v-7M21 20H3"/></svg>Overview</button><button data-tab="closers" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-4 3-6 6.500-6s5.900 2 6.500 6M17 5.500a3 3 0 0 1 0 6M18.500 14.500c1.800.8 2.800 2.600 3 5"/></svg>Closers</button><button data-tab="payouts" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.500"/></svg>Payouts</button><button data-tab="constraints" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg>Constraints</button><button data-tab="verification" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.500-3.200 7.800-8 9-4.800-1.200-8-4.500-8-9V6zM8.500 12l2.500 2.500 4.500-4.500"/></svg><span class="lg">Verification</span><span class="sh">Verify</span></button><button data-tab="more" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>More</button>
+    <button data-tab="overview" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11M10 20V4M16 20v-7M21 20H3"/></svg>Overview</button><button data-tab="closers" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-4 3-6 6.500-6s5.900 2 6.500 6M17 5.500a3 3 0 0 1 0 6M18.500 14.500c1.800.8 2.800 2.600 3 5"/></svg>Closers</button><button data-tab="payouts" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.500"/></svg>Payouts</button><button data-tab="constraints" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg>Constraints</button><button data-tab="verification" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.500-3.200 7.800-8 9-4.800-1.200-8-4.500-8-9V6zM8.500 12l2.500 2.500 4.500-4.500"/></svg><span class="lg">Verification</span><span class="sh">Verify</span></button><button data-tab="eodsm" type="button" class="hide"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5"/></svg><span class="lg">EOD Report</span><span class="sh">EOD</span></button><button data-tab="more" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>More</button>
   </nav>
   <div id="body"></div>
   <div class="foot" id="foot"></div>
@@ -399,6 +399,7 @@ var API='https://blake-discord-relay.vercel.app/api/cc2';
 var BASE='/command-center/',HQ=BASE+'hq/';
 var K='cc2_session';
 var TABS=['overview','closers','payouts','constraints','verification','more'];
+var EOD_SM=['ellis','blake','sarhan','liam'];   // who sees the "EOD Report Sales Manager" tab; the server (lead/eodsm) checks it again
 var OLD={eoc:'more/forms',eod:'more/forms',agreement:'more/forms'};   // links from the old Command Center
 var PERS=[['today','Today'],['week','This week'],['lastweek','Last week'],['month','This month'],['lastmonth','Last month']];
 var S={tab:'overview',per:(function(){try{return sessionStorage.getItem('cc2_hq_per')||'week';}catch(e){return 'week';}})(),which:'today',picked:false,data:{},at:{},atLocal:{},inflight:{},fail:{},tries:{},gen:0,sort:{},cm:'dials',vf:{status:'',rep:'',all:false},timer:null,seen:{},prev:{},lastTab:'',drawer:null,dcache:{},pf:{st:'open',from:'',to:'',all:false},pay:null};
@@ -537,6 +538,8 @@ function route(){
   document.body.removeAttribute('data-door');
   $('door').classList.add('hide');$('app').classList.remove('hide');
   $('who').textContent=s.name;
+  var eodOk=EOD_SM.indexOf(mine)>=0,eb=document.querySelector('#tabs button[data-tab="eodsm"]');if(eb)eb.classList.toggle('hide',!eodOk);
+  if(eodOk&&TABS.indexOf('eodsm')<0)TABS.splice(5,0,'eodsm');if(!eodOk&&TABS.indexOf('eodsm')>=0)TABS.splice(TABS.indexOf('eodsm'),1);
   try{var bt=sessionStorage.getItem('cc2_boot');if(bt){sessionStorage.removeItem('cc2_boot');apply(JSON.parse(bt));}}catch(e){}   // logged in on the closers' door: its answer carried the data
   openTab();
   if(S.timer)clearInterval(S.timer);S.timer=setInterval(function(){if(!document.hidden){boot();if(S.tab==='more')boot('more');}},120000);
@@ -564,6 +567,7 @@ function openTab(){
   Array.prototype.forEach.call(document.querySelectorAll('#tabs button'),function(b){b.classList.toggle('on',b.getAttribute('data-tab')===t);});
   moveInd();
   if(t==='more'){S.lastTab='more';openMore(h[1]||'');preload();return;}
+  if(t==='eodsm'){S.lastTab='eodsm';openEod();preload();return;}
   if(t==='constraints')autoWhich();
   var k=dkey(t);
   if(!S.data[k])fromCache(k);
@@ -575,6 +579,16 @@ function openMore(p){
   if(window.HQMore){window.HQMore.open(p);return;}
   $('body').className='';$('body').innerHTML='<div class="skg"><div class="sk" style="height:90px"></div><div class="sk" style="height:220px"></div></div>';$('foot').textContent='';
   moreJs();
+}
+// EOD Report Sales Manager (Ellis and Blake only): its own file too
+function openEod(){
+  if(window.HQEod){window.HQEod.open();return;}
+  $('body').className='';$('body').innerHTML='<div class="skg"><div class="sk" style="height:90px"></div><div class="sk" style="height:320px"></div></div>';$('foot').textContent='';
+  if(S.eodJs)return;S.eodJs=true;
+  var x=document.createElement('script');x.src=HQ+'eodsm.js?v=1';
+  x.onload=function(){if(S.tab==='eodsm')window.HQEod.open();};
+  x.onerror=function(){S.eodJs=false;x.remove();if(S.tab==='eodsm')$('body').innerHTML='<div class="skel">Could not load this part. Tap EOD Report to try again.</div>';};
+  document.head.appendChild(x);
 }
 function moreJs(cb){
   if(window.HQMore){if(cb)cb();return;}
@@ -1214,6 +1228,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&(S.drawer||
 
 function render(){
   if(S.tab==='more'){if(window.HQMore)window.HQMore.render();return;}
+  if(S.tab==='eodsm'){if(window.HQEod)window.HQEod.render();return;}
   var t=S.tab,k=dkey(t),v=S.data[k],switched=S.lastTab!==k,body=$('body');
   if(TTN>4000){TT={};XH={};TTN=0;}
   pinned=null;hideTip();
