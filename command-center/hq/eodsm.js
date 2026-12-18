@@ -1,5 +1,6 @@
-// HQ tab "EOD Report Sales Manager" (Ellis, for Blake, 18 Dec 2026). Ellis fills in one report per shift day (4am to 4am
-// Los Angeles); Blake reads them. The server (relay api/cc2/lead/eodsm.js) decides who may open, read and save: everyone
+// HQ tab "EOD Report Sales Manager" (Ellis, for Blake, 18 Dec 2026). Ellis fills in one report per date, covering
+// 12:00am to 9:00pm PT (Los Angeles) that date, the same evening (window changed 18 Dec 2026; older reports saved on the
+// 4am-4am shift keep their numbers and show as such). Blake reads them. The server (relay api/cc2/lead/eodsm.js) decides who may open, read and save: everyone
 // else gets 403 there, whatever this page shows. Numbers for a shift come from the same maths as the old EOD report.
 (function(){
 'use strict';
@@ -9,6 +10,8 @@ const usd=n=>n==null||isNaN(n)?'-':'USD '+Math.round(Number(n)).toLocaleString('
 const int=n=>n==null||n===''||isNaN(n)?'-':Math.round(Number(n)).toLocaleString('en-US');
 const pday=d=>{try{return new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',weekday:'short',month:'short',day:'numeric',year:'numeric'});}catch(e){return d;}};
 const when=iso=>{const t=Date.parse(iso);return isNaN(t)?'':new Date(t).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});};
+const WIN='12:00am to 9:00pm PT';
+const winOf=r=>r&&r.window?WIN:'4am to 4am shift';
 const card=(h,b,tag)=>'<div class="card" style="margin-bottom:16px"><h2>'+h+(tag?' <span class="tag">'+tag+'</span>':'')+'</h2>'+b+'</div>';
 const stat=(k,v,s,acc)=>'<div class="stat"><div class="k">'+k+'</div><div class="v'+(acc?' acc':'')+'">'+v+'</div>'+(s?'<div class="s">'+s+'</div>':'')+'</div>';
 const para=t=>esc(t).replace(/\n/g,'<br>');
@@ -30,7 +33,7 @@ function closerTable(L){
   return '<b style="display:block;margin-top:14px;color:var(--acc);font-size:12px;font-family:var(--mono)">BY CLOSER</b>'+h+'</tbody></table></div>'+dealLines(L);
 }
 // Deal lines per closer (18 Dec 2026, Ellis): one line per sale they closed that shift, from the same logged sales, so the
-// lines always equal the closer's closes. Time is Los Angeles (when the sale card was posted). Old reports have no deals.
+// lines always equal the closer's closes. Time is Los Angeles (when the #signups card was posted). Old reports have no deals.
 const tLA=iso=>{const t=Date.parse(iso);return isNaN(t)?'':new Date(t).toLocaleTimeString('en-US',{timeZone:'America/Los_Angeles',hour:'numeric',minute:'2-digit'})+' LA';};
 const usd2=n=>{const v=Number(n);return isNaN(v)?'-':'USD '+v.toLocaleString('en-US',{minimumFractionDigits:Number.isInteger(v)?0:2,maximumFractionDigits:2});};
 function dealLines(L){
@@ -84,17 +87,17 @@ function pick(day){
 function numsBlock(day){
   const n=E.nums[day];
   if(E.numsErr[day])return '<div class="msg bad">'+esc(E.numsErr[day])+' <button class="mk ln" type="button" data-eretry>Try again</button></div>';
-  if(!n)return '<div class="skg"><div class="sk" style="height:84px"></div></div><div class="s" style="color:var(--mut);font-size:12px;margin-top:6px">Pulling this shift\'s numbers from Close and the sheets (about 15 seconds)...</div>';
+  if(!n)return '<div class="skg"><div class="sk" style="height:84px"></div></div><div class="s" style="color:var(--mut);font-size:12px;margin-top:6px">Pulling the numbers for '+WIN+' from Close and the sheets (about 15 seconds)...</div>';
   const gap=n.revenue-n.target;
   let h='<div class="mgrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px">'+
     stat('Revenue',usd(n.revenue),'of '+usd(n.target)+' target, '+(gap>=0?'over by '+usd(gap):'short by '+usd(-gap)),n.hit)+
     stat('Base44 (our cut)',usd(n.b44),int(n.closes)+' sale'+(n.closes===1?'':'s')+' logged')+
-    stat('High ticket cash',usd(n.ht),n.htN?int(n.htN)+' payment'+(n.htN===1?'':'s'):'collected this shift')+
+    stat('High ticket cash',usd(n.ht),n.htN?int(n.htN)+' payment'+(n.htN===1?'':'s'):'collected in the window')+
     stat('Closes',int(n.closes)+' <small style="font-size:14px;color:var(--mut)">of '+int(n.closeTarget)+'</small>','5 each for '+int(n.dialers)+' closer'+(n.dialers===1?'':'s')+' who dialed ('+int(n.roster)+' on roster)')+
-    stat('Dials',int(n.dials),'7-day avg '+int(n.avg7.dials))+
+    stat('Dials',int(n.dials),'7-day avg '+int(n.avg7.dials)+', same hours')+
     stat('Leads in',int(n.leads),n.avg7.leads==null?'':'7-day avg '+int(n.avg7.leads))+
     '</div>';
-  h+='<div class="s" style="color:var(--mut);font-size:12px;margin-top:8px">From the numbers: <b style="color:'+(n.hit?'var(--acc)':'#fff')+'">'+(n.hit?'HIT':'MISSED')+'</b>. Closes 7-day avg '+int(n.avg7.closes)+'. '+(n.unverified?int(n.unverified)+' of the logged sales not yet Base44-verified. ':'')+(n.partial?'This shift is still running, numbers are so far.':'')+'</div>';
+  h+='<div class="s" style="color:var(--mut);font-size:12px;margin-top:8px">From the numbers: <b style="color:'+(n.hit?'var(--acc)':'#fff')+'">'+(n.hit?'HIT':'MISSED')+'</b>. Closes 7-day avg '+int(n.avg7.closes)+'. '+(n.unverified?int(n.unverified)+' of the logged sales not yet Base44-verified. ':'')+(n.partial?'So far, window closes 9pm PT. ':'Window complete. ')+(n.noTime?int(n.noTime)+' sale'+(n.noTime===1?' has':'s have')+' no #signups card time, placed on '+(n.noTime===1?'its':'their')+' shift date. ':'')+(n.cardsErr?esc(n.cardsErr)+'. ':'')+(n.after9!=null?'Sales posted 9pm to midnight PT are in no report ('+int(n.after9)+' in the 7 days before this date).':'')+'</div>';
   h+=closerTable(n.byCloser);
   if((n.suggest.why||[]).length||(n.suggest.todo||[]).length)h+='<details style="margin-top:10px"><summary style="cursor:pointer;font-size:13px;color:var(--dim)">What the numbers point to (suggestion only)</summary><div style="font-size:13px;line-height:1.5;margin-top:8px;color:var(--dim)">'+
     (n.suggest.why.length?'<b style="color:#fff">Why</b><br>'+n.suggest.why.map(esc).join('<br>')+'<br>':'')+(n.suggest.todo.length?'<b style="color:#fff">Changes</b><br>'+n.suggest.todo.map(esc).join('<br>'):'')+'</div></details>';
@@ -103,8 +106,8 @@ function numsBlock(day){
 function formCard(){
   const c=cur(),f=E.form,max=E.today||'';
   let h='<form class="frm" id="eForm" novalidate>';
-  h+='<label for="eDay">Shift date</label><input class="fld" type="date" id="eDay" value="'+esc(E.day)+'" max="'+esc(max)+'">';
-  h+='<div class="s" style="color:var(--mut);font-size:12px;margin-top:4px">Shift runs 4am to 4am Los Angeles. '+(c?'Saved '+esc(when(c.updatedAt))+' by '+esc(c.updatedBy)+(c.edits?', edited '+c.edits+' time'+(c.edits===1?'':'s'):'')+'. Saving again updates it.':'No report saved for this shift yet.')+'</div>';
+  h+='<label for="eDay">Report date</label><input class="fld" type="date" id="eDay" value="'+esc(E.day)+'" max="'+esc(max)+'">';
+  h+='<div class="s" style="color:var(--mut);font-size:12px;margin-top:4px"><b style="color:#fff">'+(c&&!c.window?'Saved on the 4am to 4am shift, numbers kept as saved':WIN+' on this date')+'</b>. Fill it in that evening. '+(c?'Saved '+esc(when(c.updatedAt))+' by '+esc(c.updatedBy)+(c.edits?', edited '+c.edits+' time'+(c.edits===1?'':'s'):'')+'. Saving again updates it.':'No report saved for this date yet.')+'</div>';
   h+='<div style="margin-top:14px">'+numsBlock(E.day)+'</div>';
   h+='<label>Hit or missed</label><div class="pills" role="group" aria-label="Hit or missed"><button type="button" data-eres="HIT" class="'+(E.res==='HIT'?'on':'')+'">Hit</button><button type="button" data-eres="MISSED" class="'+(E.res==='MISSED'?'on':'')+'">Missed</button></div>';
   h+='<label for="eWhy">Why we hit or missed</label><textarea class="fld" rows="4" id="eWhy" data-ef="why">'+esc(f.why)+'</textarea>';
@@ -112,17 +115,17 @@ function formCard(){
   h+='<label for="eNotes">Notes (optional)</label><textarea class="fld" rows="3" id="eNotes" data-ef="notes">'+esc(f.notes)+'</textarea>';
   if(E.msg)h+='<div class="msg'+(E.bad?' bad':'')+'" role="status">'+esc(E.msg)+'</div>';
   h+='<div class="act"><button class="mk big" type="submit"'+(E.busy?' disabled':'')+'>'+(E.busy?'Saving...':c?'Save changes':'Save report')+'</button>'+(c?'<button class="mk ln" type="button" data-edel'+(E.busy?' disabled':'')+'>Delete</button>':'')+'</div>';
-  return card('Fill in a shift',h+'</form>','one report per shift day');
+  return card('Fill in a day',h+'</form>',WIN);
 }
 function historyCard(){
   const L=E.list||[];
   if(!L.length)return card('Past reports','<div class="empty">No reports saved yet.</div>');
-  let h='<div class="wrapx"><table class="tbl"><thead><tr><th>Shift</th><th>Result</th><th class="num">Revenue</th><th class="num">Closes</th></tr></thead><tbody>';
+  let h='<div class="wrapx"><table class="tbl"><thead><tr><th>Date</th><th>Result</th><th class="num">Revenue</th><th class="num">Closes</th></tr></thead><tbody>';
   for(const r of L){
     const on=E.open===r.day;
-    h+='<tr class="r click" data-eopen="'+esc(r.day)+'"><td><b>'+esc(pday(r.day))+'</b></td><td'+(r.result==='HIT'?' class="acc"':'')+'><b>'+esc(r.result)+'</b>'+(r.auto&&r.auto!==r.result?' <span class="dim" style="font-size:11px">(numbers said '+esc(r.auto)+')</span>':'')+'</td><td class="num">'+usd(r.revenue)+'</td><td class="num">'+int(r.closes)+(r.closeTarget!=null?' <span class="dim">/ '+int(r.closeTarget)+'</span>':'')+'</td></tr>';
+    h+='<tr class="r click" data-eopen="'+esc(r.day)+'"><td><b>'+esc(pday(r.day))+'</b><br><span class="dim" style="font-size:11px">'+winOf(r)+'</span></td><td'+(r.result==='HIT'?' class="acc"':'')+'><b>'+esc(r.result)+'</b>'+(r.auto&&r.auto!==r.result?' <span class="dim" style="font-size:11px">(numbers said '+esc(r.auto)+')</span>':'')+'</td><td class="num">'+usd(r.revenue)+'</td><td class="num">'+int(r.closes)+(r.closeTarget!=null?' <span class="dim">/ '+int(r.closeTarget)+'</span>':'')+'</td></tr>';
     if(on)h+='<tr><td colspan="4" style="white-space:normal;padding:12px 8px 16px;line-height:1.5;font-size:14px">'+
-      '<div class="s" style="color:var(--mut);font-size:12px;margin-bottom:8px">Base44 '+usd(r.b44)+', high ticket cash '+usd(r.ht)+'. Dials '+int(r.dials)+', leads in '+int(r.leads)+', '+int(r.dialers)+' closers dialed. Saved '+esc(when(r.updatedAt))+' by '+esc(r.updatedBy)+(r.edits?', edited '+r.edits+'x':'')+'.</div>'+
+      '<div class="s" style="color:var(--mut);font-size:12px;margin-bottom:8px">'+winOf(r)+'. Base44 '+usd(r.b44)+', high ticket cash '+usd(r.ht)+'. Dials '+int(r.dials)+', leads in '+int(r.leads)+', '+int(r.dialers)+' closers dialed. Saved '+esc(when(r.updatedAt))+' by '+esc(r.updatedBy)+(r.edits?', edited '+r.edits+'x':'')+'.</div>'+
       (Array.isArray(r.byCloser)&&r.byCloser.length?'<div style="margin-bottom:12px">'+closerTable(r.byCloser)+'</div>':'')+
       '<b style="color:var(--acc);font-size:12px;font-family:var(--mono)">WHY WE '+(r.result==='HIT'?'HIT':'MISSED')+'</b><div style="margin:2px 0 10px">'+para(r.why)+'</div>'+
       '<b style="color:var(--acc);font-size:12px;font-family:var(--mono)">WHAT CHANGES TOMORROW</b><div style="margin:2px 0 10px">'+para(r.changes)+'</div>'+
@@ -138,7 +141,7 @@ function render(){
   if(E.denied){b.innerHTML='<div class="skel">This page is only for Ellis and Blake.</div>';$('foot').textContent='';return;}
   if(!E.list){b.innerHTML=E.msg?'<div class="skel">'+esc(E.msg)+'</div>':'<div class="skg"><div class="sk" style="height:90px"></div><div class="sk" style="height:320px"></div></div>';$('foot').textContent='';return;}
   const last=E.list[0];
-  let h='<div class="hero"><div><div class="hi">EOD Report Sales Manager</div><div class="num txt">'+(last?esc(last.result)+' <small>'+esc(pday(last.day))+'</small>':'No reports yet')+'</div><div class="sub">'+(last?'Revenue <b>'+usd(last.revenue)+'</b> of '+usd(E.target)+', closes <b>'+int(last.closes)+'</b> of '+int(last.closeTarget)+'.':'Ellis fills in one report per shift.')+'</div></div></div>';
+  let h='<div class="hero"><div><div class="hi">EOD Report Sales Manager <span class="dim" style="font-size:12px">'+WIN+'</span></div><div class="num txt">'+(last?esc(last.result)+' <small>'+esc(pday(last.day))+'</small>':'No reports yet')+'</div><div class="sub">'+(last?'Revenue <b>'+usd(last.revenue)+'</b> of '+usd(E.target)+', closes <b>'+int(last.closes)+'</b> of '+int(last.closeTarget)+'.':'Ellis fills in one report per day, '+WIN+'.')+'</div></div></div>';
   if(E.me&&E.me.canWrite)h+=formCard();
   h+=historyCard();
   b.innerHTML=h;
