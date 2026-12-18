@@ -1,0 +1,125 @@
+@font-face {
+  font-family:"Hanken Grotesk";
+  src:url(media/hanken.woff2) format("woff2");
+  font-weight:100 900;
+  font-display:swap;
+}
+:root {
+  color-scheme:dark; --ink:white; --muted:#c1c8ce; --surface:#090b0e; --shade:#202428;
+  --line:#353b40; --accent:#78e5b9; --on-accent:#090b0e; --tint:#122720;
+  --link:var(--accent); --glow:#78e5b92b; --error:#ff939d;
+}
+* { box-sizing:border-box }
+[hidden] { display:none!important }
+body { background:var(--surface); margin:0; color:var(--ink); font:500 17px/1.35 "Hanken Grotesk",system-ui,sans-serif; -webkit-font-smoothing:antialiased }
+h1,h2,p,blockquote { margin:0 }
+h1 { font-size:clamp(29px,8.2vw,42px); line-height:1.1; letter-spacing:-.045em; font-weight:800; text-wrap:balance; outline:none }
+p { color:var(--muted); text-wrap:balance; margin:16px 0 0; letter-spacing:-.015em }
+a { color:var(--link) }
+button,input,select { color:inherit; font:inherit; border:0; border-radius:12px; min-height:52px }
+button,a,select,.mchk { cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent }
+button { background:transparent; padding:0; transition:transform .14s,background-color .16s,border-color .16s }
+button:active { transform:scale(.98) }
+button:disabled { opacity:.65 }
+:is(button,input,select,a):focus-visible { outline:3px solid var(--accent); outline-offset:3px }
+.primary { display:flex; justify-content:center; align-items:center; gap:12px; width:100%; min-height:62px; background:var(--accent); color:var(--on-accent); font-weight:800; font-size:19px; padding:12px; border-radius:14px; box-shadow:0 7px 22px var(--glow) }
+.primary svg { flex:none }
+.back { display:block; padding:0 14px; margin:12px auto 0; color:var(--muted); font-size:16px; font-weight:600 }
+main { width:min(100% - 40px,520px); margin:auto; min-height:100svh; padding:28px 0; text-align:center; display:flex; flex-direction:column; justify-content:center; align-items:center }
+.intro { width:min(100% - 40px,440px); padding:20px 0 8px }
+.intro h1 { font-size:clamp(23px,7.22vw,36px); line-height:1.2; letter-spacing:-.048em; margin:0 -5px }
+mark { display:table; margin:auto; background:var(--accent); color:var(--on-accent); padding:0 .23em; border-radius:.2em }
+.copy p { font-size:clamp(14px,4.32vw,20px); letter-spacing:-.02em }
+.actions { width:100% }
+.fan { display:flex; justify-content:center; align-items:center; width:calc(100% + 20px); aspect-ratio:1.42; margin:28px auto; align-self:center; container-type:inline-size }
+.fan figure { display:flex; flex-direction:column; width:31.5%; height:91%; margin:0; border:1px solid #ffffff56; border-radius:3.6cqw; background:#15181c; overflow:hidden; transform:rotate(-3deg) }
+.fan figure:last-child { transform:rotate(3deg) }
+.fan figure:nth-child(2) { position:relative; z-index:1; width:34%; height:100%; margin:0 .6%; transform:none; border-color:var(--accent); color:var(--accent); box-shadow:0 0 26px #78e5b936 }
+.fan img { display:block; width:100%; min-height:0; flex:1; object-fit:cover }
+.fan figure:last-child img { object-fit:contain; background:#fff }
+.fan figure:first-child img { object-fit:contain; background:#161913 }
+.fan figcaption { font-size:clamp(12px,3.8cqw,21px); font-weight:800; padding:.4em 0 }
+footer { color:var(--muted); font-size:13px; font-weight:400; margin-top:23px; text-wrap:pretty }
+footer a { display:inline-flex; align-items:center; justify-content:center; min-width:64px; min-height:52px; padding:0 10px; color:inherit; text-underline-offset:3px }
+@media(max-height:780px) and (max-width:919px) {
+  .intro { padding:14px 0 2px }
+  .intro h1 { font-size:min(7.2vw,4.25svh,34px) }
+  .copy p { margin-top:10px }
+  .fan { margin:16px auto }
+  footer { margin-top:16px; font-size:12px }
+}
+@media(max-width:919px) {
+  .fan { max-width:max(235px,(100svh - 362px)*1.32); margin-inline:-10px }
+}
+@media(min-width:920px) {
+  .intro { display:grid; width:min(92%,1240px); grid-template-columns:1.08fr 1fr; grid-template-rows:auto auto; align-content:center; column-gap:4%; text-align:left; padding:40px 0 }
+  .copy { align-self:end }
+  .intro h1 { margin:0; font-size:clamp(33px,3.65vw,49px); line-height:1.14 }
+  mark { margin:2px 0 2px -.12em }
+  .copy p { margin:24px 0 32px; font-size:clamp(19px,1.65vw,22px); max-width:490px }
+  .actions { max-width:392px; align-self:start }
+  .fan { grid-area:1/2/3/3; width:100%; margin:0; text-align:center }
+  footer a:first-child { padding-left:0 }
+}
+.progress { display:flex; width:100%; gap:16px; align-items:center; font-size:15px; color:var(--muted); font-weight:650; font-variant-numeric:tabular-nums }
+progress { display:block; flex:1; min-width:0; height:8px; border:none; border-radius:8px; overflow:hidden; background:var(--shade); color:var(--accent); appearance:none }
+progress::-webkit-progress-bar { background:var(--shade) }
+progress::-webkit-progress-value { background:var(--accent); border-radius:8px }
+progress::-moz-progress-bar { background:var(--accent) }
+.progress .back { display:grid; place-items:center; margin:0; width:52px; border-radius:50%; background:var(--shade); color:var(--ink) }
+.progress .back svg { transform:rotate(180deg) }
+.question .progress { margin-bottom:clamp(24px,5.45svh,48px) }
+@media(min-height:700px) {
+  .question { justify-content:flex-start; padding-top:clamp(48px,50svh - 269px,27svh) }
+  .question h1 { min-height:2.2em; display:grid; align-items:center }
+}
+.question h1 { margin-bottom:26px; max-width:97% }
+.choices { display:grid; width:100%; gap:12px }
+.choices button { display:flex; align-items:center; gap:14px; background:var(--surface); border:1px solid var(--line); min-height:clamp(60px,9svh,82px); border-radius:16px; padding:10px 20px 10px 16px; font-size:clamp(16px,4.8vw,20px); letter-spacing:-.015em; font-weight:700; text-align:left; box-shadow:0 3px 8px #14234209 }
+.choices span { flex:none; width:36px; text-align:center; font-size:28px; line-height:1.1 }
+.choices button::after { content:""; width:8px; height:8px; border:solid var(--muted); border-width:2px 2px 0 0; transform:rotate(45deg); margin-left:auto; flex:none }
+.choices [aria-pressed=true] { background:var(--tint); border-color:var(--accent) }
+@media(hover:hover) {
+  .choices button:hover { background:var(--tint); border-color:var(--accent) }
+  .primary:hover { filter:brightness(1.07) }
+  .back:hover { color:var(--link) }
+}
+.result h1 { font-size:clamp(30px,9.4vw,44px); margin-top:4px }
+.result .eyebrow,.result h2 { color:var(--link); font-size:17px; font-weight:800 }
+.result section { width:100%; margin-top:18px; text-align:left }
+.result p { margin-top:4px; text-wrap:pretty; color:var(--ink); font-size:18px }
+.result .history { color:var(--muted); font-size:16px; margin-top:10px }
+.result .move { background:var(--tint); border-radius:18px; padding:18px; margin:20px 0 }
+.move h2 { font-size:16px; margin-bottom:8px }
+blockquote { font-weight:600; letter-spacing:-.02em; font-size:clamp(18px,4.87vw,22px); line-height:1.32 }
+.training { width:min(100% - 24px,940px,115svh) }
+video { display:block; width:100%; aspect-ratio:16/9; background:#000; border-radius:16px; margin:24px 0 18px }
+.training .progress { padding:0 10px }
+.training p { font-weight:600; font-size:17px; color:var(--ink); margin-top:9px }
+.training .primary { margin-top:16px; max-width:420px }
+.application { max-width:510px; padding-top:44px }
+.application h1 { font-size:clamp(28px,7.9vw,40px) }
+.application h1 span { color:var(--link) }
+#timing { font-size:16px; margin:12px 0 24px }
+form { text-align:left; width:100%; font-size:16px }
+label { display:block; margin-bottom:7px; font-weight:650 }
+input,select { display:block; border-radius:10px; background:var(--shade); padding:0 13px; width:100%; margin-bottom:16px; min-width:0 }
+input::placeholder { color:var(--muted) }
+.phone { display:flex; gap:8px }
+#mcc { width:126px; flex:none }
+#mphonehint,#mfine { font-size:13px; color:var(--muted); line-height:1.4 }
+#mphonehint { margin:-9px 0 16px }
+.mchk { display:flex; align-items:flex-start; gap:12px; font-size:14px; font-weight:500; min-height:52px; margin:16px 0 }
+.mchk input { min-height:0; height:21px; margin:1px 0; padding:0; flex:none; width:21px; accent-color:var(--accent) }
+#merr { color:var(--error); margin-bottom:14px }
+#mfine { margin-top:18px }
+@media(max-width:360px) {
+  main,.intro { width:calc(100% - 30px) }
+  .choices button { padding:10px 14px; gap:9px }
+  .result .move { padding:14px }
+  .primary { font-size:17px }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .choices,.question h1,.result section { animation:enter .16s ease-out }
+  @keyframes enter { from { opacity:.35 } }
+}
