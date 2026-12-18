@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; style-src-attr 'unsafe-hashes' 'sha256-dH+oOZOdDv+MWU0F8bCZOoFHX0jFM4+bwNqOKujbv90='; script-src 'self'; form-action 'none'; base-uri 'none'; connect-src 'self'; img-src 'self' data:">
+<!-- The sole allowed style attribute is Netlify’s injected "position:fixed". -->
+<script src="/join-team/preview.js"></script>
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="data:,">
+<title>Open roles · The AI Agency Builder</title>
+<link rel="stylesheet" href="/join-team/application.css">
+</head>
+<body>
+<div id="brazil" lang="pt-BR" hidden>Vaga remota. Candidate-se em inglês.</div>
+<header><img src="/masterclass/assets/blake-portrait-nov12.jpeg" width="40" height="40" alt="Blake">The AI Agency Builder</header>
+<main>
+<div class="hero">
+  <article>
+    <h1>Are you <span class="line"><span class="accent">cracked</span> at AI?</span></h1>
+    <p class="intro">Two remote roles. One seat each.</p>
+  </article>
+  <nav aria-label="Open roles">
+    <a href="/join-team/developer/"><strong>AI developer</strong>Ship products and AI agents.</a>
+    <a href="/join-team/creative/"><strong>Creative director</strong>Take an idea to a finished ad in a day.</a>
+  </nav>
+</div>
+<!-- Both role pages import this one static form after Netlify processes it. -->
+<form id="application" hidden name="ai-coach-application" method="post" action="/join-team/done/"
+      data-netlify="true" netlify-honeypot="bot-field" autocomplete="off" aria-label="Job application" novalidate>
+<label hidden>Leave blank<input name="bot-field" tabindex="-1" autocomplete="off"></label>
+<input type="hidden" name="role" value="">
+<input type="hidden" name="ad" value="untagged">
+<input type="hidden" name="placement">
+<input type="hidden" name="market">
+<div class="progress" aria-live="polite">Your application <span id="count"></span></div>
+<div class="steps" aria-hidden="true"></div>
+<section>
+<h2>Show us your work</h2>
+<p>Share only work you can show publicly. Leave out client details.</p>
+<label>Link anyone can open<input name="build" type="url" placeholder="https://" maxlength="2000" required></label>
+<label>What did you make? One or two lines.<textarea name="impact" maxlength="600" required></textarea></label>
+</section>
+<section hidden>
+<h2>What are you best at?</h2>
+<p id="limit">Pick up to two.</p>
+<fieldset aria-label="Skills" aria-describedby="limit">
+<label><input type="checkbox" name="skills" value="Products">Products</label>
+<label><input type="checkbox" name="skills" value="AI agents">AI agents</label>
+<label><input type="checkbox" name="skills" value="Automations">Automations</label>
+<label><input type="checkbox" name="skills" value="AI coding tools">AI coding tools</label>
+</fieldset>
+</section>
+<section hidden>
+<h2>Have you run or worked in an AI agency?</h2>
+<fieldset aria-label="AI agency experience">
+<label><input type="radio" name="agency" value="owner" required>Ran one</label>
+<label><input type="radio" name="agency" value="team" required>Worked in one</label>
+<label><input type="radio" name="agency" value="freelance" required>Freelanced</label>
+<label><input type="radio" name="agency" value="none" required>Not yet</label>
+</fieldset>
+</section>
+<section hidden>
+<h2>When can you start, and how many hours a week?</h2>
+<label>Earliest start date<input type="date" name="start_date" required></label>
+<label>Hours per week<input type="number" name="hours" inputmode="numeric" min="1" max="168" required></label>
+</section>
+<section hidden>
+<h2>Where can we reach you?</h2>
+<label>Name<input name="name" maxlength="150" autocomplete="name" required></label>
+<label>Email<input name="email" maxlength="254" type="email" autocomplete="email" required></label>
+<label>Country and time zone<input name="location" placeholder="e.g. Brazil, UTC−3" maxlength="160" required></label>
+<label class="consent"><input type="checkbox" name="storage_consent" required value="agreed">
+<span>I agree to The AI Agency Builder storing my answers and links with Netlify to review my application and contact me about this job. <a href="/privacy/#hiring" target="_blank" rel="noopener noreferrer">Privacy policy</a></span></label>
+<p class="fine">We count completed applications with Meta. Your answers and contact details stay out of that event.</p>
+</section>
+<p role="alert" id="error" hidden></p>
+<div class="actions">
+<button type="button" class="back" hidden>Back</button>
+<button type="submit" id="next">Continue</button>
+</div>
+<p id="preview" hidden>Preview: nothing was sent</p>
+</form>
+</main>
+<script type="module" src="/join-team/choose.js"></script>
+</body></html>
