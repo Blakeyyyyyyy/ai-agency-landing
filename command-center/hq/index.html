@@ -585,7 +585,7 @@ function openEod(){
   if(window.HQEod){window.HQEod.open();return;}
   $('body').className='';$('body').innerHTML='<div class="skg"><div class="sk" style="height:90px"></div><div class="sk" style="height:320px"></div></div>';$('foot').textContent='';
   if(S.eodJs)return;S.eodJs=true;
-  var x=document.createElement('script');x.src=HQ+'eodsm.js?v=2';
+  var x=document.createElement('script');x.src=HQ+'eodsm.js?v=3';
   x.onload=function(){if(S.tab==='eodsm')window.HQEod.open();};
   x.onerror=function(){S.eodJs=false;x.remove();if(S.tab==='eodsm')$('body').innerHTML='<div class="skel">Could not load this part. Tap EOD Report to try again.</div>';};
   document.head.appendChild(x);
