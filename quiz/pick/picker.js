@@ -15,7 +15,7 @@ headlines.forEach((parts, i) => {
   document.querySelector('main').append(link);
 });
 
-for (const [step,label] of Object.entries({prepare:'Quiz finish',ready:'Your plan',video:'Training',eligibility:'18+ check',form:'Application',confirmation:'Confirmation'})) {
+for (const [step,label] of Object.entries({prepare:'Quiz finish',ready:'Your plan',video:'Training',form:'Application',confirmation:'Confirmation'})) {
   const a = document.createElement('a');
   a.href = step === 'confirmation' ? '../../confirm-go/index.html?review=1' : base+'?sample=1&h=1&review='+step;
   a.textContent = label;

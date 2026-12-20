@@ -15,11 +15,11 @@
   <main></main>
   <noscript>Enable JavaScript to take this quiz.</noscript>
   <template id="application">
-    <h1>Claim your <span>free Jarvis</span></h1>
+    <h1>Apply for <span>JARVIS setup</span></h1>
     <p id="timing"></p>
     <form method="post">
-      <label for="mname">Full name</label>
-      <input id="mname" type="text" autocomplete="name" required minlength="2">
+      <label for="mname">First name</label>
+      <input id="mname" type="text" autocomplete="given-name" required>
       <label for="memail">Email address</label>
       <input id="memail" type="email" autocomplete="email" required>
       <label for="mphone">Phone number</label>
@@ -128,19 +128,12 @@
         <input id="mphone" type="tel" placeholder="Phone number" autocomplete="tel-national" aria-describedby="mphonehint" required>
       </div>
       <div id="mphonehint">Make sure your number's correct. It’s how we call to unlock your Jarvis.</div>
-      <label for="mincome">What's your income right now? *</label>
-      <select class="mf" id="mincome" aria-label="What's your income right now?" required>
-      <option value="" selected disabled>Select your income range</option>
-      <option value="Under $2k">Under $2k</option>
-      <option value="$2k-$5k">$2k - $5k</option>
-      <option value="$5k-$10k">$5k - $10k</option>
-      <option value="$10k+">$10k+</option>
-    </select>
-      <label class="mchk"><input type="checkbox" id="msms" checked><span>I agree to receive SMS messages from The AI Agency Builder about my access and setup. Message frequency varies. Msg &amp; data rates may apply. Reply HELP for help, STOP to opt out. Consent is not a condition of purchase.</span></label>
-      <label class="mchk"><input type="checkbox" id="mcost" required><span>I understand the platform Jarvis runs on costs about US$50 a month. The course and setup are free.</span></label>
+      <label class="mchk"><input type="checkbox" id="madult" required><span>I’m 18 or older.</span></label>
+      <label class="mchk"><input type="checkbox" id="mcost" required><span>I’m ready to start now. I understand the course and setup are free and the required platform costs about US$50 a month.</span></label>
+      <label class="mchk"><input type="checkbox" id="msms"><span>I agree to receive SMS messages from The AI Agency Builder about my access and setup. Message frequency varies. Msg &amp; data rates may apply. Reply HELP for help, STOP to opt out. Consent is not a condition of purchase.</span></label>
       <div role="alert" id="merr"></div>
-      <button class="primary" id="msend" type="submit">Claim your free Jarvis →</button>
-      <div id="mfine">SMS is optional - you will only receive texts if the box above is ticked. Untick it if you do not want texts. It is not required to submit this form. By submitting, you agree to our <a href="/privacy/" target="_blank" rel="noopener">Privacy Policy</a> and <a href="/terms/" target="_blank" rel="noopener">Terms</a>.</div>
+      <button class="primary" id="msend" type="submit">Apply for JARVIS setup →</button>
+      <div id="mfine">SMS is optional - you will only receive texts if the box above is ticked. It is not required to submit this form. By submitting, you agree to our <a href="/privacy/" target="_blank" rel="noopener">Privacy Policy</a> and <a href="/terms/" target="_blank" rel="noopener">Terms</a>.</div>
     </form>
     <button class="back">← Training</button>
   </template>

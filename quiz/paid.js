@@ -89,11 +89,11 @@ function paidTraffic(opening, sample) {
   }
 
   async function submit(lead,quiz,sms) {
-    const {name,email,phone,income,source} = lead;
+    const {name,email,phone,source} = lead;
     const {write,hooks} = await configuration();
     log('form_submit');
     const fields = {
-      phone, income, sms_consent:sms?'yes':'no', cost_ack:'yes',
+      phone, ready_now:'yes', sms_consent:sms?'yes':'no', cost_ack:'yes',
       quiz:JSON.stringify({...quiz,visitor,variant,tags})
     };
     const waitlist = await write('waitlist',{name,email,source});
