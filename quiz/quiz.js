@@ -8,10 +8,14 @@ const PLEN={'+1':[10,10],'+44':[9,11],'+61':[9,9],'+64':[7,11],'+353':[7,11],'+9
 const params = new URLSearchParams(location.search);
 const sample = params.get('sample') === '1' || window.top !== window ||
   /^[12]$/.test(params.get('h')) || /^[56]$/.test(params.get('o'));
-const headline = chooseHeadline(params, sample);
+const arm = params.get('variant')?.toLowerCase();
+const headline = !sample && ['a','b'].includes(arm) ? (arm === 'a' ? 1 : 2) : chooseHeadline(params, sample);
 // Keep the relay's dark opening IDs. Only unforced traffic enters the test.
 const angle = headline + 4;
-const paid = paidTraffic(angle, sample);
+const trackedTest = !sample && !params.has('review') &&
+  location.origin === 'https://deploy-preview-125--aiagencyjarvis.netlify.app' &&
+  ['a','b','split'].includes(arm);
+const paid = paidTraffic(angle, sample, trackedTest);
 const steps = [
   ['If you could change ONE thing about your life right now, what would it be?', [
     ['💰','Make more money'],['🌍','Work from anywhere'],['🕐','Have more time to myself'],['🚀','Become my own boss'],['👨‍👩‍👦','Provide more for my family']
@@ -32,7 +36,7 @@ const steps = [
     ['⚡','Today'],['📅','This week'],['🗓️','Later this month'],['👀','I’m just exploring']
   ]]
 ];
-const key = 'jarvis-quiz-fit-vs-demand-v4-' + angle + '-' + VIDEO + (paid.live ? '-live' : '-preview');
+const key = 'jarvis-quiz-fit-vs-demand-v4-' + angle + '-' + VIDEO + (paid.live ? '-live' : trackedTest ? '-test' : '-preview');
 const main = document.querySelector('main');
 const find = selector => main.querySelector(selector);
 const fresh = () => ({answers:[], ranges:[], position:0, page:'intro'});
@@ -80,6 +84,7 @@ function intro() {
   find('.primary').onclick = () => { paid.log('quiz_start'); quiz(0); };
 }
 function quiz(index) {
+  paid.measure('question_'+(index+1));
   state.index = index;
   const multi = index === 1;
   const selected = new Set(multi ? state.answers[index] : [state.answers[index]]);
@@ -164,6 +169,7 @@ function ready() {
   find('.back').onclick = () => quiz(steps.length-1);
 }
 function training() {
+  paid.measure('video_view');
   const hint = '👀 Keep watching. Your access button unlocks during the video.';
   show('video', `<h1>Watch this video to unlock <span>free JARVIS setup</span></h1>
     <video controls playsinline preload="metadata" poster="media/vsl-desk-169-soft.jpg" aria-label="JARVIS training" aria-describedby="instruction"></video>
@@ -187,6 +193,9 @@ function training() {
     const fraction = coverage(video);
     state.position = video.currentTime;
     state.percent = Math.min(100,Math.floor(fraction*100));
+    for (const pct of [25,50,75,100]) {
+      if (state.percent >= pct) paid.measure('watch_'+pct);
+    }
     if (fraction >= WATCH_FRACTION) {
       if (apply.hidden && !state.unlocked) {
         paid.log('quiz_unlock');
@@ -212,6 +221,7 @@ function training() {
     status.textContent = hint;
     retry.hidden = true;
   };
+  video.addEventListener('playing', () => paid.measure('video_play'), {once:true});
   video.onwaiting = waitForVideo;
   video.onerror = unavailable;
   video.ontimeupdate = video.onpause = video.onended = update;
@@ -271,6 +281,7 @@ function application() {
   const form = find('form'), phone = find('#mphone'), cc = find('#mcc');
   const send = find('#msend'), backButton = find('.back'), error = find('#merr');
   find('#timing').textContent = 'Our team will call to help you set up Jarvis.';
+  if (trackedTest) find('#timing').textContent = 'Test only. Use dummy details. No call or text will be sent.';
   backButton.onclick = training;
   let picked = false;
   if (paid.live) fetch('https://ipwho.is/').then(r=>r.json()).then(data=>{
@@ -297,6 +308,12 @@ function application() {
     email.oninput();
     if (!form.reportValidity()) return;
     if (!paid.live) {
+      if (trackedTest) {
+        send.disabled = true;
+        await Promise.race([paid.measure('test_complete'),new Promise(resolve=>setTimeout(resolve,2500))]);
+        state = fresh();
+        save();
+      }
       location.assign('../confirm-go/index.html?review=1');
       return;
     }

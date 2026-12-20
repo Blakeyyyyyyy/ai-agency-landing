@@ -2,9 +2,9 @@
 
 // Only a top-level page at the canonical HTTPS origin can send anything.
 // The picker and its samples never initialise paid traffic, even on production.
-function paidTraffic(opening, sample) {
+function paidTraffic(opening, sample, trackedTest = false) {
   const live = !sample && location.origin === 'https://theaiagencybuilder.com';
-  if (!live) return {live:false, log() {}};
+  if (!live && !trackedTest) return {live:false, log() {}, measure() {}};
 
   const relay = 'https://blake-discord-relay.vercel.app/api/';
   const variant = 'quiz-' + opening;
@@ -32,6 +32,30 @@ function paidTraffic(opening, sample) {
     if (Object.keys(tags).length) sessionStorage.setItem(storageKey,JSON.stringify(tags));
     else Object.assign(tags,JSON.parse(sessionStorage.getItem(storageKey)));
   } catch {}
+
+  // Same anonymous visitor convention as /go/. No contact data in analytics.
+  const group = live ? 'paid' : url.searchParams.get('qa') === '1' ? 'quiz_qa' : 'quiz_test';
+  const measured = new Set();
+  let settings;
+  async function measure(event) {
+    if (measured.has(event)) return;
+    measured.add(event);
+    try {
+      settings ||= configuration();
+      const {write} = await settings;
+      const row = {email:'ab-'+visitor, name:'', question:'ab_'+event, answer:group+':'+variant};
+      const response = await write('waitlist_events',row);
+      if (!response.ok) throw Error('Event rejected');
+    } catch {
+      settings = null;
+      measured.delete(event);
+      console.warn('Quiz tracking unavailable',event);
+    }
+  }
+  if (trackedTest) {
+    measure('page_view');
+    return {live:false, log:measure, measure};
+  }
 
   function script(src) {
     const el = document.createElement('script');
@@ -66,6 +90,7 @@ function paidTraffic(opening, sample) {
   function log(event) {
     if (logged.has(event)) return;
     logged.add(event);
+    measure(event);
     post(relay+'ab-event',{event,test:'paid',variant,visitor,path:location.pathname}).catch(()=>{});
   }
   log('page_view');
@@ -80,7 +105,7 @@ function paidTraffic(opening, sample) {
     if (!form) throw Error('Paid form missing');
     const config = form.match(/var U="(https:\/\/[a-z0-9]+\.supabase\.co)", K="([\w.-]+)"/);
     const hooks = [...form.matchAll(/fetch\('(https:\/\/services\.leadconnectorhq\.com\/hooks\/[\w/-]+)'/g)].map(m=>m[1]);
-    if (!config || hooks.length!==2 || !form.includes(relay+'create-lead')) throw Error('Paid form changed');
+    if (!config || (live && (hooks.length!==2 || !form.includes(relay+'create-lead')))) throw Error('Paid form changed');
     const headers = {apikey:config[2],Authorization:'Bearer '+config[2],Prefer:'return=minimal'};
     return {write:(table,data)=>post(config[1]+'/rest/v1/'+table,data,headers), hooks};
   }
@@ -125,5 +150,5 @@ function paidTraffic(opening, sample) {
       if (track) track('track','Lead',{ab_test:'paid',ab_variant:variant},{eventID});
     }
   }
-  return {live, log, submit};
+  return {live, log, measure, submit};
 }
