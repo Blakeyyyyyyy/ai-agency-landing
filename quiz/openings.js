@@ -1,16 +1,27 @@
 'use strict';
 
-// Each opening asks something about the person they need answered, the
-// "oh shit, is that me?" feeling. No how-to headlines (Blake, 19 Dec).
 const headlines = [
-  ['Do You Have', '“Idea Guy” Syndrome?'],
-  ['Are You', 'Wasting Your 20s', 'Without Realizing It?'],
-  ['Is AI About To', 'Leave You Behind?'],
-  ['Are You', 'Too Smart', 'To Still Be Broke?']
+  ['Which AI Service Could You', 'Sell First', 'To Local Businesses?'],
+  ['Discover What', 'JARVIS Can Build', 'That Local Businesses Would Pay You For']
 ];
-const subheads = [
-  'Up at 2am watching money videos. Three side hustles started, none finished. Count your signs in 60 seconds.',
-  'It shows up as one of 4 signs. Find out which one you’ve got, and the first move that fixes it.',
-  '6 quick questions show which side of AI you’re on, and your first move with Jarvis.',
-  'Smart people get stuck for one of 4 reasons. Find yours in 60 seconds, and how Jarvis gets around it.'
-];
+
+// Keep the same visitor in one arm. Explicit review links never send events.
+function chooseHeadline(params, sample) {
+  const forced = params.get('h');
+  if (sample && /^[12]$/.test(forced)) return Number(forced);
+  const opening = params.get('o');
+  if (sample && /^[56]$/.test(opening)) return Number(opening) - 4;
+  const key = 'jarvis-fit-vs-demand-v1';
+  const pick = Math.random() < 0.5 ? 1 : 2;
+  if (sample) return pick;
+  for (const name of ['localStorage', 'sessionStorage']) {
+    try {
+      const storage = window[name];
+      const saved = storage.getItem(key);
+      if (saved === '1' || saved === '2') return Number(saved);
+      storage.setItem(key, String(pick));
+      return pick;
+    } catch {}
+  }
+  return pick;
+}

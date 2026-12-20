@@ -1,8 +1,8 @@
 body { padding:36px 16px 60px }
-header,main { width:min(100%,1344px); margin:auto }
+header,main { width:min(100%,810px); margin:auto }
 header { display:flex; flex-wrap:wrap; align-items:center; gap:12px 28px; justify-content:space-between }
 header span { color:var(--muted); font-weight:500 }
-main { min-height:0; padding:0; display:grid; grid-template-columns:repeat(4,1fr); gap:34px 22px; margin-top:30px }
+main { min-height:0; padding:0; display:grid; grid-template-columns:repeat(2,1fr); gap:34px 22px; margin-top:30px }
 a { text-decoration:none; color:inherit; min-width:0; container-type:inline-size }
 h2 { font-size:19px; margin:0 0 10px }
 a div { width:100%; aspect-ratio:390/844; border-radius:18px; overflow:hidden; background:var(--surface);border:1px solid var(--line); box-shadow:0 6px 22px #1c345011 }
@@ -10,3 +10,7 @@ iframe { display:block; width:390px; height:844px; border:0; pointer-events:none
 a:is(:hover,:focus-visible) div { outline:3px solid var(--accent) }
 @media(max-width:1050px) { main { grid-template-columns:repeat(2,1fr) } header,main { max-width:810px } }
 @media(max-width:600px) { body { padding:20px 12px 36px } main { gap:24px 10px; margin-top:20px } header { gap:6px } h1 { font-size:30px } h2 { font-size:16px } header span { font-size:15px } }
+
+nav { max-width:810px; margin:22px auto 0; display:flex;flex-wrap:wrap;gap:8px }
+nav a { container-type:normal; border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--accent);font-weight:700 }
+nav a:hover { background:var(--tint) }

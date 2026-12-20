@@ -9,6 +9,8 @@
      ID never has to be hardcoded into two places and can be flipped off org-wide from
      one Vercel env var (see api/pixel-config.js). -->
 <script>
+const quizReview = location.protocol === 'file:' || new URLSearchParams(location.search).get('review') === '1';
+if (!quizReview) {
 !function(f,b,e,v,n,t,s)
 {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
 n.callMethod.apply(n,arguments):n.queue.push(arguments)};
@@ -46,6 +48,7 @@ s.parentNode.insertBefore(t,s)}(window, document,'script',
     else if(token) fbq('track', 'Lead', {ab_test:'paid', ab_variant:'A'}, {eventID:'lead-'+token});
   }).catch(function(){});
 })();
+}
 </script>
 <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=188764379886784&ev=PageView&noscript=1"/></noscript>
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -131,9 +134,23 @@ footer a{color:var(--muted);text-decoration:underline;margin:0 4px}
 @media(max-width:560px){.ty-hero{padding-top:22px}.badge{margin-bottom:14px}.hero-sub{margin-top:10px;font-size:1rem;line-height:1.45}.vsl-wrap{margin-top:16px}}
 </style>
 <!-- Cortana pixel -->
-<script async src="https://app.usecortana.ai/api/hub/v1/cmvg29b6a0003na02hp89az20"></script>
+<script>
+if (!quizReview) {
+  const tracker = document.createElement('script');
+  tracker.src = 'https://app.usecortana.ai/api/hub/v1/cmvg29b6a0003na02hp89az20';
+  document.head.append(tracker);
+}
+</script>
 </head>
 <body>
+<script>
+if (quizReview) {
+  const banner = document.createElement('div');
+  banner.style.cssText='padding:12px;text-align:center;background:#78e5b9;color:#090b0e;font-weight:700';
+  banner.innerHTML='Preview only · No lead sent or call booked. <a style="color:inherit" href="../quiz/pick/index.html">Review funnel</a>';
+  document.body.append(banner);
+}
+</script>
 
 <header class="ty-hero">
   <div class="wrap">
@@ -272,12 +289,59 @@ footer a{color:var(--muted);text-decoration:underline;margin:0 4px}
     </div>
 
     <div class="wins-marquee">
-      <div class="wins-row"><div class="wins-track ltr"><div class="win-tile"><img src="/vsl-img/students/s01.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s02.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s03.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s04.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s05.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s06.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s07.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s08.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s09.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s10.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s11.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s12.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s13.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s01.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s02.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s03.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s04.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s05.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s06.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s07.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s08.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s09.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s10.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s11.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s12.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s13.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div></div></div>
-      <div class="wins-row"><div class="wins-track rtl"><div class="win-tile"><img src="/vsl-img/students/s14.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s15.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s16.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s17.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s18.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s19.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s21.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s22.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s23.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s24.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s25.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s26.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s27.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s28.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s29.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s30.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s31.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s32.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s33.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s34.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s14.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s15.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s16.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s17.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s18.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s19.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s21.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s22.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s23.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s24.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s25.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s26.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s27.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s28.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s29.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s30.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s31.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s32.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s33.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="/vsl-img/students/s34.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div></div></div>
+      <div class="wins-row"><div class="wins-track ltr"><div class="win-tile"><img src="../vsl-img/students/s01.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="../vsl-img/students/s02.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="../vsl-img/students/s03.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="../vsl-img/students/s04.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="../vsl-img/students/s05.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="../vsl-img/students/s06.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="../vsl-img/students/s07.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="../vsl-img/students/s08.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="../vsl-img/students/s09.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="../vsl-img/students/s10.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="../vsl-img/students/s11.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="../vsl-img/students/s12.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="../vsl-img/students/s13.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="../vsl-img/students/s01.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="../vsl-img/students/s02.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="../vsl-img/students/s03.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="../vsl-img/students/s04.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="../vsl-img/students/s05.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="../vsl-img/students/s06.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="../vsl-img/students/s07.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="../vsl-img/students/s08.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="../vsl-img/students/s09.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="../vsl-img/students/s10.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="../vsl-img/students/s11.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="../vsl-img/students/s12.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="../vsl-img/students/s13.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div></div></div>
+      <div class="wins-row"><div class="wins-track rtl"><div class="win-tile"><img src="../vsl-img/students/s14.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="../vsl-img/students/s15.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="../vsl-img/students/s16.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="../vsl-img/students/s17.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="../vsl-img/students/s18.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="../vsl-img/students/s19.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="../vsl-img/students/s21.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="../vsl-img/students/s22.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="../vsl-img/students/s23.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="../vsl-img/students/s24.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="../vsl-img/students/s25.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="../vsl-img/students/s26.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="../vsl-img/students/s27.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="../vsl-img/students/s28.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="../vsl-img/students/s29.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="../vsl-img/students/s30.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="../vsl-img/students/s31.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="../vsl-img/students/s32.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="../vsl-img/students/s33.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="../vsl-img/students/s34.webp" alt="Student result" loading="lazy" decoding="async"></div><div class="win-tile"><img src="../vsl-img/students/s14.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="../vsl-img/students/s15.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="../vsl-img/students/s16.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="../vsl-img/students/s17.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="../vsl-img/students/s18.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="../vsl-img/students/s19.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="../vsl-img/students/s21.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="../vsl-img/students/s22.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="../vsl-img/students/s23.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="../vsl-img/students/s24.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="../vsl-img/students/s25.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="../vsl-img/students/s26.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="../vsl-img/students/s27.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="../vsl-img/students/s28.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="../vsl-img/students/s29.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="../vsl-img/students/s30.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="../vsl-img/students/s31.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="../vsl-img/students/s32.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="../vsl-img/students/s33.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="win-tile"><img src="../vsl-img/students/s34.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"></div></div></div>
     </div>
   </div>
 </section>
 
+<style>#questions wistia-player{display:block;width:100%;min-height:150px;background:#000}#questions summary::-webkit-details-marker{display:none}</style>
+<section style="padding-top:12px" aria-labelledby="questions-title" id="questions">
+  <div class="wrap">
+    <div class="center">
+      <div class="tag">Video FAQs</div>
+      <h2 id="questions-title">While you <span class="g">wait for our call.</span></h2>
+    </div>
+    <div class="modules got">
+      <details name="faq" data-media="xtne2eneiq">
+        <summary class="mod" style="cursor:pointer"><span class="mod-n" aria-hidden="true">▶</span><span class="mod-t">What can I actually do with Jarvis?</span></summary>
+      </details>
+      <details name="faq" data-media="dh49cjucxq">
+        <summary class="mod" style="cursor:pointer"><span class="mod-n" aria-hidden="true">▶</span><span class="mod-t">Can I do this if I’ve never coded or sold anything before?</span></summary>
+      </details>
+      <details name="faq" data-media="f7j6le4yv1">
+        <summary class="mod" style="cursor:pointer"><span class="mod-n" aria-hidden="true">▶</span><span class="mod-t">What’s inside the course?</span></summary>
+      </details>
+      <details name="faq" data-media="xhgytp8qdl">
+        <summary class="mod" style="cursor:pointer"><span class="mod-n" aria-hidden="true">▶</span><span class="mod-t">What happens if I get stuck?</span></summary>
+      </details>
+    </div>
+  </div>
+</section>
+<script>
+document.querySelectorAll('#questions details').forEach(function(row){
+  row.addEventListener('toggle',function(){
+    var player=row.querySelector('wistia-player');
+    if(!row.open){ if(player && player.pause) player.pause(); return; }
+    if(player) return;
+    var embed=document.createElement('script');
+    embed.type='module';
+    embed.src='https://fast.wistia.com/embed/'+row.dataset.media+'.js';
+    document.head.appendChild(embed);
+    player=document.createElement('wistia-player');
+    player.setAttribute('media-id',row.dataset.media);
+    player.setAttribute('aspect','1.7777777778');
+    player.setAttribute('player-color','32d09f');
+    player.setAttribute('aria-label',row.querySelector('.mod-t').textContent);
+    player.addEventListener('play',function(){
+      document.querySelectorAll('wistia-player').forEach(function(other){
+        if(other!==player && other.pause) other.pause();
+      });
+    });
+    row.appendChild(player);
+  });
+});
+</script>
 <section style="padding-top:0;padding-bottom:0">
   <div class="wrap">
     <div class="remember">
@@ -290,7 +354,7 @@ footer a{color:var(--muted);text-decoration:underline;margin:0 4px}
 <footer>
   <div class="wrap">
     <p>&copy; 2026 BS Group Holdings Pty Ltd trading as The AI Agency Builder. All rights reserved.</p>
-    <p style="margin-top:8px"><a href="/terms/">Terms</a> &middot; <a href="/privacy/">Privacy</a></p>
+    <p style="margin-top:8px"><a href="../terms/index.html">Terms</a> &middot; <a href="../privacy/index.html">Privacy</a></p>
   </div>
 </footer>
 
