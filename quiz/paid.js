@@ -130,7 +130,9 @@ function paidTraffic(opening, sample, trackedTest = false) {
     const sourceUrl = new URL('/quiz/',location.origin);
     sourceUrl.search = new URLSearchParams({...tags,o:opening});
     const response = await post(relay+'create-lead',{
-      ...lead,variant,visitor,event_id:eventID,source_url:sourceUrl.href
+      ...lead,variant,visitor,event_id:eventID,source_url:sourceUrl.href,
+      // Close "Page Version". The relay keeps quiz leads out of the /go split3 counts.
+      page_version:opening === 5 ? 'quiz-A' : 'quiz-B'
     });
     if (!response.ok) throw Error('Lead rejected');
     // The relay's reply format isn't documented. Any 2xx counts unless it names a failure,
