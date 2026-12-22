@@ -131,6 +131,7 @@ background-color:var(--bg);background-image:url("data:image/svg+xml,%3Csvg xmlns
 .stat .v{font-size:28px;font-weight:900;letter-spacing:-.025em;margin-top:2px;line-height:1.1;font-variant-numeric:tabular-nums}
 .stat .v.acc{color:var(--acc)}
 .stat .s{font-size:12px;color:var(--mut);font-weight:500;margin-top:3px;line-height:1.35}
+.stat .s2{font-size:12px;color:var(--dim);font-weight:500;margin-top:6px;font-family:var(--mono)}
 .lev .ln{font-size:12px;white-space:normal}
 @media(max-width:700px){.lev .tbl{table-layout:fixed;width:100%;min-width:0}.lev .tbl th,.lev .tbl td{padding-left:3px;padding-right:3px;white-space:normal;font-size:12px;letter-spacing:0}.lev .tbl td{font-size:13px}.lev .tbl th:first-child{width:31%}.lev .delta{margin-left:0}}
 .quad{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px}
@@ -415,6 +416,15 @@ function money(n,dp){if(n==null||isNaN(n))return '-';n=Number(n);var d=dp==null?
 function kmoney(n){n=Number(n)||0;return n>=1000?'$'+(Math.round(n/100)/10).toLocaleString('en-US')+'k':'$'+Math.round(n);}
 function num(n){return n==null||isNaN(n)?'-':Math.round(n).toLocaleString('en-US');}
 function pct(x){return x==null||isNaN(x)?'-':Math.round(x*100)+'%';}
+function pct1(x){return x==null||isNaN(x)?'-':(Math.round(x*1000)/10).toFixed(1)+'%';}
+// Team close rate tile (J-0510): main figure = Close status history (signed up / leads spoken to), smaller second line = the
+// familiar sales per 60-second call. No history: the per 60-second figure, labelled as such, with the plain reason.
+function rateTile(H,why,sales,convos,span){
+  var p60=convos?sales/convos:null,st=span?' style="grid-column:span 2"':'';
+  if(H&&H.rate!=null)return '<div class="stat"'+st+'><div class="k">Close rate</div><div class="v">'+esc(pct1(H.rate))+'</div><div class="s">'+num(H.signed)+' signed up / '+num(H.spoke)+' spoken to (Close status history)</div>'+
+    '<div class="s2">per 60-second call: '+(p60==null?'n/a':esc(pct1(p60)))+'</div></div>';
+  return '<div class="stat"'+st+'><div class="k">Close rate per 60-second call</div><div class="v">'+(p60==null?NA:esc(pct1(p60)))+'</div><div class="s">'+(H&&H.rate==null?'No leads spoken to yet, so no status history rate.':esc(why||'The status history rate is not available right now.'))+'</div></div>';
+}
 function xr(x){return x==null||isNaN(x)?'-':Number(x).toFixed(2)+'x';}
 function slugOf(s){return String(s||'').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');}
 // The login lives in localStorage (30 days, or until Log out / a PIN change; the server checks both). Numbers stay in sessionStorage.
@@ -862,7 +872,8 @@ function vClosers(d){
     '<div class="sub"><b>'+money(rev)+'</b> revenue logged · <b>'+atGoal+' of '+cs.length+'</b> closers at '+d.dialGoal+'+ dials</div></div>'+
     '<div class="side"><div class="stat"><div class="k">Team dials</div><div class="v">'+cu('c_dials',tm.dials)+'</div><div class="s">all outbound calls today</div></div>'+
     '<div class="stat"><div class="k">New leads</div><div class="v">'+cu('c_leads',tm.leads)+'</div><div class="s">'+num(tm.claimed)+' claimed</div></div>'+
-    '<div class="stat" style="grid-column:span 2"><div class="k">Unclaimed 30m+</div><div class="v">'+cu('c_unc',tm.unclaimed30)+'</div><div class="s">no Base44 Closer yet</div></div></div></div>';
+    '<div class="stat"><div class="k">Unclaimed 30m+</div><div class="v">'+cu('c_unc',tm.unclaimed30)+'</div><div class="s">no Base44 Closer yet</div></div>'+
+    rateTile(d.hist,d.histWhy,sales,cs.reduce(function(a,c){return a+(c.convos||0);},0))+'</div></div>';
   var m=CM[S.cm]||CM.dials,vals=cs.map(m[1]),mx=Math.max.apply(null,vals.concat([S.cm==='dials'?d.dialGoal:0]))*1.15||1,narrow=window.innerWidth<600;
   h+='<div class="card" style="margin-bottom:16px"><h2>Today by closer</h2><div class="chips">'+
     Object.keys(CM).map(function(k){return '<button type="button" data-cm="'+k+'" class="'+(S.cm===k?'on':'')+'">'+CM[k][0]+'</button>';}).join('')+'</div>'+
@@ -879,7 +890,7 @@ function vClosers(d){
     {k:'revenue',l:'Revenue',num:true,f:function(c){return money(c.revenue);}},
     {k:'waiting',l:'Never called',num:true,f:function(c){return c.waiting==null?'-':c.waiting>50?'<span class="st alert">'+c.waiting+'</span>':num(c.waiting);}}
   ],cs,{tight:true,attr:function(c){return ' data-closer="'+esc(c.name)+'"';}})+'</div>';
-  h+='<div class="note">Dials and convos: Close, LA day so far. Sales: shift day. Pay by period is on Overview.</div>';
+  h+='<div class="note">Dials and convos: Close, LA day so far. Sales: shift day. Close % per closer = sales / convos (per 60-second call). Team close rate = leads changed to SIGNED UP (B44) / leads changed into a spoken-to status, from Close status history, LA day. Pay by period is on Overview.</div>';
   return h;
 }
 // Closers over a period (This week / Last week / This month / Last month). A missing number shows as n/a, never 0.
@@ -889,8 +900,8 @@ function vClosersP(d){
   var stat=function(k,key,v,s){return '<div class="stat"><div class="k">'+k+'</div><div class="v">'+(v==null?NA:cu(key+d.p,v))+'</div><div class="s">'+s+'</div></div>';};
   var h=perBar(d)+'<div class="hero"><div><div class="hi">'+esc(d.label)+' · all closers</div><div class="num acc">'+cu('cp_s_'+d.p,T.sales)+'<small>sale'+(T.sales===1?'':'s')+'</small></div>'+
     '<div class="sub"><b>'+money(T.revenue)+'</b> revenue logged · '+(Math.round(T.sales/nd*10)/10)+' sales a day</div></div>'+
-    '<div class="side">'+stat('Dials','cp_d_',T.dials,T.dials==null?'no history':num(T.dials/nd)+' a day')+stat('Convos','cp_v_',T.convos,T.convos?pct(T.sales/T.convos)+' turn into a sale':'calls of 60s or more')+
-    '<div class="stat" style="grid-column:span 2"><div class="k">New leads</div><div class="v">'+(L?cu('cp_l_'+d.p,L.leads):NA)+'</div><div class="s">'+(L?num(L.claimed)+' claimed':'only kept for the last 14 days')+'</div></div></div></div>';
+    '<div class="side">'+stat('Dials','cp_d_',T.dials,T.dials==null?'no history':num(T.dials/nd)+' a day')+stat('Convos','cp_v_',T.convos,'calls of 60s or more')+
+    '<div class="stat"><div class="k">New leads</div><div class="v">'+(L?cu('cp_l_'+d.p,L.leads):NA)+'</div><div class="s">'+(L?num(L.claimed)+' claimed':'only kept for the last 14 days')+'</div></div>'+rateTile(d.hist,d.histWhy,T.sales,T.convos)+'</div></div>';
   var m=CM[S.cm]||CM.dials,raw=S.cm,isM=raw==='revenue'||raw==='commission',list=cs.filter(function(c){return c[raw]!=null&&(c[raw]>0||c.active);}).sort(function(a,b){return b[raw]-a[raw];}),top=list.length?list[0][raw]:0,narrow=window.innerWidth<600;
   var tp=function(c){return {t:c.name+' · '+d.label,rows:[[C_VER,c.dials==null?'n/a':num(c.dials),'dials'],[C_PEN,c.convos==null?'n/a':num(c.convos),'convos'],['#ffffff',c.sales,c.sales===1?'sale':'sales'],[C_VER,money(c.revenue),'revenue'],['#8a8a8a',money(c.commission,2),'commission']],n:c.daysWorked==null?'No call history in this period':pl(c.daysWorked,'day')+' with dials'};};
   var fv=function(v){return isM?(narrow?kmoney(v):money(v,0)):num(v);},col=function(v){return v>0&&v===top?C_VER:'#9a9a9a';},at=function(c){return c.active?' data-closer="'+esc(c.name)+'"':'';};
@@ -910,7 +921,7 @@ function vClosersP(d){
     {k:'avgDials',l:'Dials a day',num:true,hm:true,f:nn('avgDials')},
     {k:'goalDays',l:'Days '+d.dialGoal+'+',num:true,hm:true,f:function(c){return c.goalDays==null?NA:c.goalDays+' of '+c.daysWorked;}}
   ],cs,{tight:true,attr:function(c){return c.active?' data-closer="'+esc(c.name)+'"':'';}})+'</div>';
-  h+='<div class="note">n/a = no call history for that closer in this period. Dials and convos: Close, LA days. Sales, revenue and commission: logged sales, shift day. Close % = sales / convos. Never called and first dial are live counts, so they are only on Today.</div>'+missing(d);
+  h+='<div class="note">n/a = no call history for that closer in this period. Dials and convos: Close, LA days. Sales, revenue and commission: logged sales, shift day. Close % per closer = sales / convos (per 60-second call). Team close rate = distinct leads changed to SIGNED UP (B44) / distinct leads changed into a spoken-to status in these dates, from Close status history, LA days. Never called and first dial are live counts, so they are only on Today.</div>'+missing(d);
   return h;
 }
 
@@ -1014,7 +1025,8 @@ function vConstraints(d){
       '<div class="sub">'+(L?esc(L.why)+(top?' That is about <b>'+money(top.lost*L.usdPerSale,0)+'</b>.':''):'The levers could not be read right now. They load again within 10 minutes.')+'</div>'+
       (L&&L.where&&L.action?'<div class="wd"><div><span>Where it\'s coming from</span>'+esc(L.where)+'</div><div><span>What to do today</span>'+esc(L.action)+'</div></div>':'')+'</div>'+
       '<div class="side"><div class="stat"><div class="k">ROAS</div><div class="v'+(ro.bench!=null&&ro.today!=null&&ro.today>=ro.bench?' acc':'')+'">'+cu('k_roas',ro.today,'x')+'</div><div class="s">7-day avg '+xr(ro.bench)+delta(ro.today,ro.bench,true)+'</div></div>'+
-      '<div class="stat"><div class="k">Cash / spend</div><div class="v" style="font-size:20px;margin-top:6px">'+money(ro.cash)+'</div><div class="s">'+money(ro.spend)+' spend</div></div></div></div>';
+      '<div class="stat"><div class="k">Cash / spend</div><div class="v" style="font-size:20px;margin-top:6px">'+money(ro.cash)+'</div><div class="s">'+money(ro.spend)+' spend</div></div>'+
+      (R.today&&R.today.hist&&R.today.hist.rate!=null?'<div class="stat" style="grid-column:span 2"><div class="k">Close rate</div><div class="v" style="font-size:20px;margin-top:6px">'+esc(pct1(R.today.hist.rate))+'</div><div class="s">'+num(R.today.hist.signed)+' signed up / '+num(R.today.hist.spoke)+' spoken to (Close status history)</div></div>':'')+'</div></div>';
     if(L)h+='<div class="quad">'+[['dials','Dials'],['convos','Conversations'],['logged','Logged sales'],['verified','Verified sales']].map(function(x){var t=L.totals[x[0]];
       return '<div class="stat"><div class="k">'+x[1]+'</div><div class="v">'+cu('k_'+x[0],t[0])+(x[0]==='verified'&&R.partial?'':delta(t[0],t[1],true))+'</div><div class="s">'+(x[0]==='verified'&&R.partial?'Base44 confirms about 5h later':'14-day avg '+(t[1]<100?t[1].toFixed(1):num(t[1])))+'</div></div>';}).join('')+'</div>';
     if(L)h+=leverCard(L,R);
