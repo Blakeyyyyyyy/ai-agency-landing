@@ -79,3 +79,25 @@
   from = "/command-center/*"
   to = "/command-center/index.html"
   status = 200
+
+# 3-way split ended 21 Dec 2026 (Sarhan) - /go won. v12/v13 kept in the repo, anyone landing on them goes to /go (query string kept).
+[[redirects]]
+  from = "/v12"
+  to = "/go/"
+  status = 302
+  force = true
+[[redirects]]
+  from = "/v12/*"
+  to = "/go/"
+  status = 302
+  force = true
+[[redirects]]
+  from = "/v13"
+  to = "/go/"
+  status = 302
+  force = true
+[[redirects]]
+  from = "/v13/*"
+  to = "/go/"
+  status = 302
+  force = true

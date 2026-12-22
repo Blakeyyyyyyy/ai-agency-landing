@@ -35,7 +35,7 @@
 // full query string (fbclid, utm_*) and hash kept. ?lp=go|v12|v13 forces a version (QA).
 // The version is sent with the form to Close "Page Version" and logged as test 'split3' in ab_events.
 (function(){
-  var SPLIT_ON = true;
+  var SPLIT_ON = false;   // OFF 21 Dec 2026 (Sarhan): /go won, all paid traffic to /go
   if(!SPLIT_ON) return;
   var KEY='lp_split', OK={go:1,v12:1,v13:1}, v=null;
   function cookie(n){ var m=document.cookie.match(new RegExp('(?:^|; )'+n+'=([^;]*)')); return m?m[1]:null; }
