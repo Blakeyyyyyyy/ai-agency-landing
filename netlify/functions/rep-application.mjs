@@ -1,12 +1,12 @@
 // Sales rep (Base44 Closer) applications from /careers/closer/.
 // No Close at all (Sarhan, 25 Dec 2026): each application is one row in the "Rep Applications" Google Sheet and one
 // post in #rep-applications. It never touches the lead flow, so applicants never reach the lead jobs or reports.
-// The sheet is written through a small append-only endpoint on Liam's Vercel (blake-rep-sheet-sink), so this site
-// never holds a Google credential.
+// The sheet is written through an append-only Apps Script web app bound to that sheet (runs as the sheet owner,
+// only this sheet's scope), so this site never holds a Google credential.
 //
 // Env (Netlify site settings, never in code):
-//   REP_SHEET_SINK_URL            append endpoint
-//   REP_SHEET_SINK_KEY            shared key for that endpoint
+//   REP_SHEET_SINK_URL            Apps Script web app /exec URL
+//   REP_SHEET_SINK_KEY            shared key (the script holds only its sha256)
 //   REP_SHEET_URL                 sheet link shown in the Discord post
 //   DISCORD_BOT_TOKEN             bot token for The AI Agency Builder Team server
 //   REP_APPLICATIONS_CHANNEL_ID   #rep-applications channel id
@@ -114,8 +114,9 @@ export default async (req) => {
   try {
     const r = await fetch(env.REP_SHEET_SINK_URL, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-sink-key': env.REP_SHEET_SINK_KEY },
-      body: JSON.stringify({ row: buildRow(data, tracking, page) }),
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ key: env.REP_SHEET_SINK_KEY, row: buildRow(data, tracking, page) }),
+      redirect: 'follow',
       signal: AbortSignal.timeout(12000),
     });
     saved = await r.json().catch(() => ({}));
@@ -136,7 +137,7 @@ export default async (req) => {
     } catch (e) { console.log('rep-application discord error:', String(e)); }
   } else console.log('rep-application: discord env missing, post skipped');
 
-  console.log('rep-application saved', saved.range || '');
+  console.log('rep-application saved row', saved.row || '');
   return json(200, { ok: true });
 };
 
