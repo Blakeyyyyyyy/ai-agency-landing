@@ -1,15 +1,16 @@
 // Sales rep (Base44 Closer) applications from /careers/closer/.
-// Separate from the lead flow on purpose: it never calls create-lead, never creates an Opportunity,
-// never sets Lead Source, Country, Setter or Base44 Status, and it marks the lead as already notified
-// so the Close lead.created webhook (relay new-lead.js) does not post it to #new-lead with a Claim button.
+// No Close at all (Sarhan, 25 Dec 2026): each application is one row in the "Rep Applications" Google Sheet and one
+// post in #rep-applications. It never touches the lead flow, so applicants never reach the lead jobs or reports.
+// The sheet is written through a small append-only endpoint on Liam's Vercel (blake-rep-sheet-sink), so this site
+// never holds a Google credential.
 //
 // Env (Netlify site settings, never in code):
-//   CLOSE_API_KEY                 Close API key
-//   REP_APPLICANT_STATUS_ID       Close lead status id for "Rep Applicant"
+//   REP_SHEET_SINK_URL            append endpoint
+//   REP_SHEET_SINK_KEY            shared key for that endpoint
+//   REP_SHEET_URL                 sheet link shown in the Discord post
 //   DISCORD_BOT_TOKEN             bot token for The AI Agency Builder Team server
 //   REP_APPLICATIONS_CHANNEL_ID   #rep-applications channel id
 
-const NOTIFIED_FIELD = 'custom.cf_OAyeIig7ipc6hdzNWa7w37yB4gpQIW1XjJnIdYOZBHt'; // "New Lead Notified" - relay new-lead.js skips "Yes"
 const TRACK_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'fbclid'];
 
 const FIELDS = [
@@ -58,20 +59,13 @@ export function validate(body) {
   const tracking = {};
   const t = body.tracking && typeof body.tracking === 'object' ? body.tracking : {};
   for (const k of TRACK_KEYS) if (typeof t[k] === 'string' && t[k].trim()) tracking[k] = t[k].trim().slice(0, 300);
-  return { data: out, tracking, errors: [...new Set(errors)] };
-}
-
-export function buildNote(d, tracking, when) {
-  const lines = ['SALES REP APPLICATION (/careers/closer/)', `Submitted: ${when}`, ''];
-  for (const [key, label] of FIELDS) lines.push(`${label}:`, d[key] || '-', '');
-  lines.push('Tracking:');
-  for (const k of TRACK_KEYS) lines.push(`${k}: ${tracking[k] || '-'}`);
-  return lines.join('\n');
+  const page = typeof body.page === 'string' ? body.page.trim().slice(0, 1000) : '';
+  return { data: out, tracking, page, errors: [...new Set(errors)] };
 }
 
 const clip = (s, n) => (s.length > n ? s.slice(0, n - 3) + '...' : s);
 
-export function buildDiscord(d, tracking, leadUrl) {
+export function buildDiscord(d, tracking, sheetUrl) {
   const src = TRACK_KEYS.filter((k) => k !== 'fbclid' && tracking[k]).map((k) => `${k.replace('utm_', '')}=${tracking[k]}`).join(', ') || 'none';
   const lines = [
     `**New rep application: ${clip(d.full_name, 80)}**`,
@@ -81,26 +75,31 @@ export function buildDiscord(d, tracking, leadUrl) {
     `Schedule OK: ${d.schedule_ok} | Setup OK: ${d.setup_ok} | Start: ${clip(d.start_when, 80)}`,
     `Heard from: ${clip(d.heard_from, 120)} | UTM: ${clip(src, 200)}`,
     `Loom: <${d.loom}>`,
-    `Close: <${leadUrl}>`,
+    `Sheet: <${sheetUrl}>`,
   ];
   return lines.join('\n');
 }
 
-async function close(path, init = {}) {
-  const auth = Buffer.from(`${process.env.CLOSE_API_KEY}:`).toString('base64');
-  const r = await fetch(`https://api.close.com/api/v1${path}`, {
-    ...init,
-    headers: { Authorization: `Basic ${auth}`, 'Content-Type': 'application/json', ...(init.headers || {}) },
-  });
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(`Close ${path} ${r.status}: ${JSON.stringify(j).slice(0, 300)}`);
-  return j;
+const laTime = (d) => new Intl.DateTimeFormat('en-US', {
+  timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit',
+  hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false,
+}).format(d).replace(',', '');
+
+// One row: UTC time, LA time, the 17 answers in form order, the 6 tracking values, page URL (26 cells).
+export function buildRow(d, tracking, page, now = new Date()) {
+  return [
+    now.toISOString().replace('T', ' ').slice(0, 19),
+    laTime(now),
+    ...FIELDS.map(([key]) => d[key] || ''),
+    ...TRACK_KEYS.map((k) => tracking[k] || ''),
+    page || '',
+  ];
 }
 
 export default async (req) => {
   if (req.method !== 'POST') return json(405, { ok: false, error: 'Method not allowed' });
   const env = process.env;
-  if (!env.CLOSE_API_KEY || !env.REP_APPLICANT_STATUS_ID) {
+  if (!env.REP_SHEET_SINK_URL || !env.REP_SHEET_SINK_KEY) {
     console.log('rep-application: missing env');
     return json(500, { ok: false, error: 'Applications are not open right now. Please try again later.' });
   }
@@ -108,43 +107,36 @@ export default async (req) => {
   try { body = await req.json(); } catch { return json(400, { ok: false, error: 'Something went wrong. Please try again.' }); }
   if (body && typeof body.website === 'string' && body.website.trim()) return json(200, { ok: true }); // honeypot: bots get a silent ok
 
-  const { data, tracking, errors } = validate(body || {});
+  const { data, tracking, page, errors } = validate(body || {});
   if (errors.length) return json(400, { ok: false, error: 'Please check these fields: ' + errors.join(', ').replace(/_/g, ' '), fields: errors });
 
-  const when = new Date().toISOString();
-  let lead;
+  let saved;
   try {
-    const contact = { name: data.full_name, emails: [{ email: data.email, type: 'office' }], phones: [{ phone: cleanPhone(data.phone), type: 'mobile' }] };
-    if (data.social) contact.urls = [{ url: data.social, type: 'url' }];
-    lead = await close('/lead/', {
+    const r = await fetch(env.REP_SHEET_SINK_URL, {
       method: 'POST',
-      body: JSON.stringify({
-        name: `Rep Applicant - ${data.full_name}`,
-        status_id: env.REP_APPLICANT_STATUS_ID,
-        description: 'Sales rep application from /careers/closer/. Not a Base44 lead.',
-        contacts: [contact],
-        [NOTIFIED_FIELD]: 'Yes',
-      }),
+      headers: { 'Content-Type': 'application/json', 'x-sink-key': env.REP_SHEET_SINK_KEY },
+      body: JSON.stringify({ row: buildRow(data, tracking, page) }),
+      signal: AbortSignal.timeout(12000),
     });
-    await close('/activity/note/', { method: 'POST', body: JSON.stringify({ lead_id: lead.id, note: buildNote(data, tracking, when) }) });
+    saved = await r.json().catch(() => ({}));
+    if (!r.ok || !saved.ok) throw new Error('sink ' + r.status);
   } catch (e) {
-    console.log('rep-application close error:', String(e));
+    console.log('rep-application sheet error:', String(e));
     return json(502, { ok: false, error: 'We could not save your application. Please try again in a minute.' });
   }
 
-  const leadUrl = `https://app.close.com/lead/${lead.id}/`;
   if (env.DISCORD_BOT_TOKEN && env.REP_APPLICATIONS_CHANNEL_ID) {
     try {
       const r = await fetch(`https://discord.com/api/v10/channels/${env.REP_APPLICATIONS_CHANNEL_ID}/messages`, {
         method: 'POST',
         headers: { Authorization: `Bot ${env.DISCORD_BOT_TOKEN}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ content: buildDiscord(data, tracking, leadUrl), allowed_mentions: { parse: [] } }),
+        body: JSON.stringify({ content: buildDiscord(data, tracking, env.REP_SHEET_URL || 'Rep Applications sheet'), allowed_mentions: { parse: [] } }),
       });
       if (!r.ok) console.log('rep-application discord', r.status, (await r.text()).slice(0, 300));
     } catch (e) { console.log('rep-application discord error:', String(e)); }
   } else console.log('rep-application: discord env missing, post skipped');
 
-  console.log('rep-application saved', lead.id);
+  console.log('rep-application saved', saved.range || '');
   return json(200, { ok: true });
 };
 
