@@ -95,7 +95,7 @@ select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,va
 .jarvis b{color:var(--warn)}
 .err{color:#ff9b7d;font-size:15px;font-weight:700;min-height:22px;margin-top:12px}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
-.done{text-align:center;padding:70px 10px 40px;max-width:620px;margin:0 auto}
+.done{scroll-margin-top:70px;text-align:center;padding:40px 10px 40px;max-width:620px;margin:0 auto}
 .done .tick{width:72px;height:72px;border-radius:50%;background:rgba(50,208,159,.14);border:1px solid rgba(50,208,159,.4);margin:0 auto 22px;position:relative}
 .done .tick:after{content:"";position:absolute;left:25px;top:16px;width:16px;height:30px;border:solid var(--green);border-width:0 4px 4px 0;transform:rotate(45deg)}
 .done h2{font-weight:900;font-size:34px;letter-spacing:-.02em;margin:0 0 12px}
@@ -405,7 +405,7 @@ footer a{color:var(--mut)}
         if(!res.ok||!res.j.ok){ throw new Error(res.j.error||'Something went wrong. Please try again.'); }
         document.getElementById('panel-application').hidden=true; document.getElementById('panel-overview').hidden=true;
         document.querySelector('.tabs').hidden=true; document.querySelector('.side').hidden=true;
-        done.hidden=false; window.scrollTo(0,0); done.focus();
+        done.hidden=false; done.focus({preventScroll:true}); done.scrollIntoView({block:'start'});
       })
       .catch(function(err){ ferr.textContent=err.message||'Something went wrong. Please try again.'; send.disabled=false; send.textContent='Submit application'; });
   });
