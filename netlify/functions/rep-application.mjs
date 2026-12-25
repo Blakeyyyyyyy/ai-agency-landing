@@ -1,12 +1,12 @@
 // Sales rep (Base44 Closer) applications from /careers/closer/.
 // No Close at all (Sarhan, 25 Dec 2026): each application is one row in the "Rep Applications" Google Sheet and one
 // post in #rep-applications. It never touches the lead flow, so applicants never reach the lead jobs or reports.
-// The sheet is written through an append-only Apps Script web app bound to that sheet (runs as the sheet owner,
-// only this sheet's scope), so this site never holds a Google credential.
+// The sheet is written by our Vercel relay (blake-discord-relay /api/rep-application), which holds the Google login,
+// appends only to that one sheet and guards formula cells. This site never holds a Google credential.
 //
 // Env (Netlify site settings, never in code):
-//   REP_SHEET_SINK_URL            Apps Script web app /exec URL
-//   REP_SHEET_SINK_KEY            shared key (the script holds only its sha256)
+//   REP_SHEET_RELAY_URL           relay endpoint (https://blake-discord-relay.vercel.app/api/rep-application)
+//   REP_SHEET_RELAY_KEY           shared key, sent in the x-rep-key header (same value as the relay's REP_APPLICATION_KEY)
 //   REP_SHEET_URL                 sheet link shown in the Discord post
 //   DISCORD_BOT_TOKEN             bot token for The AI Agency Builder Team server
 //   REP_APPLICATIONS_CHANNEL_ID   #rep-applications channel id
@@ -99,7 +99,7 @@ export function buildRow(d, tracking, page, now = new Date()) {
 export default async (req) => {
   if (req.method !== 'POST') return json(405, { ok: false, error: 'Method not allowed' });
   const env = process.env;
-  if (!env.REP_SHEET_SINK_URL || !env.REP_SHEET_SINK_KEY) {
+  if (!env.REP_SHEET_RELAY_URL || !env.REP_SHEET_RELAY_KEY) {
     console.log('rep-application: missing env');
     return json(500, { ok: false, error: 'Applications are not open right now. Please try again later.' });
   }
@@ -112,15 +112,15 @@ export default async (req) => {
 
   let saved;
   try {
-    const r = await fetch(env.REP_SHEET_SINK_URL, {
+    const r = await fetch(env.REP_SHEET_RELAY_URL, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ key: env.REP_SHEET_SINK_KEY, row: buildRow(data, tracking, page) }),
-      redirect: 'follow',
+      headers: { 'Content-Type': 'application/json', 'x-rep-key': env.REP_SHEET_RELAY_KEY },
+      body: JSON.stringify({ row: buildRow(data, tracking, page) }),
+      redirect: 'error',
       signal: AbortSignal.timeout(12000),
     });
     saved = await r.json().catch(() => ({}));
-    if (!r.ok || !saved.ok) throw new Error('sink ' + r.status);
+    if (!r.ok || !saved.ok) throw new Error('relay ' + r.status);
   } catch (e) {
     console.log('rep-application sheet error:', String(e));
     return json(502, { ok: false, error: 'We could not save your application. Please try again in a minute.' });
