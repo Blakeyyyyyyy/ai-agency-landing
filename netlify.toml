@@ -80,6 +80,28 @@
   to = "/command-center/index.html"
   status = 200
 
+# 25 Dec 2026 (Sarhan): /v12/og and /v13/og show the original pages to share with Blake. Must stay above the v12/v13 -> /go rules.
+[[redirects]]
+  from = "/v12/og"
+  to = "/v12/index.html"
+  status = 200
+  force = true
+[[redirects]]
+  from = "/v12/og/"
+  to = "/v12/index.html"
+  status = 200
+  force = true
+[[redirects]]
+  from = "/v13/og"
+  to = "/v13/index.html"
+  status = 200
+  force = true
+[[redirects]]
+  from = "/v13/og/"
+  to = "/v13/index.html"
+  status = 200
+  force = true
+
 # 3-way split ended 21 Dec 2026 (Sarhan) - /go won. v12/v13 kept in the repo, anyone landing on them goes to /go (query string kept).
 [[redirects]]
   from = "/v12"
