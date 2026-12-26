@@ -90,7 +90,7 @@ footer a{color:var(--green)}
   // Same link as the closers' own personal links (Sarhan, 15 Dec 2026): the incognito link + sharedid = the closer's roster
   // name, which is how a sale is credited to them. ALIAS = people whose Close first name is not their roster name; keep in
   // step with CLOSER_ALIAS in the relay's _start.js. No name in the link = no sharedid.
-  var ALIAS={arman:'Armaan',ashton:'Ash',samuel:'Sam',saad:'SaadA'}; // saad: new Saad = 'Saad A' (17 Dec), not the old 'Saad' link
+  var ALIAS={arman:'Armaan',ashton:'Ash',samuel:'Sam',saad:'SaadA',sascho:'Sash'}; // saad: new Saad = 'Saad A' (17 Dec), not the old 'Saad' link; sascho: Sascho Guest = 'Sash' (26 Dec)
   var who=s.replace(/[^A-Za-z]/g,'').slice(0,30).toLowerCase(); who=ALIAS[who]||(who.charAt(0).toUpperCase()+who.slice(1));
   var NEXT='https://base44.affcon.io/?subid=ai-agency-builder'+(who?'&sharedid='+who:'');
   var f=document.getElementById('f'), btn=document.getElementById('go'), ferr=document.getElementById('formerr'), em=document.getElementById('email');
