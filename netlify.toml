@@ -123,3 +123,15 @@
   to = "/go/"
   status = 302
   force = true
+
+# Same homepage and form, with channel attribution from the visible path.
+[[redirects]]
+  from = "/tiktok"
+  to = "/index.html"
+  status = 200
+  force = true
+[[redirects]]
+  from = "/tiktok/"
+  to = "/index.html"
+  status = 200
+  force = true

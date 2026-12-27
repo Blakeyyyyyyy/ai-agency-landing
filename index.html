@@ -682,7 +682,8 @@ if(VSL_URL){
   var w=document.getElementById('mwrap');
   var err=document.getElementById('merr'), send=document.getElementById('msend');
   var LBL='Claim your free Jarvis →';
-  function src(){ try{ return (new URLSearchParams(location.search)).get('src')||'landing'; }catch(e){ return 'landing'; } }
+  var isTikTok = /^\/tiktok\/?$/.test(location.pathname);
+  function src(){ if(isTikTok) return 'tiktok'; try{ return (new URLSearchParams(location.search)).get('src')||'landing'; }catch(e){ return 'landing'; } }
   function openM(e){ if(e) e.preventDefault(); if(window.abLog) window.abLog('modal_open'); w.classList.add('on'); document.body.style.overflow='hidden';
     setTimeout(function(){ document.getElementById('mname').focus(); },80); }
   function closeM(){ w.classList.remove('on'); document.body.style.overflow=''; }
@@ -730,12 +731,13 @@ if(VSL_URL){
           fetch('https://blake-discord-relay.vercel.app/api/create-lead',{method:'POST',headers:{'Content-Type':'application/json'},
             body:JSON.stringify({name:name,email:email,phone:cc+' '+ph,country:ccName,source:src(),variant:(window.AB&&AB.variant)||'',visitor:window.AB_VISITOR||''}),keepalive:true}).catch(function(){});
         }catch(e){}
+        if(isTikTok) ev(email,name,'source',src());
         ev(email,name,'phone',cc+' '+ph);
         ev(email,name,'sms_consent',sms?'yes':'no');
         ev(email,name,'cost_ack','yes');
         try{ localStorage.setItem('waitlist.joined','1'); }catch(e){}
         /* Every claim on the landing = HOT (they watched the VSL, gave their number, ticked the $50). Fire the hot tag for ALL claims, not just waitlist-path applies. */
-        try{fetch('https://services.leadconnectorhq.com/hooks/5ScFByVzgeiOD3WsNptM/webhook-trigger/07916f6a-a599-47d5-b495-878b9f239cee',{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'name='+encodeURIComponent(name)+'&email='+encodeURIComponent(email)+'&phone='+encodeURIComponent(cc+' '+ph)+'&tag=applied-super-hot&event=applied',keepalive:true}).catch(function(){});}catch(e){} ev(email,name,'landing_apply','1');
+        try{fetch('https://services.leadconnectorhq.com/hooks/5ScFByVzgeiOD3WsNptM/webhook-trigger/07916f6a-a599-47d5-b495-878b9f239cee',{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'name='+encodeURIComponent(name)+'&email='+encodeURIComponent(email)+'&phone='+encodeURIComponent(cc+' '+ph)+(isTikTok?'&source=tiktok':'')+'&tag=applied-super-hot&event=applied',keepalive:true}).catch(function(){});}catch(e){} ev(email,name,'landing_apply','1');
         location.href='/thank-you/';
       } else { send.disabled=false; send.textContent=LBL; err.textContent='Something went wrong. Please try again.'; }
     }).catch(function(){ send.disabled=false; send.textContent=LBL; err.textContent='Network problem. Please try again.'; });
