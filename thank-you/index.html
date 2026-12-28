@@ -301,7 +301,7 @@ body:has(dialog[open]){overflow:hidden}
 <h1 id="call">Watch this before <span>we call you.</span></h1>
  </div>
  <figure id="welcome">
- <div class="player"><div class="sound-wrap"><script src="https://fast.wistia.com/player.js" async></script><script src="https://fast.wistia.com/embed/tvw68jyvzi.js" async type="module"></script><wistia-player media-id="tvw68jyvzi" aspect="0.5625" autoplay muted playsinline captions-enabled="false" play-bar-control="false" playback-rate-control="false" settings-control="false" resumable="false" fullscreen-control="false" style="display:block;width:100%;aspect-ratio:0.5625"></wistia-player><button type="button" class="sound-hit" aria-label="Play from the start with sound"><span><svg width="33" height="33" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4 5 9H2v6h3l6 5z" fill="currentColor"/><path d="m16 9 6 6m-6 0 6-6"/></svg>Tap for sound</span></button></div></div></figure>
+ <div class="player"><div class="sound-wrap"><script src="https://fast.wistia.com/player.js" async></script><script src="https://fast.wistia.com/embed/tvw68jyvzi.js" async type="module"></script><wistia-player media-id="tvw68jyvzi" aspect="0.5625" autoplay muted playsinline play-pause-control="false" volume-control="false" big-play-button="false" controls-visible-on-load="false" play-pause-notifier="false" captions-enabled="false" play-bar-control="false" playback-rate-control="false" settings-control="false" resumable="false" fullscreen-control="false" style="display:block;width:100%;aspect-ratio:0.5625"></wistia-player><button type="button" class="sound-hit" aria-label="Play from the start with sound"><span><svg width="33" height="33" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4 5 9H2v6h3l6 5z" fill="currentColor"/><path d="m16 9 6 6m-6 0 6-6"/></svg>Tap for sound</span></button></div></div></figure>
  <p>Turn your ringer on. Wait for our call before creating an account.</p>
  <p class="price">Your JARVIS setup is free. Running JARVIS requires <strong>at least US$50/month in AI credits</strong> paid directly to the platform.</p>
  </section>
@@ -367,7 +367,10 @@ body:has(dialog[open]){overflow:hidden}
 </section></main><footer><h2>Keep your phone close.</h2><p>Take it off silent and answer when we call. If you’re busy, tell us when to ring back.</p>
 <nav><a href="#call">Watch again ↑</a><a href="https://theaiagencybuilder.com/terms/">Terms</a><a href="https://theaiagencybuilder.com/privacy/">Privacy</a></nav></footer><script>function enableSound(root){
  const player=root.querySelector('wistia-player'),btn=root.querySelector('.sound-hit');
- const configure=()=>{player.captionsEnabled=false;player.playBarControl=false;player.playbackRateControl=false;player.settingsControl=false};
+ const configure=()=>{player.captionsEnabled=false;player.playBarControl=false;player.playbackRateControl=false;player.settingsControl=false;
+  for(const key of ['captionsButton','chapters','clickForSoundButton','bigPlayButton'])player.disableControl?.(key);
+  player.playPauseControl=btn.hidden;player.volumeControl=btn.hidden;
+ };
  player.addEventListener('api-ready',configure);
  player.addEventListener('play',configure);
  player.addEventListener('keydown',event=>{
@@ -380,8 +383,8 @@ body:has(dialog[open]){overflow:hidden}
   if(typeof player.play!=='function'||!player.duration)return;
   player.currentTime=0;player.muted=false;player.volume=1;
   const action=player.play();
-  btn.hidden=true;
-  action?.catch?.(()=>{btn.hidden=false});
+  btn.hidden=true;configure();
+  action?.catch?.(()=>{btn.hidden=false;configure()});
  }
  btn.onclick=()=>{requested=true;start()};
  player.addEventListener('api-ready',()=>{if(requested)start()},{once:true});
