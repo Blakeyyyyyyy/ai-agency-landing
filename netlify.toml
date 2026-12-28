@@ -135,3 +135,15 @@
   to = "/index.html"
   status = 200
   force = true
+
+# Organic Discover How shares the quiz and keeps its channel-specific URL.
+[[redirects]]
+  from = "/jarvis"
+  to = "/free-course-c/index.html"
+  status = 200
+  force = true
+[[redirects]]
+  from = "/jarvis/"
+  to = "/free-course-c/index.html"
+  status = 200
+  force = true

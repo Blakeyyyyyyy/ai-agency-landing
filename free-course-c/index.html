@@ -46,14 +46,15 @@ h1{text-wrap:balance}#stage>div>b{font-size:clamp(14px,4vw,16px)}.center h2:has(
 
 window.Lead = (() => {
   const live = location.origin === 'https://theaiagencybuilder.com' &&
-    /^\/free-course-c\/?$/.test(location.pathname) && self === top &&
+    /^\/(?:free-course-c|jarvis)\/?$/.test(location.pathname) && self === top &&
     !new URLSearchParams(location.search).has('review');
   const outbox = [];
   if (!live) return {live, outbox, track(){}, async submit(f,answers,match){
     outbox.push({answers,match,call:f.call,sms:f.sms});
     return {};
   }};
-  const opening = 'course-c';
+  const organic = /^\/jarvis\/?$/.test(location.pathname);
+  const opening = organic ? 'course-c-organic' : 'course-c';
   const relay = 'https://blake-discord-relay.vercel.app/api/';
   const variant = 'quiz-' + opening;
   // /register/ passes this ID to the same relay for browser / server deduplication.
@@ -82,7 +83,7 @@ window.Lead = (() => {
   } catch {}
 
   // Same anonymous visitor convention as /go/. No contact data in analytics.
-  const group = 'paid';
+  const group = organic ? 'organic' : 'paid';
   const measured = new Set();
   let settings;
   async function measure(event) {
@@ -107,7 +108,7 @@ window.Lead = (() => {
     document.head.appendChild(el);
   }
   script('https://app.usecortana.ai/api/hub/v1/cmvg29b6a0003na02hp89az20');
-  const pixel = fetch(relay+'pixel-config').then(r=>r.json()).then(({pixelId})=>{
+  const pixel = organic ? Promise.resolve(null) : fetch(relay+'pixel-config').then(r=>r.json()).then(({pixelId})=>{
     if (!pixelId) return;
     if (!window.fbq) {
       const queue = function() {
@@ -134,7 +135,7 @@ window.Lead = (() => {
     if (logged.has(event)) return;
     logged.add(event);
     measure(event);
-    post(relay+'ab-event',{event,test:'paid',variant,visitor,path:location.pathname}).catch(()=>{});
+    post(relay+'ab-event',{event,test:group,variant,visitor,path:location.pathname}).catch(()=>{});
   }
   log('page_view');
 
@@ -154,10 +155,11 @@ window.Lead = (() => {
   async function submit(f,answers,match) {
     if (!f || f.call !== 'yes' || answers.budget !== 'yes') throw Error('Consent required');
     const {name,email,phone,country,sms,call,costText,callText,smsText} = f;
-    const source = 'paid';
+    const source = group;
     const {write} = await configuration();
     log('form_submit');
     const fields = {
+      ...(organic ? {source} : {}),
       phone, sms_consent:sms, call_requested:call, cost_ack:'yes',
       signup_consent:JSON.stringify({costText,callText,smsText,call,sms,eventID,at:new Date().toISOString()}),
       quiz:JSON.stringify({answers,match,visitor,variant,tags,eventID})
@@ -168,7 +170,7 @@ window.Lead = (() => {
     if (!events.ok) throw Error('Answers rejected');
 
     // A waitlist conflict or a failed relay is never proof of a lead.
-    const sourceUrl = new URL('/free-course-c/',location.origin);
+    const sourceUrl = new URL(organic ? '/jarvis' : '/free-course-c/',location.origin);
     sourceUrl.search = new URLSearchParams({...tags,o:opening});
     const response = await post(relay+'create-lead',{
       name,email,phone,country,source,service_match:match.primary,sms_consent:sms,call_requested:call,cost_ack:"yes",variant,visitor,event_id:eventID,source_url:sourceUrl.href,
