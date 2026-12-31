@@ -12,6 +12,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;900&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<!-- Meta Pixel 1887643798867841: PageView on load, SubmitApplication only after a saved application. No Lead on this page. -->
+<script>
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init','1887643798867841');
+fbq('track','PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=1887643798867841&ev=PageView&noscript=1"></noscript>
 <style>
 :root{--bg:#fff;--bg2:#f6f7f6;--card:#f6f7f6;--line:#dcdedc;--field:#8c8c8c;--ink:#0a0a0a;--dim:#1f1f1f;--mut:#5c5c5c;--green:#32d09f;--green-deep:#1fa87c;--accent:#0b7a57;--warn:#8a5a00;--err:#b42318;
 --display:'Archivo',system-ui,-apple-system,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace}
@@ -407,6 +414,7 @@ footer a{color:var(--mut)}
       .then(function(r){ return r.json().catch(function(){return {};}).then(function(j){ return {ok:r.ok,j:j}; }); })
       .then(function(res){
         if(!res.ok||!res.j.ok){ throw new Error(res.j.error||'Something went wrong. Please try again.'); }
+        try{ if(window.fbq) fbq('track','SubmitApplication'); }catch(e){}
         document.getElementById('panel-application').hidden=true; document.getElementById('panel-overview').hidden=true;
         document.querySelector('.tabs').hidden=true; document.querySelector('.side').hidden=true;
         done.hidden=false; done.focus({preventScroll:true}); done.scrollIntoView({block:'start'});
